@@ -240,27 +240,27 @@ def save_method_pipeline_chart() -> Path:
 
     # Nested bit-plane storage boxes: Conditional LSB on TOP, Pass-1 MSB on BOTTOM (zero crossing arrows!)
     _box(ax1, 5.38, 5.02, 4.18, 0.90, "Conditional Pass-2 LSB Plane  (32 or 64 B/grp)",
-         "Nested 2+2b (16.5 B/tok) or 2+4b (24.5 B/tok) conditional LUT", "#FFF7ED", COLORS["nvfp4"], title_col="#C2410C", lw=1.45, tfs=8.8, bfs=7.9)
+         "8 B/tok (2+2b) or 16 B/tok (2+4b) refinement bits", "#FFF7ED", COLORS["nvfp4"], title_col="#C2410C", lw=1.45, tfs=8.8, bfs=7.9)
     _box(ax1, 5.38, 3.88, 4.18, 0.90, "Pass-1 MSB Plane + $s_2$  (34 B/grp = 8.5 B/tok)",
-         "2-bit FP8 palette 0x4234B4C2, MMA-swizzled, $e_2 = 0.3428\\,s_2$", "#DBEAFE", COLORS["iso_bal"], title_col=COLORS["iso_acc"], lw=1.55, tfs=8.8, bfs=7.9)
+         "FP8-snapped 2-bit palette, lane-swizzled, $e_2 = 0.3428\\,s_2$", "#DBEAFE", COLORS["iso_bal"], title_col=COLORS["iso_acc"], lw=1.55, tfs=8.8, bfs=7.9)
     _arrow(ax1, 4.95, 5.26, 5.38, 5.45, col=COLORS["nvfp4"])
     _arrow(ax1, 4.95, 4.86, 5.38, 4.35, col=COLORS["iso_bal"])
 
     # Divider
     ax1.plot([0.10, 9.56], [3.48, 3.48], color="#E2E8F0", linewidth=1.0, linestyle="--")
-    ax1.text(0.10, 3.22, "ONLINE DECODE PATH (6 PURE-CUTEDSL KERNELS ON SM120)", fontsize=8.6, fontweight="bold", color="#64748B")
+    ax1.text(0.10, 3.22, "ONLINE DECODE PATH (6 FUSED KERNELS ON BLACKWELL SM120)", fontsize=8.6, fontweight="bold", color="#64748B")
 
     # 6-kernel decode pipeline (2 rows of 3, extra mid-gap for Certain bypass + 3->4 elbow)
-    _box(ax1, 0.10, 1.98, 2.85, 1.04, "1. Commit + Query Prep", "Fused ring pack + query bias $b_h$,\nBures GEMV, FWHT, $4{\\times}4$ Gram", "#F4F2ED", "#94A3B8")
-    _box(ax1, 3.35, 1.98, 3.00, 1.04, "2. Pass 1 (2-Bit FP8 MMA)", "prmt.b32 unpack, Bachelier–Stein\n$[L_g, U_g]$ + 1024-bin hist.", "#EFF6FF", COLORS["iso_bal"], title_col=COLORS["iso_acc"], lw=1.55)
+    _box(ax1, 0.10, 1.98, 2.85, 1.04, "1. Commit + Query Prep", "Append ring + query bias $b_h$,\ndual gauge, FWHT, $4{\\times}4$ Gram", "#F4F2ED", "#94A3B8")
+    _box(ax1, 3.35, 1.98, 3.00, 1.04, "2. Pass 1 (2-Bit FP8 MMA)", "Register unpack, rectified-Gaussian\n$[L_g, U_g]$ + 1024-bin hist.", "#EFF6FF", COLORS["iso_bal"], title_col=COLORS["iso_acc"], lw=1.55)
     _box(ax1, 6.75, 1.98, 2.81, 1.04, "3. Histogram Thresholds", "Single-wave reverse scan\n$\\rightarrow$ cutoff band $(\\tau_L, \\tau_U)$", "#F4F2ED", "#94A3B8")
 
     _arrow(ax1, 2.95, 2.50, 3.35, 2.50)
     _arrow(ax1, 6.35, 2.50, 6.75, 2.50)
 
-    _box(ax1, 0.10, 0.22, 2.85, 1.04, "4. L2 Triage Filter", "Read half2 $[L_g,U_g]$ in L2;\nsplit Certain / Survivor / Pruned", "#F4F2ED", "#94A3B8")
+    _box(ax1, 0.10, 0.22, 2.85, 1.04, "4. L2 Triage Filter", "Read FP16 $[L_g,U_g]$ in L2;\nsplit Certain / Survivor / Pruned", "#F4F2ED", "#94A3B8")
     _box(ax1, 3.35, 0.22, 3.00, 1.04, "5. Pass-2 LUT Refine", "Exact 2+2b / 2+4b score on\n2.8%–3.0% survivors only", "#FFF7ED", COLORS["nvfp4"], title_col="#C2410C", lw=1.55)
-    _box(ax1, 6.75, 0.22, 2.81, 1.04, "6. Top-512 + Expand", "4-pass MSB radix select $\\rightarrow$\n2,048 tokens to Stage-2 GQA", "#F0FDF4", COLORS["teal"], title_col=COLORS["teal"], lw=1.45)
+    _box(ax1, 6.75, 0.22, 2.81, 1.04, "6. Top-512 + Expand", "Radix select top-512 groups $\\rightarrow$\n2,048 tokens to Stage-2 GQA", "#F0FDF4", COLORS["teal"], title_col=COLORS["teal"], lw=1.45)
 
     # Clean elbow connector 3 -> 4 (outer path, zero crossings)
     ax1.plot([8.25, 8.25, 1.45, 1.45], [1.98, 1.79, 1.79, 1.32], color="#475569", linewidth=1.35, zorder=4)
@@ -287,43 +287,43 @@ def save_method_pipeline_chart() -> Path:
     ax1.plot([9.56, 9.88, 9.88, 4.85, 4.85], [5.47, 5.47, 0.02, 0.02, 0.22],
              color=COLORS["nvfp4"], linewidth=1.5, linestyle="--", zorder=6)
     _arrow(ax1, 4.85, 0.06, 4.85, 0.22, col=COLORS["nvfp4"], lw=1.5)
-    ax1.text(9.88, 3.05, "≤3% survivors\n(Pass-2 LSB)", fontsize=7.8, fontweight="bold",
+    ax1.text(9.88, 3.05, "≤3% survivors\n(reload full grp:\n16.5 / 24.5 B/tok)", fontsize=7.2, fontweight="bold",
              color="#C2410C", ha="center", va="center", rotation=90,
-             bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="#FDBA74", lw=0.85), zorder=7)
+             bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="#FDBA74", lw=0.85), zorder=7)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99])
     return _save_fig(fig, "method_pipeline.png")
 
 
 def save_bachelier_triage_chart() -> Path:
-    fig, ax2 = plt.subplots(1, 1, figsize=(8.8, 4.6), dpi=DPI)
+    fig, ax2 = plt.subplots(1, 1, figsize=(9.4, 4.6), dpi=DPI)
 
-    ax2.set_title("Two-Sided Bachelier–Stein Credible-Band Triage", fontsize=12.0, fontweight="bold", color=COLORS["dark"], pad=8)
+    ax2.set_title("Two-Sided Rectified-Gaussian Screening Triage", fontsize=12.0, fontweight="bold", color=COLORS["dark"], pad=8)
 
-    tau_l, tau_u = 4.25, 6.15
+    tau_l, tau_u = 3.85, 5.65
     groups = [
-        (8.8, 8.35, 0.85, "certain"),
-        (7.8, 7.55, 0.88, "certain"),
-        (6.8, 7.05, 0.65, "certain"),
-        (5.8, 6.10, 0.85, "survivor"),
-        (4.8, 5.45, 0.92, "survivor"),
-        (3.8, 4.90, 0.80, "survivor"),
-        (2.8, 4.10, 0.75, "survivor"),
-        (1.8, 3.10, 0.75, "pruned"),
-        (0.9, 2.25, 0.80, "pruned"),
-        (0.0, 1.35, 0.70, "pruned"),
+        (8.8, 7.35, 0.78, "certain"),
+        (7.8, 6.75, 0.75, "certain"),
+        (6.8, 6.45, 0.62, "certain"),
+        (5.8, 5.55, 0.78, "survivor"),
+        (4.8, 4.95, 0.85, "survivor"),
+        (3.8, 4.45, 0.74, "survivor"),
+        (2.8, 3.70, 0.68, "survivor"),
+        (1.8, 2.80, 0.68, "pruned"),
+        (0.9, 2.05, 0.72, "pruned"),
+        (0.0, 1.20, 0.64, "pruned"),
     ]
 
     ax2.axvspan(tau_l, tau_u, color="#FFF7ED", alpha=0.85, zorder=1)
     ax2.axvline(tau_l, color=COLORS["nvfp4"], linestyle="--", linewidth=1.7, zorder=3)
     ax2.axvline(tau_u, color=COLORS["iso_bal"], linestyle="--", linewidth=1.7, zorder=3)
 
-    ax2.text(tau_l - 0.16, 10.35, "$\\tau_L$ ($B_g$-th $L$ bin)", ha="right", va="center",
-             fontsize=9.2, fontweight="bold", color="#C2410C",
-             bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="none", alpha=0.9), zorder=6)
-    ax2.text(tau_u + 0.16, 10.35, "$\\tau_U$ ($B_g$-th $U$ bin)", ha="left", va="center",
-             fontsize=9.2, fontweight="bold", color=COLORS["iso_acc"],
-             bbox=dict(boxstyle="round,pad=0.16", facecolor="white", edgecolor="none", alpha=0.9), zorder=6)
+    ax2.text(tau_l - 0.14, 10.35, "$\\tau_L$ (lower edge, $B_g$-th $L$ bin)", ha="right", va="center",
+             fontsize=8.6, fontweight="bold", color="#C2410C",
+             bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.9), zorder=6)
+    ax2.text(tau_u + 0.14, 10.35, "$\\tau_U$ (upper edge, $B_g$-th $U$ bin)", ha="left", va="center",
+             fontsize=8.6, fontweight="bold", color=COLORS["iso_acc"],
+             bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.9), zorder=6)
 
     cat_style = {
         "certain": (COLORS["iso_acc"], "o"),
@@ -337,28 +337,39 @@ def save_bachelier_triage_chart() -> Path:
         ax2.plot([mu + hw, mu + hw], [y - 0.16, y + 0.16], color=col, linewidth=1.6, zorder=4)
         ax2.scatter([mu], [y], color=col, marker=mk, s=46, edgecolors="white", linewidths=0.8, zorder=5)
 
-    ax2.text(0.35, 7.65, "Credible-In (Certain)\n$L_g > \\tau_U$: skip Pass-2 LSB\n($\\approx 2z\\sigma$ margin; $\\leq B_g{-}1$)",
-             ha="left", va="center", fontsize=8.8, fontweight="bold", color=COLORS["iso_acc"],
-             bbox=dict(boxstyle="round,pad=0.32", facecolor="#EFF6FF", edgecolor="#93C5FD", lw=0.95), zorder=6)
+    # Horizontally aligned callout boxes on the right column with direct arrows to each band
+    ax2.annotate(
+        "Credible-In (Certain)\n$L_g > \\tau_U$: skip Pass 2\n($\\approx 2z\\sigma$ margin; $\\leq B_g{-}1$)",
+        xy=(7.55, 7.80), xytext=(8.65, 7.80),
+        ha="left", va="center", fontsize=8.4, fontweight="bold", color=COLORS["iso_acc"],
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#EFF6FF", edgecolor="#93C5FD", lw=0.95),
+        arrowprops=dict(arrowstyle="->", color=COLORS["iso_acc"], lw=1.2, shrinkA=3, shrinkB=4), zorder=6,
+    )
+    ax2.annotate(
+        "Survivors (Boundary)\n$L_g \\leq \\tau_U \\wedge U_g \\geq \\tau_L$\nPass-2 LUT refine\n(2.8%–3.0% at 256K)",
+        xy=(5.85, 4.65), xytext=(8.65, 4.35),
+        ha="left", va="center", fontsize=8.4, fontweight="bold", color="#C2410C",
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#FFF7ED", edgecolor="#FDBA74", lw=0.95),
+        arrowprops=dict(arrowstyle="->", color=COLORS["nvfp4"], lw=1.2, shrinkA=3, shrinkB=4), zorder=6,
+    )
+    ax2.annotate(
+        "Credible-Out (Pruned)\n$U_g < \\tau_L$: discard\n(~97% skipped at 256K;\nCertain $\\cup$ Surv $\\geq B_g$)",
+        xy=(3.55, 1.65), xytext=(8.65, 1.00),
+        ha="left", va="center", fontsize=8.4, fontweight="bold", color="#475569",
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.95),
+        arrowprops=dict(arrowstyle="->", color="#64748B", lw=1.2, shrinkA=3, shrinkB=4), zorder=6,
+    )
 
-    ax2.text(9.75, 4.35, "Survivors\n$L_g \\leq \\tau_U \\wedge U_g \\geq \\tau_L$\nPass-2 LUT refine\n(2.8%–3.0% at 256K)",
-             ha="right", va="center", fontsize=8.8, fontweight="bold", color="#C2410C",
-             bbox=dict(boxstyle="round,pad=0.32", facecolor="#FFF7ED", edgecolor="#FDBA74", lw=0.95), zorder=6)
-
-    ax2.text(9.75, 0.95, "Credible-Out (Pruned)\n$U_g < \\tau_L$: discard\n(~97% skipped at 256K;\nCertain $\\cup$ Surv $\\geq B_g$)",
-             ha="right", va="center", fontsize=8.8, fontweight="bold", color="#475569",
-             bbox=dict(boxstyle="round,pad=0.32", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.95), zorder=6)
-
-    ax2.annotate("$[L_g,\\; I_{\\mathrm{bach},g},\\; U_g] = I_{\\mathrm{bach},g} \\pm z\\sigma_{S,g}$",
-                 xy=(8.35, 8.95), xytext=(5.15, 9.55),
-                 ha="center", va="center", fontsize=8.6, fontweight="bold", color=COLORS["dark"],
+    ax2.annotate("Interval $[L_g, U_g] = I_{\\mathrm{bach},g} \\pm z\\sigma_{S,g}$",
+                 xy=(7.35, 8.98), xytext=(2.85, 8.95),
+                 ha="center", va="center", fontsize=8.4, fontweight="bold", color=COLORS["dark"],
                  bbox=dict(boxstyle="round,pad=0.18", facecolor="white", edgecolor="#CBD5E1", lw=0.8, alpha=0.96),
                  arrowprops=dict(arrowstyle="->", color=COLORS["dark"], lw=1.0), zorder=7)
 
-    ax2.set_xlim(0.1, 9.95)
+    ax2.set_xlim(0.25, 11.75)
     ax2.set_ylim(-0.75, 11.05)
-    ax2.set_xlabel("Rectified Index Score  $S_t(k_g)$  (IEEE-754 Log-Linear Histogram Bins)", fontsize=10.4, fontweight="bold", color="#1E293B")
-    ax2.set_ylabel("Candidate Key Groups (sorted)", fontsize=10.4, fontweight="bold", color="#1E293B")
+    ax2.set_xlabel("Rectified Index Score  $S_t(k_g)$  (higher score $\\rightarrow$, IEEE-754 log-linear bins)", fontsize=10.0, fontweight="bold", color="#1E293B")
+    ax2.set_ylabel("Candidate Key Groups (sorted)", fontsize=10.2, fontweight="bold", color="#1E293B")
     ax2.set_yticks([])
     ax2.set_xticks([])
     ax2.spines["top"].set_visible(False)
@@ -374,7 +385,7 @@ def save_bachelier_triage_chart() -> Path:
 # Stage 2 Charts: End-to-End 40-Layer Accuracy (KL, Top-1, Delta PPL)
 # ============================================================================
 
-def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
+def save_stage2_charts(s2: dict[str, Any], only_kl: bool = False) -> list[Path]:
     by_l = s2["by_length"]
     out = []
 
@@ -401,7 +412,7 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
     kl_floor = 2.0
     kl_ceil = max(45.0, all_kl_hi * 1.20)
     for ax, specs, title_p in [
-        (ax1, bf16_specs, "BF16 Main KV (Isolates Indexer Error)"),
+        (ax1, bf16_specs, "BF16 Main KV (vs. QSA FP8 Main-KV Reference)"),
         (ax2, nvfp4_specs, "NVFP4 Main KV (Full Compressed Stack)"),
     ]:
         style_axes(ax, "KL Divergence (×10⁻³ nats/tok, log scale)" if ax is ax1 else "", right_pad=1.72)
@@ -427,6 +438,8 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
 
     plt.tight_layout(rect=[0.005, 0.02, 0.995, 0.99], w_pad=1.6)
     out.append(_save_fig(fig, "kl_divergence.png"))
+    if only_kl:
+        return out
 
     # 2. Top-1 Agreement (2-panel, Linear Y)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.2), dpi=DPI, sharey=True)
@@ -695,9 +708,9 @@ def save_indexer_fidelity_chart(s3: dict[str, Any]) -> Path:
                              markeredgewidth=1.3 if is_cap else 0.7, label=lbl))
     g128 = float(gov["Gov_L128K_B16"]["iso_bal_recall512_pct"])
     g256 = float(gov["Gov_L256K_B16"]["iso_bal_recall512_pct"])
-    ax1.scatter([4.0, 5.0], [g128, g256],
+    ax1.scatter([4.06, 5.0], [g128, g256],
                 s=76, facecolors="white", edgecolors=COLORS["nvfp4"], linewidths=1.8, marker="P", zorder=7)
-    ax1.annotate(f"Gov {g128:.1f}%", xy=(4.0, g128), xytext=(3.88, g128 - 1.05),
+    ax1.annotate(f"Gov {g128:.1f}%", xy=(4.06, g128), xytext=(3.88, g128 - 1.15),
                  fontsize=7.8, fontweight="bold", color=COLORS["nvfp4"], ha="center",
                  arrowprops=dict(arrowstyle="->", color=COLORS["nvfp4"], lw=0.9, shrinkA=1, shrinkB=4), zorder=8)
     h1.append(plt.Line2D([0], [0], color=COLORS["nvfp4"], marker="P", linestyle="None", markersize=6.8,
@@ -731,8 +744,8 @@ def save_indexer_fidelity_chart(s3: dict[str, Any]) -> Path:
         end_r.append((ys[-1], f"{slbl} {ys[-1]:.3f}", col))
         h2.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.1,
                              markersize=6.0, markeredgecolor="white", label=lbl))
-    set_log_yticks(ax2, [0.002, 0.005, 0.01, 0.02, 0.05, 0.1])
-    ax2.set_ylim(0.0022, 0.085)
+    set_log_yticks(ax2, [0.002, 0.003, 0.005, 0.01, 0.02, 0.05, 0.1])
+    ax2.set_ylim(0.0020, 0.085)
     add_right_labels(ax2, end_r, is_log=True, min_frac_gap=0.076, fontsize=8.4)
     ax2.legend(handles=h2, loc="upper center", bbox_to_anchor=(0.48, -0.17),
                ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
@@ -771,7 +784,11 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
             continue
         dx_a = 0.14 if i in (1, 2) else 0.0
         ax1.text(X[i] + dx_a, va + 2.0, f"{va:.1f}%", ha="center", va="bottom", fontsize=8.3, fontweight="bold", color=COLORS["iso_acc"])
-        ax1.text(X[i], vb - 2.4 if i < 4 else vb - 2.8, f"{vb:.1f}%", ha="center", va="top", fontsize=8.3, fontweight="bold", color=COLORS["iso_bal"])
+        if i == 4:
+            ax1.text(X[i] - 0.18, vb + 2.2, f"{vb:.1f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=COLORS["iso_bal"])
+            ax1.text(X[i] + 0.18, g_bal[0] - 2.6, f"Gov {g_bal[0]:.1f}%", ha="center", va="top", fontsize=7.8, fontweight="bold", color=COLORS["nvfp4"])
+        else:
+            ax1.text(X[i], vb - 2.4, f"{vb:.1f}%", ha="center", va="top", fontsize=8.3, fontweight="bold", color=COLORS["iso_bal"])
 
     ax1.set_ylim(-2.5, 64.0)
     add_right_labels(
@@ -818,12 +835,8 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
             ax2.text(rect.get_x() + rect.get_width() / 2.0 + dx_b, h + dy_b, f"{h:,.0f}",
                      ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#1E293B", zorder=8)
 
-    ax2.axhline(HBM_PEAK_GBPS, color=COLORS["red"], linestyle="--", linewidth=1.7, zorder=6)
-    ax2.text(
-        -0.44, HBM_PEAK_GBPS + 85, f"GDDR7 Peak\n({HBM_PEAK_GBPS:,.0f} GB/s)",
-        fontsize=8.0, fontweight="bold", color=COLORS["red"], ha="left", va="bottom", zorder=10,
-        bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#FCA5A5", linewidth=0.9, alpha=0.96),
-    )
+    ax2.axhline(HBM_PEAK_GBPS, color=COLORS["red"], linestyle="--", linewidth=1.7, zorder=6,
+                label=f"GDDR7 Peak ({HBM_PEAK_GBPS:,.0f} GB/s)")
     ax2.set_title("BF16-Equivalent Indexing Throughput (GB/s, ↑)", fontsize=11.3, fontweight="bold", pad=8)
     ax2.set_xticks(xb)
     ax2.set_xticklabels([c[0] for c in bw_shapes], fontsize=9.6)
@@ -844,7 +857,7 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.2), dpi=DPI)
 
     style_axes(ax1, "Total 10-Layer QSA VRAM (GiB, log scale)", right_pad=1.72)
-    ax1.set_title("Total 10L QSA Pool (Main KV + Indexer + Workspace, ↓)", fontsize=11.1, fontweight="bold", pad=8)
+    ax1.set_title("Total 10L QSA Pool at B=16 (Main KV + Indexer + Workspace, ↓)", fontsize=10.8, fontweight="bold", pad=8)
     tot_specs = [
         ("b12x_bf16_10L_mib", "b12x BF16", "BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
         ("b12x_fp8_10L_mib", "b12x FP8", "FP8", COLORS["fp8"], MARKERS["fp8"], "-"),
@@ -872,7 +885,7 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
     ax1.legend(handles=h1, loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
 
     style_axes(ax2, "Indexer-Only 10-Layer Cache VRAM (MiB, log scale)", right_pad=1.80)
-    ax2.set_title("Indexer Cache Only (3.88× / 2.61× Compression at 256K, ↓)", fontsize=11.1, fontweight="bold", pad=8)
+    ax2.set_title("Indexer Cache Only at B=16 (3.88× / 2.61× Compression, ↓)", fontsize=10.8, fontweight="bold", pad=8)
     idx_specs = [
         ("b12x_bf16", "b12x BF16 Indexer (64.0 B/tok/L)", "b12x BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
         ("iso_2p4", "IsoIndex 2+4b (24.5 B/tok/L)", "Iso 2+4b", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
@@ -1180,21 +1193,20 @@ def save_scorer_only_chart(s3: dict[str, Any], s5: dict[str, Any]) -> Path:
 
     ax1.annotate(
         f"4.19M tok: IsoBal {y_bal[-1]:.1f} µs\n({y_fp8[-1]/y_bal[-1]:.2f}× vs. CuFP8, {y_bf[-1]/y_bal[-1]:.2f}× vs. BF16)",
-        xy=(xs[-1], y_bal[-1]), xytext=(0.18, 125.0),
-        fontsize=8.5, fontweight="bold", color=COLORS["iso_acc"],
-        arrowprops=dict(arrowstyle="->", color=COLORS["iso_bal"], lw=1.1),
+        xy=(xs[-1], y_bal[-1]), xytext=(0.020, 128.0),
+        fontsize=8.4, fontweight="bold", color=COLORS["iso_acc"],
+        arrowprops=dict(arrowstyle="->", color=COLORS["iso_bal"], lw=1.1, connectionstyle="arc3,rad=0.16"),
         bbox=dict(boxstyle="round,pad=0.28", facecolor="#F0F7FF", edgecolor="#93C5FD", linewidth=0.9),
     )
     ax1.set_title("Isolated Scorer Latency vs. Active Token Volume (↓)", fontsize=11.3, fontweight="bold", pad=8)
     ax1.set_xlabel("Active Indexed Tokens $B \\times L$ (log scale)")
     ax1.set_ylabel("Isolated Scorer Latency (µs/layer, log scale)")
-    ax1.xaxis.set_major_locator(FixedLocator([8192 / 1e6, 32768 / 1e6, 131072 / 1e6, 524288 / 1e6, 2097152 / 1e6, 4194304 / 1e6]))
+    ax1.xaxis.set_major_locator(FixedLocator([16384 / 1e6, 65536 / 1e6, 262144 / 1e6, 1048576 / 1e6, 4194304 / 1e6]))
     ax1.xaxis.set_major_formatter(FuncFormatter(lambda v, _: {
-        round(8192 / 1e6, 6): "8K",
-        round(32768 / 1e6, 6): "32K",
-        round(131072 / 1e6, 6): "128K",
-        round(524288 / 1e6, 6): "512K",
-        round(2097152 / 1e6, 6): "2M",
+        round(16384 / 1e6, 6): "16K",
+        round(65536 / 1e6, 6): "64K",
+        round(262144 / 1e6, 6): "256K",
+        round(1048576 / 1e6, 6): "1M",
         round(4194304 / 1e6, 6): "4M",
     }.get(round(v, 6), f"{v:g}M")))
     ax1.xaxis.set_minor_formatter(NullFormatter())
@@ -1224,9 +1236,9 @@ def save_scorer_only_chart(s3: dict[str, Any], s5: dict[str, Any]) -> Path:
     for b_i, bars in enumerate((b1, b2, b3)):
         for rect in bars:
             h = rect.get_height()
-            dy = 0.14 if b_i == 0 else 0.05
+            dy = 0.20 if b_i == 0 else (0.04 if b_i == 1 else 0.06)
             ax2.text(rect.get_x() + rect.get_width() / 2.0, h + dy, f"{h:.2f}×",
-                     ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#1E293B")
+                     ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#1E293B")
     ax2.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.3, zorder=2)
     ax2.set_title("Scorer-Only Speedup at Long Context (↑)", fontsize=11.3, fontweight="bold", pad=8)
     ax2.set_xticks(xc)
@@ -1248,33 +1260,33 @@ def save_ablation_gauge_and_bs_chart(s6: dict[str, Any]) -> Path:
     # Left panel: Dual-Gauge Waterfall A0..A4 (RMSE bars + Survivor % line)
     a256 = s6["ablation_a_gauge_waterfall"]["256K_gov"]["2p4b"]
     keys = ["A0_identity", "A1_hadamard_only", "A2_plus_centering", "A3_plus_diag_cs", "A4_full_bures"]
-    xlbls = ["A0\nIdentity", "A1\n+FWHT-128\n(DS-V3.2)", "A2\n+NoPE\nCenter", "A3\n+Diag\nCS", "A4\n+Full\nBures"]
+    xlbls = ["A0\nIdentity", "A1\n+FWHT-128\n(DS-V3.2)", "A2\n+NoPE\nCenter", "A3\n+Diag.\nScale", "A4\n+Full\nBures"]
     rmses = [a256[k]["rmse_p1"] for k in keys]
     survs = [a256[k]["surv_pct"] for k in keys]
     xw = np.arange(len(keys), dtype=float)
 
-    ax1.bar(xw - 0.16, rmses, width=0.34, color=COLORS["iso_acc"], alpha=0.90, label="Pass-1 2-bit Score RMSE (↓)", zorder=4)
+    ax1.bar(xw, rmses, width=0.44, color=COLORS["iso_acc"], alpha=0.86, label="Pass-1 2-bit Score RMSE (↓)", zorder=3)
     ax1.set_ylabel("Pass-1 2-Bit Score RMSE (↓)", color=COLORS["iso_acc"])
     ax1.tick_params(axis="y", colors=COLORS["iso_acc"])
-    ax1.set_ylim(0, max(rmses) * 1.24)
+    ax1.set_ylim(0, max(rmses) * 1.32)
     ax1.set_xticks(xw)
     ax1.set_xticklabels(xlbls, fontsize=9.2)
-    ax1.set_title("Dual-Gauge Waterfall on 256K GovReport (z = 1.0)", fontsize=11.2, fontweight="bold", pad=8)
+    ax1.set_title("Dual-Gauge Waterfall on 256K GovReport (2+4b, z = 1.0)", fontsize=11.0, fontweight="bold", pad=8)
     ax1.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.85)
     ax1.spines["top"].set_visible(False)
 
     ax1r = ax1.twinx()
-    ax1r.plot(xw + 0.16, survs, color=COLORS["nvfp4"], marker="o", linewidth=2.4, markersize=7.0,
+    ax1r.plot(xw, survs, color=COLORS["nvfp4"], marker="o", linewidth=2.4, markersize=7.2,
               markeredgecolor="white", label="Pass-1 Survivor Rate % (↓)", zorder=6)
     ax1r.set_ylabel("Pass-1 Survivor Rate (%, ↓)", color=COLORS["nvfp4"])
     ax1r.tick_params(axis="y", colors=COLORS["nvfp4"])
-    ax1r.set_ylim(0, max(survs) * 1.28)
+    ax1r.set_ylim(0, max(survs) * 1.24)
     ax1r.spines["top"].set_visible(False)
 
     for i, (r, s) in enumerate(zip(rmses, survs)):
-        ax1.text(i - 0.16, r + 0.022, f"{r:.3f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=COLORS["iso_acc"])
-        ax1r.text(i + 0.16, s + 0.20, f"{s:.2f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=COLORS["nvfp4"],
-                  bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.82))
+        ax1.text(i, r - 0.045, f"{r:.3f}", ha="center", va="top", fontsize=8.0, fontweight="bold", color="white", zorder=5)
+        ax1r.text(i, s + 0.18, f"{s:.2f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=COLORS["nvfp4"],
+                  bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.85), zorder=7)
 
     h_l1, l_l1 = ax1.get_legend_handles_labels()
     h_l2, l_l2 = ax1r.get_legend_handles_labels()
@@ -1301,15 +1313,15 @@ def save_ablation_gauge_and_bs_chart(s6: dict[str, Any]) -> Path:
     for i, (za, zk, bs) in enumerate(zip(z_all, z_knk, biases)):
         ax2.text(xb_v[i] - bw_v / 2, za + 0.004, f"{za:.3f}", ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=COLORS["iso_acc"])
         ax2.text(xb_v[i] + bw_v / 2, zk + 0.004, f"{zk:.3f}", ha="center", va="bottom", fontsize=7.9, fontweight="bold", color=COLORS["dark"])
-        ax2.text(xb_v[i], 0.892, f"bias {bs:+.3f}", ha="center", va="center", fontsize=7.7, fontweight="bold",
+        ax2.text(xb_v[i], 0.888, f"Mean bias:\n{bs:+.3f}", ha="center", va="center", fontsize=7.2, fontweight="bold",
                  color=COLORS["red"] if i == 0 else COLORS["teal"],
-                 bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="#CBD5E1", lw=0.8, alpha=0.95), zorder=8)
+                 bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="#CBD5E1", lw=0.8, alpha=0.96), zorder=8)
 
-    ax2.set_title("Bachelier–Stein Posterior Calibration on 256K GovReport", fontsize=11.1, fontweight="bold", pad=8)
+    ax2.set_title("Rectified-Gaussian Calibration on 256K GovReport (2+4b, z = 1.0)", fontsize=10.6, fontweight="bold", pad=8)
     ax2.set_xticks(xb_v)
     ax2.set_xticklabels([lb for _, lb in v_order], fontsize=9.1)
     ax2.set_ylabel("Standardized Residual $z$-Std (target = 1.0)")
-    ax2.set_ylim(0.875, 1.075)
+    ax2.set_ylim(0.865, 1.078)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.85)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
@@ -1392,9 +1404,9 @@ def save_dsa_validation_chart(s7: dict[str, Any]) -> Path:
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.6, 5.2), dpi=DPI, gridspec_kw={"width_ratios": [1.0, 1.25]})
 
-    # Left panel: Head-scaling z-std (Indep Variance vs Factored Stein+Kink, Signed & Positive weights)
+    # Left panel: Head-scaling z-std (true log2 x-scale for accurate multiplicative slopes)
     heads = [4, 16, 32, 64]
-    xh = np.arange(len(heads), dtype=float)
+    xh = np.log2(np.array(heads, dtype=float))
     z_ind_s = [hs[f"H{h}_signed"]["z_std_indep_var"] for h in heads]
     z_st_s = [hs[f"H{h}_signed"]["z_std_factored_stein_kink"] for h in heads]
     z_ind_p = [hs[f"H{h}_pos"]["z_std_indep_var"] for h in heads]
@@ -1402,22 +1414,23 @@ def save_dsa_validation_chart(s7: dict[str, Any]) -> Path:
 
     ax1.plot(xh, z_ind_s, color=COLORS["red"], marker="s", linestyle="-", linewidth=2.3, markersize=6.6, markeredgecolor="white", label="Indep. Variance (Signed $w$)")
     ax1.plot(xh, z_ind_p, color=COLORS["nvfp4"], marker="s", linestyle="--", linewidth=1.9, markersize=6.0, markerfacecolor="white", markeredgecolor=COLORS["nvfp4"], markeredgewidth=1.4, label="Indep. Variance (Positive $w$)")
-    ax1.plot(xh, z_st_s, color=COLORS["iso_bal"], marker="P", linestyle="-", linewidth=2.6, markersize=7.0, markeredgecolor="white", label="Exact Factored Stein+Kink (Signed $w$)")
-    ax1.plot(xh, z_st_p, color=COLORS["iso_acc"], marker="o", linestyle="--", linewidth=2.0, markersize=6.0, markerfacecolor="white", markeredgecolor=COLORS["iso_acc"], markeredgewidth=1.4, label="Exact Factored Stein+Kink (Positive $w$)")
+    ax1.plot(xh, z_st_s, color=COLORS["iso_bal"], marker="P", linestyle="-", linewidth=2.6, markersize=7.0, markeredgecolor="white", label="Exact 128D Stein+Kink (Signed $w$)")
+    ax1.plot(xh, z_st_p, color=COLORS["iso_acc"], marker="o", linestyle="--", linewidth=2.0, markersize=6.0, markerfacecolor="white", markeredgecolor=COLORS["iso_acc"], markeredgewidth=1.4, label="Exact 128D Stein+Kink (Positive $w$)")
     ax1.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.3, zorder=2)
 
     for i, (zi_s, zi_p, zs) in enumerate(zip(z_ind_s, z_ind_p, z_st_s)):
         ax1.text(xh[i], zi_p + 0.16, f"{zi_p:.2f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=COLORS["nvfp4"])
         if i == 0:
-            ax1.text(xh[i] + 0.10, zi_s - 0.04, f"{zi_s:.2f}", ha="left", va="center", fontsize=8.0, fontweight="bold", color=COLORS["red"])
+            ax1.text(xh[i] + 0.12, zi_s - 0.10, f"{zi_s:.2f}", ha="left", va="top", fontsize=8.0, fontweight="bold", color=COLORS["red"])
         else:
             ax1.text(xh[i], zi_s - 0.18, f"{zi_s:.2f}", ha="center", va="top", fontsize=8.0, fontweight="bold", color=COLORS["red"])
         ax1.text(xh[i], zs - 0.17, f"{zs:.2f}", ha="center", va="top", fontsize=8.1, fontweight="bold", color=COLORS["iso_bal"])
 
-    ax1.set_title("Head-Scaling Variance Calibration (Target $z$-Std = 1.0)", fontsize=11.2, fontweight="bold", pad=8)
+    ax1.set_title("Exact 128D Variance Calibration (Diagnostic; Target = 1.0)", fontsize=10.6, fontweight="bold", pad=8)
     ax1.set_xticks(xh)
     ax1.set_xticklabels([f"$H_I = {h}$" for h in heads], fontsize=9.8)
-    ax1.set_xlabel("Number of Index Query Heads ($H_I$)")
+    ax1.set_xlim(1.65, 6.35)
+    ax1.set_xlabel("Number of Index Query Heads $H_I$ (log scale)")
     ax1.set_ylabel("Standardized Residual $z$-Std")
     ax1.set_ylim(0.45, max(max(z_ind_s), max(z_ind_p)) * 1.18)
     ax1.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
@@ -1507,8 +1520,10 @@ def main() -> None:
     generated: list[Path] = []
     generated.append(save_method_pipeline_chart())
     generated.append(save_bachelier_triage_chart())
-    generated.extend(save_stage2_charts(s2))
-    generated.extend(save_stage3_latency_charts(s3, clk_lbl))
+    s2_paths = save_stage2_charts(s2, only_kl=not args.all_figures)
+    generated.extend(s2_paths)
+    if args.all_figures:
+        generated.extend(save_stage3_latency_charts(s3, clk_lbl))
     generated.append(save_speedup_and_generalization_chart(s3, clk_lbl))
     generated.append(save_indexer_fidelity_chart(s3))
     generated.append(save_survivor_and_bw_chart(s3))
@@ -1527,7 +1542,7 @@ def main() -> None:
     if p6.exists():
         s6 = json.loads(p6.read_text(encoding="utf-8"))
         generated.append(save_ablation_gauge_and_bs_chart(s6))
-        if s5 is not None:
+        if args.all_figures and s5 is not None:
             generated.append(save_selection_fidelity_and_chunk0_chart(s5, s6))
 
     if p7.exists():

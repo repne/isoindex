@@ -57,15 +57,15 @@ STAGE2_BASELINES = [
 ]
 
 STAGE2_ISO_BF16 = [
-    ("iso_fast_bf16", "IsoIndex Fast + BF16 (2+2b, z=1.0)", False),
-    ("iso_bal_bf16", "IsoIndex Bal + BF16 (2+4b, z=1.0)", True),
-    ("iso_acc_bf16", "IsoIndex Acc + BF16 (2+4b, z=1.5)", False),
+    ("iso_fast_bf16", "IsoFast + BF16", False),
+    ("iso_bal_bf16", "IsoBal + BF16", True),
+    ("iso_acc_bf16", "IsoAcc + BF16", False),
 ]
 
 STAGE2_ISO_NVFP4 = [
-    ("iso_fast_nvfp4", "IsoIndex Fast + NVFP4 (2+2b, z=1.0)", False),
-    ("iso_bal_nvfp4", "IsoIndex Bal + NVFP4 (2+4b, z=1.0)", True),
-    ("iso_acc_nvfp4", "IsoIndex Acc + NVFP4 (2+4b, z=1.5)", False),
+    ("iso_fast_nvfp4", "IsoFast + NVFP4", False),
+    ("iso_bal_nvfp4", "IsoBal + NVFP4", True),
+    ("iso_acc_nvfp4", "IsoAcc + NVFP4", False),
 ]
 
 STAGE4_METHODS = [
@@ -315,7 +315,7 @@ def tex_table_live_accuracy(s2: dict[str, Any]) -> str:
         prefix = r"\rowcolor{rowwash}" if mk == "iso_bal_nvfp4" else ""
         rows.append(prefix + lbl + " & " + " & ".join(vals) + r" \\")
 
-    return _tex_wrap("l" + "Y" * len(hdr_cols), header, rows, fontsize=r"\fontsize{6.6}{8.0}\selectfont", tabcolsep="1.8pt")
+    return _tex_wrap("l" + "Y" * len(hdr_cols), header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
 
 
 # ============================================================================
@@ -365,10 +365,10 @@ def _tex_decode_table_compact(items: list[tuple[str, dict[str, Any], bool]], sep
     )
     super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}"
     header = (
-        r"\textbf{Config} & \textbf{BF16} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
+        r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
         r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
         r"\textbf{S1} & \textbf{E2E} & "
-        r"\textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{E2E\\St / Un}} & \textbf{\isohead{Surv\%\\B / A}}"
+        r"\textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{E2E\\St / Un}} & \textbf{\isohead{Surv\%\\F{=}B / A}}"
     )
     rows = []
     for idx, (key, r, hl) in enumerate(items):
@@ -397,11 +397,11 @@ def _tex_decode_table_full(items: list[tuple[str, dict[str, Any], bool]], sep_ev
     )
     super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}"
     header = (
-        r"\textbf{Config} & \textbf{BF16} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
+        r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
         r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
-        r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\B/A}}"
+        r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\F{=}B/A}}"
     )
     rows = []
     for idx, (key, r, hl) in enumerate(items):
@@ -414,8 +414,8 @@ def _tex_decode_table_full(items: list[tuple[str, dict[str, Any], bool]], sep_ev
         "l" + "Y" * 11 + "ccc",
         header,
         rows,
-        fontsize=r"\fontsize{6.6}{8.0}\selectfont",
-        tabcolsep="1.3pt",
+        fontsize=r"\fontsize{6.9}{8.2}\selectfont",
+        tabcolsep="1.4pt",
         super_header=super_header,
         super_cmidrule=super_cmidrule,
     )
@@ -531,8 +531,8 @@ def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
     super_cmidrule = r"\cmidrule(lr){3-7}\cmidrule(lr){9-10}"
     header = (
         r"\textbf{Config} & \textbf{Tokens} & \textbf{BF16} & \textbf{FP8} & \textbf{FP4} & "
-        r"\textbf{IsoF} & \textbf{IsoB/A} & \textbf{\isohead{Total vs.\ BF16\\(2+2b / 2+4b)}} & "
-        r"\textbf{\isohead{\texttt{b12x} / 2+2b /\\2+4b (MiB)}} & \textbf{\isohead{Idx Red.\\(2+2b / 2+4b)}}"
+        r"\textbf{IsoFast} & \textbf{\isohead{IsoBal\\/Acc}} & \textbf{\isohead{Total vs.\ BF16\\(2+2b / 2+4b)}} & "
+        r"\textbf{\isohead{\texttt{b12x} / 2+2b /\\2+4b (MiB)}} & \textbf{\isohead{Indexer Red.\\(2+2b / 2+4b)}}"
     )
     rows = []
     for key, r, hl in rows_spec:
@@ -567,25 +567,19 @@ def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
 def tex_table_decode_append(s3: dict[str, Any]) -> str:
     t3 = s3["table3_append"]
     header = (
-        r"\textbf{Batch} & \textbf{\isohead{Main KV \texttt{write\_kv} Cold/Warm ($\mu$s)\\BF16 $\mid$ FP8 $\mid$ NVFP4}} & "
-        r"\textbf{Mode} & \textbf{\isohead{\texttt{b12x} BF16\\Cold/Warm ($\mu$s)}} & "
-        r"\textbf{\isohead{Iso 2+2b\\Cold/Warm ($\mu$s)}} & \textbf{\isohead{Iso 2+4b\\Cold/Warm ($\mu$s)}}"
+        r"\textbf{Batch} & \textbf{Append Mode} & \textbf{\isohead{\texttt{b12x} BF16\\Cold / Warm ($\mu$s)}} & "
+        r"\textbf{\isohead{Iso 2+2b\\Cold / Warm ($\mu$s)}} & \textbf{\isohead{Iso 2+4b\\Cold / Warm ($\mu$s)}}"
     )
     rows = []
     for b_idx, b in enumerate(("1", "8", "16")):
         if b_idx > 0:
             rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
         e = t3[b]
-        mkv = (
-            f"{e['b12x_bf16_write_kv_cold_us']:.2f}/{e['b12x_bf16_write_kv_warm_us']:.2f} $\\mid$ "
-            f"{e['b12x_fp8_write_kv_cold_us']:.2f}/{e['b12x_fp8_write_kv_warm_us']:.2f} $\\mid$ "
-            f"{e['b12x_nvfp4_write_kv_cold_us']:.2f}/{e['b12x_nvfp4_write_kv_warm_us']:.2f}"
-        )
         st = e["staggered_per_step"]
         si = e["simultaneous_all_close"]
         mode_lbl = "Staggered (75/25)" if b == "1" else r"Staggered ($B/4$ close)"
         rows.append(
-            f"\\rowcolor{{rowwash}}\\textbf{{$B{{=}}{b}$}} & {mkv} & {mode_lbl} & "
+            f"\\rowcolor{{rowwash}}\\textbf{{$B{{=}}{b}$}} & {mode_lbl} & "
             f"{st['b12x_bf16_cold_us']:.2f} / {st['b12x_bf16_warm_us']:.2f} & "
             f"\\textbf{{{st['iso_2p2_cold_us']:.2f} / {st['iso_2p2_warm_us']:.2f}}} & "
             f"\\textbf{{{st['iso_2p4_cold_us']:.2f} / {st['iso_2p4_warm_us']:.2f}}} \\\\"
@@ -593,19 +587,19 @@ def tex_table_decode_append(s3: dict[str, Any]) -> str:
         if "non_close_step" in st:
             nc = st["non_close_step"]
             rows.append(
-                f" & & Non-closing (75\\%) & "
+                f" & Non-closing (75\\%) & "
                 f"{nc['b12x_bf16_cold_us']:.2f} / {nc['b12x_bf16_warm_us']:.2f} & "
                 f"\\textbf{{{nc['iso_2p2_cold_us']:.2f} / {nc['iso_2p2_warm_us']:.2f}}} & "
                 f"\\textbf{{{nc['iso_2p4_cold_us']:.2f} / {nc['iso_2p4_warm_us']:.2f}}} \\\\"
             )
         sim_lbl = "Simultaneous close (25\\%)" if b == "1" else "Simultaneous all-close"
         rows.append(
-            f" & & {sim_lbl} & "
+            f" & {sim_lbl} & "
             f"{si['b12x_bf16_cold_us']:.2f} / {si['b12x_bf16_warm_us']:.2f} & "
             f"{si['iso_2p2_cold_us']:.2f} / {si['iso_2p2_warm_us']:.2f} & "
             f"{si['iso_2p4_cold_us']:.2f} / {si['iso_2p4_warm_us']:.2f} \\\\"
         )
-    return _tex_wrap("cllYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.4pt")
+    return _tex_wrap("clYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="3.0pt")
 
 
 # ============================================================================
@@ -614,10 +608,10 @@ def tex_table_decode_append(s3: dict[str, Any]) -> str:
 
 def tex_table_prefill_ttft(s1: dict[str, Any]) -> str:
     header = (
-        r"\textbf{Context} & \textbf{Method} & \textbf{\isohead{Mean TTFT\\(ms)}} & "
-        r"\textbf{\isohead{$\Delta$ vs.\\QSA NVFP4}} & \textbf{\isohead{$\Delta$ vs.\\QSA BF16}} & "
-        r"\textbf{\isohead{Pack+Write\\(ms)}} & \textbf{\isohead{Persistent Pool\\(MiB)}} & "
-        r"\textbf{\isohead{Peak Alloc\\(GiB)}}"
+        r"\textbf{Context} & \textbf{Method} & \textbf{\isohead{Mean TTFT\\(ms, $\downarrow$)}} & "
+        r"\textbf{\isohead{$\Delta$ vs.\\QSA NVFP4 ($\downarrow$)}} & \textbf{\isohead{$\Delta$ vs.\\QSA BF16 ($\downarrow$)}} & "
+        r"\textbf{\isohead{Pack+Write\\(ms, $\downarrow$)}} & \textbf{\isohead{Persistent Pool\\(MiB, $\downarrow$)}} & "
+        r"\textbf{\isohead{Peak Alloc\\(GiB, $\downarrow$)}}"
     )
     rows = []
     for li, L in enumerate(s1["lengths"]):
@@ -703,8 +697,8 @@ def tex_table_scorer_only(s3: dict[str, Any], s5: dict[str, Any]) -> str:
         r"\textbf{Config} & \textbf{Tokens} & \textbf{\isohead{\texttt{b12x}\\TriBF16}} & "
         r"\textbf{\isohead{\texttt{b12x}\\CuFP8}} & \textbf{\isohead{IsoFast\\Scorer}} & "
         r"\textbf{\isohead{IsoBal\\Scorer}} & \textbf{\isohead{IsoAcc\\Scorer}} & "
-        r"\textbf{\isohead{Fast /\\CuFP8}} & \textbf{\isohead{Bal /\\CuFP8}} & "
-        r"\textbf{\isohead{Bal /\\TriBF16}}"
+        r"\textbf{\isohead{Fast vs.\\CuFP8 ($\uparrow$)}} & \textbf{\isohead{Bal vs.\\CuFP8 ($\uparrow$)}} & "
+        r"\textbf{\isohead{Bal vs.\\TriBF16 ($\uparrow$)}}"
     )
     rows = []
     for idx, (key, toks, d, hl) in enumerate(items):
@@ -782,7 +776,7 @@ def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
         ("A0_identity", "A0 Identity", False),
         ("A1_hadamard_only", "A1 +FWHT-128 (DS-V3.2)", False),
         ("A2_plus_centering", "A2 +NoPE Center", False),
-        ("A3_plus_diag_cs", "A3 +Diag CS", False),
+        ("A3_plus_diag_cs", "A3 +Diag. Scale", False),
         ("A4_full_bures", "A4 +Full Bures (IsoIndex)", True),
     ]
     rows = []
