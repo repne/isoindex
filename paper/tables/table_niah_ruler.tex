@@ -2,23 +2,23 @@
 {%
 \sffamily
 \scriptsize
-\setlength{\tabcolsep}{2.0pt}
+\setlength{\tabcolsep}{1.8pt}
 \setlength{\aboverulesep}{0pt}
 \setlength{\belowrulesep}{0pt}
 \setlength{\extrarowheight}{2pt}
 \renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\textwidth}{lYYYYYYYY}
+\begin{tabularx}{\textwidth}{lYYYccccY}
 \arrayrulecolor{ink}\toprule[0.9pt]
 \rowcolor{cardbg}
-\rule{0pt}{10pt}\textbf{Method} & \textbf{\isohead{NIAH-S\\(12)}} & \textbf{\isohead{NIAH-MV\\(32)}} & \textbf{\isohead{RULER-VT\\(8)}} & \textbf{\isohead{32K\\(13)}} & \textbf{\isohead{64K\\(13)}} & \textbf{\isohead{128K\\(13)}} & \textbf{\isohead{256K\\(13)}} & \textbf{\isohead{Total\\(52)}} \\[2pt]
+\rule{0pt}{10pt}\textbf{Method} & \textbf{\isohead{NIAH-S\\(12)}} & \textbf{\isohead{NIAH-MV\\(32)}} & \textbf{\isohead{RULER-VT\\(24)}} & \textbf{\isohead{32K\\(17)}} & \textbf{\isohead{64K\\(17)}} & \textbf{\isohead{128K\\(17)}} & \textbf{\isohead{256K\\(17)}} & \textbf{\isohead{Total\\(68)}} \\[2pt]
 \arrayrulecolor{rulelight}\midrule[0.5pt]
-QSA BF16 & 12/12 (100.0\%) & 32/32 (100.0\%) & 8/8 (100.0\%) & 13/13 & 13/13 & 13/13 & 13/13 & 52/52 (100.00\%) \\
-QSA FP8 & 12/12 (100.0\%) & 32/32 (100.0\%) & 8/8 (100.0\%) & 13/13 & 13/13 & 13/13 & 13/13 & 52/52 (100.00\%) \\
-QSA NVFP4 & 12/12 (100.0\%) & 32/32 (100.0\%) & 8/8 (100.0\%) & 13/13 & 13/13 & 13/13 & 13/13 & 52/52 (100.00\%) \\
+QSA BF16 & 12/12 (100.0\%) & 32/32 (100.0\%) & 23/24 (95.8\%) & 17/17 & 17/17 & 17/17 & 16/17 & 67/68 (98.53\%) \\
+QSA FP8 & 12/12 (100.0\%) & 32/32 (100.0\%) & 24/24 (100.0\%) & 17/17 & 17/17 & 17/17 & 17/17 & 68/68 (100.00\%) \\
+QSA NVFP4 & 12/12 (100.0\%) & 32/32 (100.0\%) & 24/24 (100.0\%) & 17/17 & 17/17 & 17/17 & 17/17 & 68/68 (100.00\%) \\
 \arrayrulecolor{rulelight}\midrule[0.5pt]
-\rowcolor{rowwash}\textbf{IsoIndex Fast (2+2b, z=1.0)} & 12/12 (100.0\%) & 32/32 (100.0\%) & 8/8 (100.0\%) & 13/13 & 13/13 & 13/13 & 13/13 & \textbf{52/52 (100.00\%)} \\
-\rowcolor{rowwash}\textbf{IsoIndex Bal (2+4b, z=1.0)} & 12/12 (100.0\%) & 32/32 (100.0\%) & 8/8 (100.0\%) & 13/13 & 13/13 & 13/13 & 13/13 & \textbf{52/52 (100.00\%)} \\
-IsoIndex Acc (2+4b, z=1.5) & 12/12 (100.0\%) & 32/32 (100.0\%) & 7/8 (87.5\%) & 12/13 & 13/13 & 13/13 & 13/13 & 51/52 (98.08\%) \\
+\rowcolor{rowwash}\textbf{IsoIndex Fast (2+2b, z=1.0)} & 12/12 (100.0\%) & 32/32 (100.0\%) & 23/24 (95.8\%) & 16/17 & 17/17 & 17/17 & 17/17 & \textbf{67/68 (98.53\%)} \\
+\rowcolor{rowwash}\textbf{IsoIndex Bal (2+4b, z=1.0)} & 12/12 (100.0\%) & 32/32 (100.0\%) & 23/24 (95.8\%) & 17/17 & 17/17 & 17/17 & 16/17 & \textbf{67/68 (98.53\%)} \\
+IsoIndex Acc (2+4b, z=1.5) & 12/12 (100.0\%) & 32/32 (100.0\%) & 24/24 (100.0\%) & 17/17 & 17/17 & 17/17 & 17/17 & 68/68 (100.00\%) \\
 \arrayrulecolor{ink}\bottomrule[0.9pt]
 \arrayrulecolor{black}
 \end{tabularx}%
