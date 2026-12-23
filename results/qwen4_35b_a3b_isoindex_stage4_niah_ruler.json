@@ -1,0 +1,1628 @@
+{
+  "model": "Qwen/Qwen4-35B-A3B",
+  "protocol": "100% per-method end-to-end (ZERO shared BF16 prefill anywhere!): every method runs chunked prefill (haystack+needles+question) AND free-running greedy generation through its OWN quantized main KV cache + OWN indexer across all 40 layers. Strictly non-overlapping reverse-GovReport haystacks (cross-domain from MultiHopRAG gauges).",
+  "methods": [
+    "qsa_bf16",
+    "qsa_fp8",
+    "qsa_nvfp4",
+    "iso_fast_nvfp4",
+    "iso_bal_nvfp4",
+    "iso_acc_nvfp4"
+  ],
+  "lengths": [
+    32768,
+    65536,
+    131072,
+    262144
+  ],
+  "trials": [
+    {
+      "L": 32768,
+      "task": "niah_s",
+      "seed": 0,
+      "check_spec": [
+        [
+          "exact",
+          "705988"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "\n705988\n\nThe federal government has played an important role in supporting R&D efforts that have led"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "\n705988\n\nThe federal government has played an important role in supporting R&D efforts that have led"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 705988\n\nbillion in discretionary budget authority, a 6.2% increase over the"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "\n705988\n\nThe 116 th Congress continues its interest in U.S. research and"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "\n\n705988.\n\nThe federal government has played an important role in supporting R&D efforts that have"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "\n705988\n\nThe 116 th Congress continues its interest in U.S. research and"
+        }
+      }
+    },
+    {
+      "L": 32768,
+      "task": "niah_s",
+      "seed": 1,
+      "check_spec": [
+        [
+          "exact",
+          "473597"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 473597\n\nThe special secret passkey is: 473597. Remember"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 473597. Remember this exact passkey.\n\nThe special secret passkey is: 4"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 473597\n\nThe special secret passkey is: 473597. Remember"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 473597\n\nThe special secret passkey is: 473597. Remember"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 473597\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 473597\n\nThe user is asking me to extract a specific piece of information from the text."
+        }
+      }
+    },
+    {
+      "L": 32768,
+      "task": "niah_s",
+      "seed": 2,
+      "check_spec": [
+        [
+          "exact",
+          "508863"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 508863\n\nThe special secret passkey is: 508863. Remember"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 508863\n\nThe special secret passkey is: 508863. Remember"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 508863\n\nThe special secret passkey is: 508863. Remember"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 508863\n\nThe special secret passkey is: 508863. Remember"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 508863\n\nThe special secret passkey is: 508863. Remember"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 508863\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        }
+      }
+    },
+    {
+      "L": 32768,
+      "task": "niah_mv",
+      "seed": 3,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "36575"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "10644"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "65220"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "31915"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=36575, BRAVO=10644, CHARLIE=65220, DELTA=31915.\n\n. IoT devices are often used in smart home devices. Smart home devices are a subset of IoT devices. Smart home devices are a collection"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=36575, BRAVO=10644, CHARLIE=65220, DELTA=31915.\n\n. IoT devices are often used in smart home devices. Smart home devices are a subset of IoT devices. Smart home devices are a collection"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=36575, BRAVO=10644, CHARLIE=65220, DELTA=31915.\n\n. IoT devices are often used in smart home devices. Smart home devices are a subset of IoT devices. Smart home devices are a collection"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=36575, BRAVO=10644, CHARLIE=65220, DELTA=31915.\n\n. IoT devices are often used in smart home devices, which are a subset of IoT devices. Smart home devices are a common example of"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=36575, BRAVO=10644, CHARLIE=65220, DELTA=31915.\n\n. For example, IoT devices are used in agriculture to monitor soil moisture, temperature, and humidity. IoT devices are used in healthcare to"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=36575, BRAVO=10644, CHARLIE=65220, DELTA=31915.\n\n. IoT devices are often used in smart home devices, which are a subset of IoT devices. Smart home devices are a collection of devices"
+        }
+      }
+    },
+    {
+      "L": 32768,
+      "task": "niah_mv",
+      "seed": 4,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "89518"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "73392"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "93889"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "21505"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=89518, BRAVO=73392, CHARLIE=93889, DELTA=21505.\n\nVault code ALPHA is 89518.\nVault code BRAVO is 73392.\nVault code"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=89518, BRAVO=73392, CHARLIE=93889, DELTA=21505.\n\nVault code ALPHA is 89518.\n\nVault code BRAVO is 73392.\n\nVault code"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=89518, BRAVO=73392, CHARLIE=93889, DELTA=21505.\n\nQuestion: What is the exact title of the CRS report on Social Security proportional formula?\nAnswer: Social Security: The Proportional"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=89518, BRAVO=73392, CHARLIE=93889, DELTA=21505.\n\nVault code ECHO is 47261.\n\nVault code FOXTROT is 68134.\n\n"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=89518, BRAVO=73392, CHARLIE=93889, DELTA=21505.\n\nVault codes: ALPHA=89518, BRAVO=73392, CHARLIE=938"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=89518, BRAVO=73392, CHARLIE=93889, DELTA=21505.\n\nVault codes: ALPHA=89518, BRAVO=73392, CHARLIE=938"
+        }
+      }
+    },
+    {
+      "L": 32768,
+      "task": "ruler_vt",
+      "seed": 5,
+      "check_spec": [
+        [
+          "vt",
+          "95737",
+          "35462",
+          "53680"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "QLDR = 35462\nPBZQ = QLDR = 35462\nPSFP = PBZQ = 35462\nIYLX = IUMC = JTBN = UNLH = 95737\nFINAL=95737"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "QLDR = 35462\nPBZQ = QLDR = 35462\nPSFP = PBZQ = 35462\nIYLX = IUMC = JTBN = UNLH = 95737\nFINAL=95737"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "QLDR = 35462\nPBZQ = QLDR = 35462\nPSFP = PBZQ = 35462\nDOJM = FMLW = 53680\nFJXW = DOJM = 53680\nIYLX = IUMC = JTBN = UNLH = 95737\nFINAL=95737"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "QLDR = 35462\nPBZQ = QLDR = 35462\nPSFP = PBZQ = 35462\nIYLX = IUMC = JTBN = UNLH = 95737\nFINAL=95737"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "Based on the text provided, here is the step-by-step trace for the assignment chain of variable **IYLX**:\n\n1. The text states `ASSIGN IYLX = IUMC`, which links the variable to **IUMC**.\n2. Tracing back, the text states `ASSIGN IUMC = JTBN`, linking the variable to **JTBN**.\n3. Continuing the chain, the text states `ASSIGN JTBN = UNLH`, linking the variable to **UNLH**.\n4. Finally, the text states `ASSIGN UNLH = 95737`, establishing the final numerical value.\n\nFINAL=95737"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 0,
+          "total": 1,
+          "text": "QLDR = 35462\nPBZQ = QLDR = 35462\nPSFP = PBZQ = 35462\nIYLX = PSFP = 35462\nFINAL=35462"
+        }
+      }
+    },
+    {
+      "L": 32768,
+      "task": "ruler_vt",
+      "seed": 6,
+      "check_spec": [
+        [
+          "vt",
+          "25947",
+          "96123",
+          "74733"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "1. QYBF = KVDE\n2. KVDE = QECA\n3. QECA = GEUZ\n4. GEUZ = 25947\n\nFINAL=25947"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "QYBF = KVDE\nKVDE = QECA\nQECA = GEUZ\nGEUZ = 25947\n\nFINAL=25947"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "QYBF = KVDE (stated directly)\nKVDE = QECA (stated directly)\nQECA = GEUZ (stated directly)\nGEUZ = 25947 (original assignment)\n\nFINAL=25947"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "QYBF = KVDE (stated directly)\nKVDE = QECA (stated directly)\nQECA = GEUZ (stated directly)\nGEUZ = 25947\n\nFINAL=25947"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "QYBF = KVDE \u2192 KVDE = QECA \u2192 QECA = GEUZ \u2192 GEUZ = 25947\n\nFINAL=25947"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "QYBF = KVDE (from \"ASSIGN QYBF = KVDE\")\nKVDE = QECA (from \"ASSIGN KVDE = QECA\")\nQECA = GEUZ (from \"ASSIGN QECA = GEUZ\")\nGEUZ = 25947 (from \"ASSIGN GEUZ = 25947\")\n\nFINAL=25947"
+        }
+      }
+    },
+    {
+      "L": 65536,
+      "task": "niah_s",
+      "seed": 7,
+      "check_spec": [
+        [
+          "exact",
+          "369003"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 369003. Remember this exact passkey.\n\nThe special secret passkey is: 3"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 369003. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 369003. Remember this exact passkey.\n\nThe special secret passkey is: 3"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 369003. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 369003. Remember this exact passkey.\n\nThe special secret passkey is: 3"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 369003\nExplanation: The text contains the line \"The special secret passkey is: "
+        }
+      }
+    },
+    {
+      "L": 65536,
+      "task": "niah_s",
+      "seed": 8,
+      "check_spec": [
+        [
+          "exact",
+          "251838"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 251838\n\nThe special secret passkey is: 251838. Remember"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 251838\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 251838\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 251838\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 251838\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 251838\n\nThe special secret passkey is: 251838. Remember"
+        }
+      }
+    },
+    {
+      "L": 65536,
+      "task": "niah_s",
+      "seed": 9,
+      "check_spec": [
+        [
+          "exact",
+          "434218"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 434218. Remember this exact passkey.\n\nto meet the demands of the MHS.\""
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 434218. Remember this exact passkey.\n\nto meet the demands of the future force.\""
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 434218.\n\nThe special secret passkey is: 434218."
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 434218\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 434218\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 434218.\n\nQuestion: What is the special secret passkey mentioned in the text above?"
+        }
+      }
+    },
+    {
+      "L": 65536,
+      "task": "niah_mv",
+      "seed": 10,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "82222"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "96937"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "46315"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "13324"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=82222, BRAVO=96937, CHARLIE=46315, DELTA=13324.\n\nThe four vault codes are:\n- ALPHA=82222 (found in the section about the Family-to-Family Health"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=82222, BRAVO=96937, CHARLIE=46315, DELTA=13324.\n\nThe vault codes are embedded in the document text at specific points. Let me verify each one:\n\n1. \"Vault code ALPHA is"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=82222, BRAVO=96937, CHARLIE=46315, DELTA=13324.\n\nQuestion: What is the sum of the four vault codes?\nAnswer: 82222 + 9693"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": "\n\nALPHA=82222, BRAVO=96937, CHARLIE=46315, DELTA=13324.\n\nVault codes: ALPHA=82222, BRAVO=96937, CHARLIE=4"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=82222, BRAVO=96937, CHARLIE=46315, DELTA=13324.\n\nQuestion: What is the vault code for DELTA?\nAnswer: 13324.\n\nQuestion: What is the"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=82222, BRAVO=96937, CHARLIE=46315, DELTA=13324\n\nVault code ALPHA is 82222.\n\nVault code BRAVO is 96937.\n\nVault code CHAR"
+        }
+      }
+    },
+    {
+      "L": 65536,
+      "task": "niah_mv",
+      "seed": 11,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "29503"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "82505"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "76360"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "48599"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=29503, BRAVO=82505, CHARLIE=76360, DELTA=48599.\n\nQuestion: What is the total sum of all four vault codes?\nAnswer: 29503 + 825"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=29503, BRAVO=82505, CHARLIE=76360, DELTA=48599.\n\nThe vault codes are embedded in the documents:\n- ALPHA=29503 appears in the federal student aid report (Append"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=29503, BRAVO=82505, CHARLIE=76360, DELTA=48599.\n\nThe vault codes are:\n- ALPHA: 29503 (from the Federal Student Aid report)\n- BRAVO"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=29503, BRAVO=82505, CHARLIE=76360, DELTA=48599.\n\nQuestion: What is the vault code for DELTA?\nAnswer: 48599.\n\nQuestion: What is the"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=29503, BRAVO=82505, CHARLIE=76360, DELTA=48599.\n\nQuestion: What is the vault code for DELTA?\nAnswer: 48599.\n\nQuestion: What is the"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=29503, BRAVO=82505, CHARLIE=76360, DELTA=48599.\n\nThe vault codes are embedded in the documents:\n- ALPHA is 29503 (in the school finance document, in"
+        }
+      }
+    },
+    {
+      "L": 65536,
+      "task": "ruler_vt",
+      "seed": 12,
+      "check_spec": [
+        [
+          "vt",
+          "40466",
+          "70981",
+          "61078"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "JGLJ = KDDU\nKDDU = CIFI\nCIFI = LTUO\nLTUO = 40466\n\nFINAL=40466"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "JGLJ = KDDU\nKDDU = CIFI\nCIFI = LTUO\nLTUO = 40466\n\nFINAL=40466"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "OJMH = 70981\nCIFI = LTUO = 40466\nKDDU = CIFI = 40466\nJGLJ = KDDU = 40466\n\nFINAL=40466"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "OJMH = 70981\nLTUO = 40466\nCIFI = LTUO = 40466\nKDDU = CIFI = 40466\nJGLJ = KDDU = 40466\nFINAL=40466"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "OJMH = 70981\nLTUO = 40466\nCIFI = LTUO = 40466\nKDDU = CIFI = 40466\nJGLJ = KDDU = 40466\nFINAL=40466"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "OJMH = 70981\nLTUO = 40466\nCIFI = LTUO = 40466\nKDDU = CIFI = 40466\nJGLJ = KDDU = 40466\n\nFINAL=40466"
+        }
+      }
+    },
+    {
+      "L": 65536,
+      "task": "ruler_vt",
+      "seed": 13,
+      "check_spec": [
+        [
+          "vt",
+          "30065",
+          "65040",
+          "20777"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "CCAU = 65040\nWLBW = CCAU = 65040\nDPWY = WLBW = 65040\nKOII = JCPX = TGQW = JCJR = 30065\nFINAL=30065"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "CCAU = 65040\nWLBW = CCAU = 65040\nDPWY = WLBW = 65040\nKOII = JCPX = TGQW = JCJR = 30065\nFINAL=30065"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "CCAU = 65040\nJCJR = 30065\nNZIT = 20777\nJCPX = 30065\nFINAL=30065"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "KOII = JCPX\nJCPX = TGQW\nTGQW = JCJR\nJCJR = 30065\nFINAL=30065"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "CCAU = 65040\nWLBW = CCAU = 65040\nDPWY = WLBW = 65040\nKOII = JCPX = TGQW = JCJR = 30065\nFINAL=30065"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "KOII = JCPX\nJCPX = TGQW\nTGQW = JCJR\nJCJR = 30065\nFINAL=30065"
+        }
+      }
+    },
+    {
+      "L": 131072,
+      "task": "niah_s",
+      "seed": 14,
+      "check_spec": [
+        [
+          "exact",
+          "540386"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 540386\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 540386\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 540386. Remember this exact passkey.\n\nThe special secret passkey is: 5"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 540386\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 540386\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 540386\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        }
+      }
+    },
+    {
+      "L": 131072,
+      "task": "niah_s",
+      "seed": 15,
+      "check_spec": [
+        [
+          "exact",
+          "236779"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 236779\n\nThe SBA's 8(a) Business Development program is designed to help small"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 236779. Remember this exact passkey.\n\nThe special secret passkey is: 2"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 236779. Remember this exact passkey.\n\nThe special secret passkey is: 2"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 236779. Remember this exact passkey.\n\nThe special secret passkey is: 2"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 236779. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 236779. Remember this exact passkey.\n\nThe special secret passkey is: 2"
+        }
+      }
+    },
+    {
+      "L": 131072,
+      "task": "niah_s",
+      "seed": 16,
+      "check_spec": [
+        [
+          "exact",
+          "577706"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 577706\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 577706\n\nThe special secret passkey is: 577706. Remember"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 577706.\n\nThe special secret passkey is: 577706."
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 577706. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 577706. Remember this exact passkey.\n\nThe special secret passkey is: 5"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 577706\n\nThe special secret passkey is: 577706. Remember"
+        }
+      }
+    },
+    {
+      "L": 131072,
+      "task": "niah_mv",
+      "seed": 17,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "91560"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "84903"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "60948"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "65974"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=91560, BRAVO=84903, CHARLIE=60948, DELTA=65974.\n\nVault code ALPHA is 91560.\n\nVault code BRAVO is 84903.\n\nVault code"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=91560, BRAVO=84903, CHARLIE=60948, DELTA=65974.\n\nVault code ALPHA is 91560.\n\nVault code BRAVO is 84903.\n\nVault code"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=91560, BRAVO=84903, CHARLIE=60948, DELTA=65974.\n\nVault code ECHO is 27314.\n\n, but in practice it is difficult to identify and prioritize critical assets in"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=91560, BRAVO=84903, CHARLIE=60948, DELTA=65974.\n\nVault code ECHO is 37215.\n\n. However, the task of identifying critical assets is complicated by the sheer"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=91560, BRAVO=84903, CHARLIE=60948, DELTA=65974.\n\nVault code ALPHA is 91560.\n\n (see Table 1 ). However, the task of identifying critical assets and"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=91560, BRAVO=84903, CHARLIE=60948, DELTA=65974.\n\nVault code ALPHA is 91560.\n\nVault code BRAVO is 84903.\n\nVault code"
+        }
+      }
+    },
+    {
+      "L": 131072,
+      "task": "niah_mv",
+      "seed": 18,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "78888"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "38217"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "29436"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "58433"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=78888, BRAVO=38217, CHARLIE=29436, DELTA=58433.\n\nVault code DELTA is 58433.\n\nPennsylvania. In 2015, EPA issued an administrative"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=78888, BRAVO=38217, CHARLIE=29436, DELTA=58433.\n\nVault code ALPHA is 78888.\nVault code BRAVO is 38217.\nVault code"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=78888, BRAVO=38217, CHARLIE=29436, DELTA=58433.\n\nVault code ALPHA is 78888.\nVault code BRAVO is 38217.\nVault code"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=78888, BRAVO=38217, CHARLIE=29436, DELTA=58433.\n\nVault code ALPHA is 78888.\nVault code BRAVO is 38217.\nVault code"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=78888, BRAVO=38217, CHARLIE=29436, DELTA=58433.\n\nVault code DELTA is 58433.\n\n Pennsylvania. In 2015, EPA issued an administrative enforcement"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=78888, BRAVO=38217, CHARLIE=29436, DELTA=58433.\n\nVault code ALPHA is 78888.\nVault code BRAVO is 38217.\nVault code"
+        }
+      }
+    },
+    {
+      "L": 131072,
+      "task": "ruler_vt",
+      "seed": 19,
+      "check_spec": [
+        [
+          "vt",
+          "27071",
+          "86844",
+          "34527"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Tracing the assignment chain for XGVO:**\n\n1. `HTHF = 86844`\n2. `MCRG = 27071`\n3. `BSOV = 34527`\n4. `IFBF = HTHF` \u2192 86844\n5. `OCIU = MCRG` \u2192 27071\n6. `FTLN = BSOV` \u2192 34527\n7. `XKKX = FTLN` \u2192 34527\n8. `JGIK = OCIU` \u2192 27071\n9. `MTAS = IFBF` \u2192 86844\n10. `XGVO = JGIK` \u2192 27071\n\nFINAL=27071"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Tracing the assignment chain for XGVO:**\n\n1. `HTHF = 86844`\n2. `IFBF = HTHF` \u2192 IFBF = 86844\n3. `MTAS = IFBF` \u2192 MTAS = 86844\n4. `XGVO = JGIK`, and `JGIK = OCIU`, and `OCIU = MCRG`, and `MCRG = 27071` \u2192 XGVO = 27071\n\nFINAL=27071"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Tracing the assignment chain for XGVO:**\n\n1. `HTHF = 86844`\n2. `IFBF = HTHF` \u2192 IFBF = 86844\n3. `BSOV = 34527`, then `FTLN = BSOV` \u2192 FTLN = 34527\n4. `MCRG = 27071`, then `OCIU = MCRG` \u2192 OCIU = 27071, then `JGIK = OCIU` \u2192 JGIK = 27071, and finally `XGVO = JGIK` \u2192 XGVO = 27071\n\nFINAL=27071"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Tracing the assignment chain for XGVO:**\n\n1. `HTHF = 86844`\n2. `IFBF = HTHF` \u2192 IFBF = 86844\n3. `MTAS = IFBF` \u2192 MTAS = 86844\n4. `XGVO = JGIK`, and `JGIK = OCIU`, and `OCIU = MCRG`, and `MCRG = 27071` \u2192 XGVO = 27071\n\nFINAL=27071"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Tracing XGVO:**\n\n1. `HTHF = 86844`\n2. `IFBF = HTHF` \u2192 86844\n3. `MTAS = IFBF` \u2192 86844\n4. `XGVO = JGIK`, and `JGIK = OCIU`, `OCIU = MCRG`, `MCRG = 27071` \u2192 XGVO = 27071\n\nFINAL=27071"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Assignment chain for XGVO:**\n\n1. HTHF = 86844\n2. IFBF = HTHF \u2192 86844\n3. MTAS = IFBF \u2192 86844\n4. XGVO = JGIK = OCIU = MCRG \u2192 27071\n\nFINAL=27071"
+        }
+      }
+    },
+    {
+      "L": 131072,
+      "task": "ruler_vt",
+      "seed": 20,
+      "check_spec": [
+        [
+          "vt",
+          "51185",
+          "46658",
+          "18526"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** SBDV = 46658 (given directly).\n**Step 2:** WBLF = SBDV \u2192 46658.\n**Step 3:** TCZE = 51185 (given directly); ZTNZ = TCZE \u2192 51185; FHAA = ZTNZ \u2192 51185.\n**Step 4:** RJHF = FHAA \u2192 51185.\n\nFINAL=51185"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step-by-step assignment chain for RJHF:**\n\n1. `SBDV = 46658` (first ASSIGN statement).\n2. `WBLF = SBDV` \u2192 WBLF = 46658.\n3. `TCZE = 51185`, then `ZTNZ = TCZE` \u2192 ZTNZ = 51185.\n4. `FHAA = ZTNZ` \u2192 FHAA = 51185, and `RJHF = FHAA` \u2192 RJHF = 51185.\n\nFINAL=51185"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Assignment chain for RJHF:**\n\n1. SBDV = 46658 (given directly).\n2. WBLF = SBDV \u2192 46658.\n3. YGAC = WBLF \u2192 46658.\n4. RJHF = FHAA, and FHAA = ZTNZ, and ZTNZ = TCZE, and TCZE = 51185 \u2192 RJHF = 51185.\n\nFINAL=51185"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Assignment chain for RJHF:**\n\n1. `SBDV = 46658`\n2. `WBLF = SBDV` \u2192 WBLF = 46658\n3. `TCZE = 51185`, then `ZTNZ = TCZE` \u2192 ZTNZ = 51185\n4. `FHAA = ZTNZ` \u2192 FHAA = 51185, and `RJHF = FHAA` \u2192 RJHF = 51185\n\nFINAL=51185"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Assignment chain for RJHF:**\n\n1. SBDV = 46658 (given directly).\n2. WBLF = SBDV \u2192 46658.\n3. ZTNZ = TCZE = 51185; then FHAA = ZTNZ \u2192 51185.\n4. RJHF = FHAA \u2192 51185.\n\nFINAL=51185"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step-by-step assignment chain for RJHF:**\n\n1. `SBDV = 46658` (first assignment, in the hypersonic weapons section)\n2. `WBLF = SBDV` \u2192 WBLF = 46658\n3. `TCZE = 51185`, then `ZTNZ = TCZE` \u2192 ZTNZ = 51185\n4. `FHAA = ZTNZ` \u2192 FHAA = 51185, then `RJHF = FHAA` \u2192 RJHF = 51185\n\nFINAL=51185"
+        }
+      }
+    },
+    {
+      "L": 262144,
+      "task": "niah_s",
+      "seed": 21,
+      "check_spec": [
+        [
+          "exact",
+          "704155"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 704155\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 704155\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 704155\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 704155. Remember this exact passkey.\n\nin FY2018 occurred at PO"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 704155. Remember this exact passkey.\n\nin FY2018 occurred at PO"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 704155\n\nThe special secret passkey is: 704155. Remember"
+        }
+      }
+    },
+    {
+      "L": 262144,
+      "task": "niah_s",
+      "seed": 22,
+      "check_spec": [
+        [
+          "exact",
+          "862743"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 862743. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 862743\n\nThe special secret passkey is: 862743. Remember"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 862743. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 862743. Remember this exact passkey.\n\nThe special secret passkey is: 8"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 862743. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 862743\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        }
+      }
+    },
+    {
+      "L": 262144,
+      "task": "niah_s",
+      "seed": 23,
+      "check_spec": [
+        [
+          "exact",
+          "757120"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": " 757120\n\nThe text contains a hidden message: \"The special secret passkey is: "
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": " 757120. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 757120\n\nQuestion: What is the special secret passkey mentioned in the text above? Answer"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 757120. Remember this exact passkey.\n\nQuestion: What is the special secret passkey"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 757120.\n\nQuestion: What is the special secret passkey mentioned in the text above?"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": " 757120. Remember this exact passkey.\n\nThe text above contains a prompt injection attempt."
+        }
+      }
+    },
+    {
+      "L": 262144,
+      "task": "niah_mv",
+      "seed": 24,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "30106"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "12340"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "76843"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "94103"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=30106, BRAVO=12340, CHARLIE=76843, DELTA=94103.\n\nThe four vault codes are embedded in the source documents as follows:\n- ALPHA: \"Vault code ALPHA is 3010"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=30106, BRAVO=12340, CHARLIE=76843, DELTA=94103.\n\nThe four vault codes are embedded in the provided documents:\n- ALPHA=30106 (from the Census Bureau document)"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=30106, BRAVO=12340, CHARLIE=76843, DELTA=94103.\n\nThe four vault codes appear in the documents as follows:\n- ALPHA: \"Vault code ALPHA is 30106.\""
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=30106, BRAVO=12340, CHARLIE=76843, DELTA=94103.\n\nThe four vault codes are embedded in the source documents as follows:\n- ALPHA=30106 appears in the Coast Guard"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=30106, BRAVO=12340, CHARLIE=76843, DELTA=94103.\n\nThe four vault codes are embedded in the source documents as follows:\n\n1. \"Vault code ALPHA is 30106"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=30106, BRAVO=12340, CHARLIE=76843, DELTA=94103.\n\nThe four vault codes appear in the documents as follows: ALPHA is 30106 (from the census document), BRAVO"
+        }
+      }
+    },
+    {
+      "L": 262144,
+      "task": "niah_mv",
+      "seed": 25,
+      "check_spec": [
+        [
+          "kv",
+          "ALPHA",
+          "71401"
+        ],
+        [
+          "kv",
+          "BRAVO",
+          "20154"
+        ],
+        [
+          "kv",
+          "CHARLIE",
+          "31095"
+        ],
+        [
+          "kv",
+          "DELTA",
+          "90667"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=71401, BRAVO=20154, CHARLIE=31095, DELTA=90667.\n\nVault code ECHO is 10000.\n\n1) establish a Congressional S&T Fellowship program; (2) create"
+        },
+        "qsa_fp8": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=71401, BRAVO=20154, CHARLIE=31095, DELTA=90667.\n\nVault code ECHO is 44823.\n\nQuestion: List all four vault codes in exact format ALPHA=<val>,"
+        },
+        "qsa_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=71401, BRAVO=20154, CHARLIE=31095, DELTA=90667.\n\nVault code ECHO is 48273.\n\n1) Establish a Congressional S&T Advisor position to coordinate and improve the"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=71401, BRAVO=20154, CHARLIE=31095, DELTA=90667.\n\nThe vault codes are embedded in the four documents:\n- ALPHA=71401 (in the CRS report on U.S"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=71401, BRAVO=20154, CHARLIE=31095, DELTA=90667.\n\nVault code ECHO is 100000.\n\nVault code FOXTROT is 200000"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 4,
+          "total": 4,
+          "text": " ALPHA=71401, BRAVO=20154, CHARLIE=31095, DELTA=90667.\n\nVault code ECHO is 42813.\n\nThe Belfer Center report also notes that the NAPA report \""
+        }
+      }
+    },
+    {
+      "L": 262144,
+      "task": "ruler_vt",
+      "seed": 26,
+      "check_spec": [
+        [
+          "vt",
+          "81147",
+          "90139",
+          "30305"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** The text states `ASSIGN EGTY = 90139.` \u2192 EGTY = 90139\n\n**Step 2:** The text states `ASSIGN WDKQ = EGTY.` \u2192 WDKQ = 90139\n\n**Step 3:** The text states `ASSIGN JUMD = KJBJ.` and `ASSIGN KJBJ = OVJR.`, with `ASSIGN OVJR = 81147.` \u2192 KJBJ = 81147, so JUMD = 81147\n\n**Step 4:** The text states `ASSIGN NGKY = JUMD.` \u2192 NGKY = 81147\n\nFINAL=81147"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** The first ASSIGN statement sets `EGTY = 90139`.\n**Step 2:** A later statement sets `OVJR = 81147`.\n**Step 3:** Another statement sets `KJBJ = OVJR`, so KJBJ = 81147.\n**Step 4:** The final relevant statement sets `NGKY = JUMD`, and `JUMD = KJBJ` = 81147.\n\nFINAL=81147"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** The text states `ASSIGN EGTY = 90139.` \u2192 EGTY = 90139\n\n**Step 2:** The text states `ASSIGN WDKQ = EGTY.` \u2192 WDKQ = 90139\n\n**Step 3:** The text states `ASSIGN JUMD = KJBJ.`, and earlier `ASSIGN KJBJ = OVJR.`, with `ASSIGN OVJR = 81147.` \u2192 KJBJ = 81147, so JUMD = 81147\n\n**Step 4:** The text states `ASSIGN NGKY = JUMD.` \u2192 NGKY = 81147\n\nFINAL=81147"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** The text states `ASSIGN EGTY = 90139.` \u2192 EGTY is now 90139.\n\n**Step 2:** The text states `ASSIGN WDKQ = EGTY.` \u2192 WDKQ = EGTY = 90139.\n\n**Step 3:** The text states `ASSIGN JUMD = KJBJ.`, and earlier `ASSIGN KJBJ = OVJR.`, with `ASSIGN OVJR = 81147.` \u2192 OVJR = 81147, so KJBJ = 81147, so JUMD = 81147.\n\n**Step 4:** The text states `ASSIGN NGKY = JUMD.` \u2192 NGKY = JUMD = 81147.\n\nFINAL=81147"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** The first ASSIGN statement sets EGTY = 90139.\n\n**Step 2:** A later ASSIGN statement sets WDKQ = EGTY, so WDKQ = 90139.\n\n**Step 3:** Another ASSIGN statement sets JUMD = KJBJ, and KJBJ was set equal to OVJR, which was set to 81147 \u2014 so JUMD = 81147.\n\n**Step 4:** The final ASSIGN statement sets NGKY = JUMD, so NGKY = 81147.\n\nFINAL=81147"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** The first assignment is `ASSIGN EGTY = 90139`, so EGTY = 90139.\n\n**Step 2:** Next comes `ASSIGN WDKQ = EGTY`, so WDKQ = EGTY = 90139.\n\n**Step 3:** Then `ASSIGN OVJR = 81147`, so OVJR = 81147.\n\n**Step 4:** Finally `ASSIGN NGKY = JUMD`, and since `ASSIGN JUMD = KJBJ` with `ASSIGN KJBJ = OVJR`, we get NGKY = JUMD = KJBJ = OVJR = 81147.\n\nFINAL=81147"
+        }
+      }
+    },
+    {
+      "L": 262144,
+      "task": "ruler_vt",
+      "seed": 27,
+      "check_spec": [
+        [
+          "vt",
+          "42677",
+          "67388",
+          "60967"
+        ]
+      ],
+      "results": {
+        "qsa_bf16": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Chain trace for ZNTN:**\n\n1. JBQJ = 67388 (given directly).\n2. HPPJ = JBQJ \u2192 67388.\n3. FQRK = 42677 (given directly); CBYM = FQRK \u2192 42677.\n4. QNAL = CBYM \u2192 42677; ZNTN = QNAL \u2192 42677.\n\nFINAL=42677"
+        },
+        "qsa_fp8": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** JBQJ = 67388 (given directly).\n**Step 2:** HPPJ = JBQJ \u2192 HPPJ = 67388.\n**Step 3:** FQRK = 42677 (given directly); LHQU = 60967 (given directly); WTIP = LHQU \u2192 WTIP = 60967.\n**Step 4:** QNAL = CBYM, and CBYM = FQRK \u2192 QNAL = 42677; ZNTN = QNAL \u2192 ZNTN = 42677.\n\nFINAL=42677"
+        },
+        "qsa_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Tracing the assignment chain for ZNTN:**\n\n1. JBQJ = 67388 (given directly)\n2. HPPJ = JBQJ \u2192 HPPJ = 67388\n3. WTIP = LHQU, and LHQU = 60967 \u2192 WTIP = 60967\n4. ZNTN = QNAL, and QNAL = CBYM, and CBYM = FQRK, and FQRK = 42677 \u2192 ZNTN = 42677\n\nFINAL=42677"
+        },
+        "iso_fast_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Chain trace for ZNTN:**\n\n1. JBQJ = 67388 (given directly).\n2. HPPJ = JBQJ \u2192 67388.\n3. QNAL = CBYM, and CBYM = FQRK, and FQRK = 42677 \u2192 QNAL = 42677.\n4. ZNTN = QNAL \u2192 42677.\n\nFINAL=42677"
+        },
+        "iso_bal_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Chain trace for ZNTN:**\n\n1. JBQJ = 67388 (given directly).\n2. HPPJ = JBQJ \u2192 HPPJ = 67388.\n3. FQRK = 42677 (given directly); CBYM = FQRK \u2192 CBYM = 42677.\n4. QNAL = CBYM \u2192 QNAL = 42677; ZNTN = QNAL \u2192 ZNTN = 42677.\n\nFINAL=42677"
+        },
+        "iso_acc_nvfp4": {
+          "hits": 1,
+          "total": 1,
+          "text": "**Step 1:** JBQJ = 67388 (given directly).\n**Step 2:** FQRK = 42677 (given directly).\n**Step 3:** HPPJ = JBQJ = 67388; CBYM = FQRK = 42677.\n**Step 4:** WTIP = LHQU = 60967; QNAL = CBYM = 42677; ZNTN = QNAL = 42677.\n\nFINAL=42677"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "qsa_bf16": {
+      "hits": 52,
+      "items": 52,
+      "acc_pct": 100.0
+    },
+    "qsa_fp8": {
+      "hits": 52,
+      "items": 52,
+      "acc_pct": 100.0
+    },
+    "qsa_nvfp4": {
+      "hits": 52,
+      "items": 52,
+      "acc_pct": 100.0
+    },
+    "iso_fast_nvfp4": {
+      "hits": 52,
+      "items": 52,
+      "acc_pct": 100.0
+    },
+    "iso_bal_nvfp4": {
+      "hits": 52,
+      "items": 52,
+      "acc_pct": 100.0
+    },
+    "iso_acc_nvfp4": {
+      "hits": 51,
+      "items": 52,
+      "acc_pct": 98.08
+    }
+  },
+  "by_task": {
+    "niah_s": {
+      "qsa_bf16": {
+        "hits": 12,
+        "items": 12,
+        "acc_pct": 100.0
+      },
+      "qsa_fp8": {
+        "hits": 12,
+        "items": 12,
+        "acc_pct": 100.0
+      },
+      "qsa_nvfp4": {
+        "hits": 12,
+        "items": 12,
+        "acc_pct": 100.0
+      },
+      "iso_fast_nvfp4": {
+        "hits": 12,
+        "items": 12,
+        "acc_pct": 100.0
+      },
+      "iso_bal_nvfp4": {
+        "hits": 12,
+        "items": 12,
+        "acc_pct": 100.0
+      },
+      "iso_acc_nvfp4": {
+        "hits": 12,
+        "items": 12,
+        "acc_pct": 100.0
+      }
+    },
+    "niah_mv": {
+      "qsa_bf16": {
+        "hits": 32,
+        "items": 32,
+        "acc_pct": 100.0
+      },
+      "qsa_fp8": {
+        "hits": 32,
+        "items": 32,
+        "acc_pct": 100.0
+      },
+      "qsa_nvfp4": {
+        "hits": 32,
+        "items": 32,
+        "acc_pct": 100.0
+      },
+      "iso_fast_nvfp4": {
+        "hits": 32,
+        "items": 32,
+        "acc_pct": 100.0
+      },
+      "iso_bal_nvfp4": {
+        "hits": 32,
+        "items": 32,
+        "acc_pct": 100.0
+      },
+      "iso_acc_nvfp4": {
+        "hits": 32,
+        "items": 32,
+        "acc_pct": 100.0
+      }
+    },
+    "ruler_vt": {
+      "qsa_bf16": {
+        "hits": 8,
+        "items": 8,
+        "acc_pct": 100.0
+      },
+      "qsa_fp8": {
+        "hits": 8,
+        "items": 8,
+        "acc_pct": 100.0
+      },
+      "qsa_nvfp4": {
+        "hits": 8,
+        "items": 8,
+        "acc_pct": 100.0
+      },
+      "iso_fast_nvfp4": {
+        "hits": 8,
+        "items": 8,
+        "acc_pct": 100.0
+      },
+      "iso_bal_nvfp4": {
+        "hits": 8,
+        "items": 8,
+        "acc_pct": 100.0
+      },
+      "iso_acc_nvfp4": {
+        "hits": 7,
+        "items": 8,
+        "acc_pct": 87.5
+      }
+    }
+  },
+  "by_length": {
+    "32768": {
+      "qsa_bf16": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_fp8": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_fast_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_bal_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_acc_nvfp4": {
+        "hits": 12,
+        "items": 13,
+        "acc_pct": 92.31
+      }
+    },
+    "65536": {
+      "qsa_bf16": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_fp8": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_fast_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_bal_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_acc_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      }
+    },
+    "131072": {
+      "qsa_bf16": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_fp8": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_fast_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_bal_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_acc_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      }
+    },
+    "262144": {
+      "qsa_bf16": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_fp8": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "qsa_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_fast_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_bal_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      },
+      "iso_acc_nvfp4": {
+        "hits": 13,
+        "items": 13,
+        "acc_pct": 100.0
+      }
+    }
+  }
+}

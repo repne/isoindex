@@ -1,4 +1,4 @@
-# IsoIndex
+# IsoIndex: Isotropic Bit-Plane Indexing for Sparse Attention
 
 [Paper (PDF, Latest Release)](../../releases/latest) · [Paper (LaTeX)](paper/main.tex)
 
@@ -35,7 +35,7 @@ Compiled PDFs are not tracked in Git; CI builds and uploads `paper/main.pdf` as 
 
 ```bibtex
 @misc{fiumano2026isoindex,
-  title        = {IsoIndex},
+  title        = {IsoIndex: Isotropic Bit-Plane Indexing for Sparse Attention},
   author       = {Fiumano, Antonio},
   year         = {2026},
   howpublished = {Preprint}

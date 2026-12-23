@@ -45,7 +45,15 @@ jobs:
             exit 1
           fi
 
-      # Add Python setup, CPU audit, and pytest steps here once companion Python code is added.
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install table and figure generation dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install "numpy>=1.26" "matplotlib>=3.8"
 
       - name: Install TeX Live and latexmk
         run: |
