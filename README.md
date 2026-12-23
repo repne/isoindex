@@ -1,6 +1,6 @@
 # IsoIndex: Two-Pass 2-Bit Indexing for Sparse Attention
 
-[Paper (PDF, Latest Release)](../../releases/latest) · [Paper (LaTeX)](paper/main.tex)
+[Paper (PDF, Latest Release)](../../releases/download/v1.0.0/isoindex-v1.0.0.pdf) · [Paper (LaTeX)](paper/main.tex)
 
 ![IsoIndex Qwen4-35B-A3B online decode latency at B=1 across 8K–256K](paper/figures/batch_1_latency.png)
 
