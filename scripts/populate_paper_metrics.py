@@ -72,9 +72,9 @@ STAGE4_METHODS = [
     ("qsa_bf16", "QSA BF16", False),
     ("qsa_fp8", "QSA FP8", False),
     ("qsa_nvfp4", "QSA NVFP4", False),
-    ("iso_fast_nvfp4", "IsoFast + NVFP4 (2+2b, z=1.0)", True),
-    ("iso_bal_nvfp4", "IsoBal + NVFP4 (2+4b, z=1.0)", True),
-    ("iso_acc_nvfp4", "IsoAcc + NVFP4 (2+4b, z=1.5)", False),
+    ("iso_fast_nvfp4", r"IsoFast + NVFP4 (2+2b, $z{=}1.0$)", True),
+    ("iso_bal_nvfp4", r"IsoBal + NVFP4 (2+4b, $z{=}1.0$)", True),
+    ("iso_acc_nvfp4", r"IsoAcc + NVFP4 (2+4b, $z{=}1.5$)", False),
 ]
 
 
@@ -640,7 +640,7 @@ def tex_table_prefill_ttft(s1: dict[str, Any]) -> str:
             d_bf16 = 100.0 * (float(r["ttft_ms"]) / t_bf16 - 1.0)
             prefix = r"\rowcolor{rowwash}" if bold else ""
             rows.append(
-                f"{prefix}{ctx} & {lbl} & {r['ttft_ms']:,.2f} & {d_fp4:+.2f}\\% & {d_bf16:+.2f}\\% & "
+                f"{prefix}{ctx} & {lbl} & {r['ttft_ms']:,.2f} & ${d_fp4:+.2f}\\%$ & ${d_bf16:+.2f}\\%$ & "
                 f"{r['pack_write_ms']:.2f} & {r['persistent_kv_idx_mib']:,.2f} & {r['peak_alloc_gib']:.3f} \\\\"
             )
     return _tex_wrap("clYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
@@ -837,7 +837,7 @@ def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
             v_txt = rf"\textbf{{{vlbl}}}" if bold else vlbl
             prefix = r"\rowcolor{rowwash}" if bold else ""
             rows.append(
-                f"{prefix}{c_txt} & {v_txt} & {d['rmse_p1']:.3f} & {d['mean_bias']:+.4f} & "
+                f"{prefix}{c_txt} & {v_txt} & {d['rmse_p1']:.3f} & ${d['mean_bias']:+.4f}$ & "
                 f"{d['z_std_all']:.3f} & {d['z_std_kink']:.3f} & "
                 f"{z1['surv_pct']:.2f} & {z1['recall_512']:.2f} & {z1['sharp10_recall_512']:.2f} & "
                 f"{z1['cert_precision_pct']:.2f} \\\\"
@@ -921,7 +921,7 @@ def tex_table_dsa_head_scaling(s7: dict[str, Any]) -> str:
         prefix = r"\rowcolor{rowwash}" if hl else ""
         rows.append(
             f"{prefix}{k.replace('_', ' ')} & {w_lbl} & {d['recall_at_2048_pct']:.2f} & {d['surv_pct']:.2f} & "
-            f"{d['naive_2b_bias']:+.4f} & {d['bachelier_bias']:+.4f} & "
+            f"${d['naive_2b_bias']:+.4f}$ & ${d['bachelier_bias']:+.4f}$ & "
             f"{d['z_std_indep_var']:.3f} & \\textbf{{{d['z_std_factored_stein_kink']:.3f}}} \\\\"
         )
     return _tex_wrap("lcYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
