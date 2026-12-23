@@ -10,7 +10,7 @@
 \begin{tabularx}{\textwidth}{lYYYYY}
 \arrayrulecolor{ink}\toprule[0.9pt]
 \rowcolor{cardbg}
-\rule{0pt}{10pt}\textbf{Config} & \textbf{\isohead{Surv \%\\(F{=}B / A)}} & \textbf{\isohead{Exact Recall@512 (\%)\\(Fast / Bal / Acc)}} & \textbf{\isohead{Score Capture (\%)\\(Fast / Bal / Acc)}} & \textbf{\isohead{Pure-BF16 RL2\\(Fast / Bal / Acc)}} & \textbf{\isohead{NVFP4-Masked RL2\\(\texttt{b12x} FP4 / IsoB)}} \\[2pt]
+\rule{0pt}{10pt}\textbf{Config} & \textbf{\isohead{Surv \%\\($z{=}1.0 / 1.5$)}} & \textbf{\isohead{Exact Recall@512 (\%)\\(Fast / Bal / Acc)}} & \textbf{\isohead{Score Capture (\%)\\(Fast / Bal / Acc)}} & \textbf{\isohead{RL2 (BF16 Main KV)\\(Fast / Bal / Acc)}} & \textbf{\isohead{RL2 (NVFP4 Main KV)\\(\texttt{b12x} FP4 / IsoB)}} \\[2pt]
 \arrayrulecolor{rulelight}\midrule[0.5pt]
 8K, $B{=}16$ & 37.9 / 54.1 & 96.0 / \textbf{98.6} / 98.7 & 99.91 / \textbf{99.98} / 99.99 & 0.006 / \textbf{0.004} / 0.003 & 0.047 / 0.047 \\
 16K, $B{=}16$ & 24.9 / 38.8 & 95.2 / \textbf{98.4} / 98.6 & 99.89 / \textbf{99.98} / 99.99 & 0.005 / \textbf{0.003} / 0.003 & 0.050 / 0.050 \\

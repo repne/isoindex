@@ -277,15 +277,18 @@ def tex_table_live_accuracy(s2: dict[str, Any]) -> str:
                     if metric == "kl":
                         kl_m = float(np.mean(all_kl)) * 1e3
                         kl_se = (_sample_sd(all_kl) / math.sqrt(len(all_kl))) * 1e3
-                        vals.append(rf"\textbf{{${kl_m:.2f} \pm {kl_se:.2f}$}}")
+                        vals.append(rf"\textbf{{{kl_m:.2f}}} $\pm$ \textbf{{{kl_se:.2f}}}")
                     elif metric == "top1":
                         t1_m = float(np.mean(all_t1)) * 100.0
                         t1_se = (_sample_sd(all_t1) / math.sqrt(len(all_t1))) * 100.0
-                        vals.append(rf"\textbf{{${t1_m:.1f} \pm {t1_se:.1f}$}}")
+                        vals.append(rf"\textbf{{{t1_m:.1f}}} $\pm$ \textbf{{{t1_se:.1f}}}")
                     else:
                         dppl = float(pe["ppl"]) - float(pref["ppl"])
-                        v_s = "0.00" if abs(round(dppl, 2)) == 0.0 else f"{dppl:+.2f}"
-                        vals.append(rf"\textbf{{${v_s}$}}")
+                        if abs(round(dppl, 2)) == 0.0:
+                            vals.append(r"\textbf{0.00}")
+                        else:
+                            sign = "$+$" if dppl > 0 else "$-$"
+                            vals.append(rf"\textbf{{{sign}{abs(dppl):.2f}}}")
                 prefix = r"\rowcolor{rowwash}" if mk in ("iso_bal_bf16", "iso_bal_nvfp4") else ""
                 rows.append(prefix + lbl + " & " + " & ".join(vals) + r" \\")
 
@@ -311,7 +314,8 @@ def tex_table_live_accuracy(s2: dict[str, Any]) -> str:
             ]
             dm = float(np.mean(all_diffs)) * 1e3
             dse = (_sample_sd(all_diffs) / math.sqrt(len(all_diffs))) * 1e3
-            vals.append(rf"\textbf{{${dm:+.2f} \pm {dse:.2f}$}}")
+            sign = "$+$" if dm >= 0 else "$-$"
+            vals.append(rf"\textbf{{{sign}{abs(dm):.2f}}} $\pm$ \textbf{{{dse:.2f}}}")
         prefix = r"\rowcolor{rowwash}" if mk == "iso_bal_nvfp4" else ""
         rows.append(prefix + lbl + " & " + " & ".join(vals) + r" \\")
 
@@ -365,10 +369,10 @@ def _tex_decode_table_compact(items: list[tuple[str, dict[str, Any], bool]], sep
     )
     super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}"
     header = (
-        r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
+        r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4 E2E\\(St)}} & \textbf{\isohead{FP4 E2E\\(Un)}} & "
         r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
         r"\textbf{S1} & \textbf{E2E} & "
-        r"\textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{E2E\\St / Un}} & \textbf{\isohead{Surv\%\\F{=}B / A}}"
+        r"\textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{E2E\\St / Un}} & \textbf{\isohead{Surv\%\\$z{=}1.0 / 1.5$}}"
     )
     rows = []
     for idx, (key, r, hl) in enumerate(items):
@@ -397,11 +401,11 @@ def _tex_decode_table_full(items: list[tuple[str, dict[str, Any], bool]], sep_ev
     )
     super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}"
     header = (
-        r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
+        r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4\\E2E (St)}} & \textbf{\isohead{FP4\\E2E (Un)}} & "
         r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
-        r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\F{=}B/A}}"
+        r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\$1.0/1.5$}}"
     )
     rows = []
     for idx, (key, r, hl) in enumerate(items):
@@ -457,11 +461,11 @@ def tex_table_indexer_fidelity(s3: dict[str, Any]) -> str:
         ("Gov_L256K_B16", s3["cross_domain_govreport"]["Gov_L256K_B16"], True),
     ]
     header = (
-        r"\textbf{Config} & \textbf{\isohead{Surv \%\\(F{=}B / A)}} & "
+        r"\textbf{Config} & \textbf{\isohead{Surv \%\\($z{=}1.0 / 1.5$)}} & "
         r"\textbf{\isohead{Exact Recall@512 (\%)\\(Fast / Bal / Acc)}} & "
         r"\textbf{\isohead{Score Capture (\%)\\(Fast / Bal / Acc)}} & "
-        r"\textbf{\isohead{Pure-BF16 RL2\\(Fast / Bal / Acc)}} & "
-        r"\textbf{\isohead{NVFP4-Masked RL2\\(\texttt{b12x} FP4 / IsoB)}}"
+        r"\textbf{\isohead{RL2 (BF16 Main KV)\\(Fast / Bal / Acc)}} & "
+        r"\textbf{\isohead{RL2 (NVFP4 Main KV)\\(\texttt{b12x} FP4 / IsoB)}}"
     )
     rows = []
     for key, r, hl in rows_spec:
@@ -578,19 +582,27 @@ def tex_table_decode_append(s3: dict[str, Any]) -> str:
         st = e["staggered_per_step"]
         si = e["simultaneous_all_close"]
         mode_lbl = "Staggered (75/25)" if b == "1" else r"Staggered ($B/4$ close)"
+        def _fmt_pair(c_v: float, w_v: float, c_win: bool, w_win: bool) -> str:
+            cs = rf"\textbf{{{c_v:.2f}}}" if c_win else f"{c_v:.2f}"
+            ws = rf"\textbf{{{w_v:.2f}}}" if w_win else f"{w_v:.2f}"
+            return f"{cs} / {ws}"
+        c_min = min(st["b12x_bf16_cold_us"], st["iso_2p2_cold_us"], st["iso_2p4_cold_us"])
+        w_min = min(st["b12x_bf16_warm_us"], st["iso_2p2_warm_us"], st["iso_2p4_warm_us"])
         rows.append(
             f"\\rowcolor{{rowwash}}\\textbf{{$B{{=}}{b}$}} & {mode_lbl} & "
-            f"{st['b12x_bf16_cold_us']:.2f} / {st['b12x_bf16_warm_us']:.2f} & "
-            f"\\textbf{{{st['iso_2p2_cold_us']:.2f} / {st['iso_2p2_warm_us']:.2f}}} & "
-            f"\\textbf{{{st['iso_2p4_cold_us']:.2f} / {st['iso_2p4_warm_us']:.2f}}} \\\\"
+            f"{_fmt_pair(st['b12x_bf16_cold_us'], st['b12x_bf16_warm_us'], st['b12x_bf16_cold_us'] <= c_min + 1e-6, st['b12x_bf16_warm_us'] <= w_min + 1e-6)} & "
+            f"{_fmt_pair(st['iso_2p2_cold_us'], st['iso_2p2_warm_us'], st['iso_2p2_cold_us'] <= c_min + 1e-6, st['iso_2p2_warm_us'] <= w_min + 1e-6)} & "
+            f"{_fmt_pair(st['iso_2p4_cold_us'], st['iso_2p4_warm_us'], st['iso_2p4_cold_us'] <= c_min + 1e-6, st['iso_2p4_warm_us'] <= w_min + 1e-6)} \\\\"
         )
         if "non_close_step" in st:
             nc = st["non_close_step"]
+            c_min_n = min(nc["b12x_bf16_cold_us"], nc["iso_2p2_cold_us"], nc["iso_2p4_cold_us"])
+            w_min_n = min(nc["b12x_bf16_warm_us"], nc["iso_2p2_warm_us"], nc["iso_2p4_warm_us"])
             rows.append(
                 f" & Non-closing (75\\%) & "
-                f"{nc['b12x_bf16_cold_us']:.2f} / {nc['b12x_bf16_warm_us']:.2f} & "
-                f"\\textbf{{{nc['iso_2p2_cold_us']:.2f} / {nc['iso_2p2_warm_us']:.2f}}} & "
-                f"\\textbf{{{nc['iso_2p4_cold_us']:.2f} / {nc['iso_2p4_warm_us']:.2f}}} \\\\"
+                f"{_fmt_pair(nc['b12x_bf16_cold_us'], nc['b12x_bf16_warm_us'], nc['b12x_bf16_cold_us'] <= c_min_n + 1e-6, nc['b12x_bf16_warm_us'] <= w_min_n + 1e-6)} & "
+                f"{_fmt_pair(nc['iso_2p2_cold_us'], nc['iso_2p2_warm_us'], nc['iso_2p2_cold_us'] <= c_min_n + 1e-6, nc['iso_2p2_warm_us'] <= w_min_n + 1e-6)} & "
+                f"{_fmt_pair(nc['iso_2p4_cold_us'], nc['iso_2p4_warm_us'], nc['iso_2p4_cold_us'] <= c_min_n + 1e-6, nc['iso_2p4_warm_us'] <= w_min_n + 1e-6)} \\\\"
             )
         sim_lbl = "Simultaneous close (25\\%)" if b == "1" else "Simultaneous all-close"
         rows.append(
@@ -812,7 +824,7 @@ def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
         ("B0_naive_relu", "B0 Naive ReLU", False),
         ("B1_indep_var", "B1 Indep. Variance", False),
         ("B2_gram_nokink", "B2 Gram (No Kink)", False),
-        ("B3_full_bs", "B3 Full Bachelier--Stein", True),
+        ("B3_full_bs", "B3 Full Rect.-Gaussian", True),
     ]
     rows = []
     for c_idx, (ck, clbl) in enumerate((("64K", "64K Eval"), ("256K_gov", "256K Gov"))):
@@ -864,7 +876,7 @@ def tex_table_ablation_calibration(s6: dict[str, Any]) -> str:
     header = (
         r"\textbf{Calibration Mode (Evaluated on 256K Cross-Domain GovReport)} & "
         r"\textbf{\isohead{Pass-1\\RMSE}} & \textbf{\isohead{Surv\\(\%)}} & "
-        r"\textbf{\isohead{Recall@512\\(\%)}} & \textbf{\isohead{Pure-BF16\\RL2}} & \textbf{\isohead{NVFP4\\RL2}}"
+        r"\textbf{\isohead{Recall@512\\(\%)}} & \textbf{\isohead{RL2\\(BF16 KV)}} & \textbf{\isohead{RL2\\(NVFP4 KV)}}"
     )
     modes = [
         ("offline_mhr_4k", "Offline MultiHopRAG 4K", False),
@@ -898,8 +910,8 @@ def tex_table_dsa_head_scaling(s7: dict[str, Any]) -> str:
     header = (
         r"\textbf{Synthetic DSA Config} & \textbf{Weights} & \textbf{\isohead{Recall\\@2048 (\%)}} & "
         r"\textbf{\isohead{Surv\\(\%)}} & "
-        r"\textbf{\isohead{Naive 2b\\Bias}} & \textbf{\isohead{Bachelier\\Bias}} & "
-        r"\textbf{\isohead{Indep.\\$z$-Std}} & \textbf{\isohead{Stein+Kink\\$z$-Std}}"
+        r"\textbf{\isohead{Naive 2b\\Bias}} & \textbf{\isohead{Rect.-Gauss.\\Bias}} & "
+        r"\textbf{\isohead{Indep.\\$z$-Std}} & \textbf{\isohead{Gram+Kink\\$z$-Std}}"
     )
     rows = []
     for k in ("H4_pos", "H4_signed", "H16_pos", "H16_signed", "H32_pos", "H32_signed", "H64_pos", "H64_signed"):
@@ -925,12 +937,13 @@ def tex_table_dsa_gauge_64h(s7: dict[str, Any]) -> str:
     rows = []
     for gk, glbl, hl in [
         ("plain_hadamard_deepseek_v32", "Plain Hadamard (DeepSeek-V3.2)", False),
-        ("centered_bures_isoindex", r"\textbf{Centered Block Bures (IsoIndex)}", True),
+        ("centered_bures_isoindex", r"\textbf{Centered Balancing Transform (IsoIndex)}", True),
     ]:
         d = g[gk]
         prefix = r"\rowcolor{rowwash}" if hl else ""
+        rec_s = f"\\textbf{{{d['recall_at_2048_pct']:.2f}}}" if hl else f"{d['recall_at_2048_pct']:.2f}"
         rows.append(
-            f"{prefix}{glbl} & \\textbf{{{d['recall_at_2048_pct']:.2f}}} & {d['surv_pct']:.2f} & {d['eff_b_tok_l']:.2f} \\\\"
+            f"{prefix}{glbl} & {rec_s} & {d['surv_pct']:.2f} & {d['eff_b_tok_l']:.2f} \\\\"
         )
     return _tex_wrap("lYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.8pt")
 
@@ -965,7 +978,7 @@ def tex_table_dsa_latency(s7: dict[str, Any]) -> str:
     return _tex_wrap("lYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
 
 
-def build_all_tex_tables(data: dict[str, Any]) -> dict[str, str]:
+def build_all_tex_tables(data: dict[str, Any], include_extra: bool = False) -> dict[str, str]:
     tabs = {
         "live_accuracy": tex_table_live_accuracy(data["s2"]),
         "paged_decode": tex_table_paged_decode(data["s3"]),
@@ -978,7 +991,7 @@ def build_all_tex_tables(data: dict[str, Any]) -> dict[str, str]:
         "prefill_ttft": tex_table_prefill_ttft(data["s1"]),
         "niah_ruler": tex_table_niah_ruler(data["s4"]),
     }
-    if data["s1_fast"] is not None:
+    if include_extra and data["s1_fast"] is not None:
         tabs["prefill_ttft_fast25m"] = tex_table_prefill_ttft(data["s1_fast"])
     if data["s5"] is not None:
         tabs["scorer_only"] = tex_table_scorer_only(data["s3"], data["s5"])
@@ -1011,10 +1024,11 @@ def main() -> None:
     ap.add_argument("--model-slug", default=DEFAULT_SLUG)
     ap.add_argument("--primary-clock", choices=("2200",), default="2200")
     ap.add_argument("--out-tex-dir", type=Path, default=None, help="Write standalone LaTeX table files (table_<id>.tex).")
+    ap.add_argument("--all-tables", action="store_true", help="Also emit supplementary tables not embedded in paper/main.tex.")
     args = ap.parse_args()
 
     data = load_isoindex_jsons(args.results_dir, slug=args.model_slug, primary_clock=args.primary_clock)
-    tex_tables = build_all_tex_tables(data)
+    tex_tables = build_all_tex_tables(data, include_extra=args.all_tables)
     out_tex_dir = args.out_tex_dir if args.out_tex_dir is not None else (REPO_ROOT / "paper" / "tables")
     written = write_tex_tables(out_tex_dir, tex_tables)
     print(
