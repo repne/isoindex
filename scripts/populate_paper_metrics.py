@@ -3,9 +3,10 @@
 Deterministic paper table & metric generator directly from raw IsoIndex JSON results.
 
 Zero hardcoded numbers — every table cell is derived deterministically from:
-  - Stage 1: Full 40-layer prefill TTFT, isolated pack+write, and peak VRAM (2200 MHz)
+  - Stage 1: Full 40-layer prefill TTFT (4-query Pass1Quad + vec4 Filter), isolated pack+write, and VRAM (2200 MHz)
   - Stage 2: End-to-end 40-layer KL / PPL / Top-1 accuracy on unseen GovReport (ddof=1 SD)
-  - Stage 3: Interleaved L2-flushed paged decode latency, ragged B=8, cross-domain GovReport,
+  - Stage 3: Interleaved L2-flushed paged decode latency (stock + unsorted b12x baselines,
+             ragged B=8, cross-domain GovReport), unmasked pure-BF16 RL2 / Recall@512 / ScoreCapture%,
              effective HBM / BF16-equivalent bandwidth, symmetric 10L VRAM, and online decode append
   - Stage 4: Free-running 40-layer NIAH-S, NIAH-MV, and RULER-VT exact recall
 
@@ -154,7 +155,6 @@ def md_table_live_accuracy(s2: dict[str, Any]) -> str:
         "| :--- | " + " | ".join([":---:"] * len(lengths)) + " |",
     ]
 
-    # Reference PPL row
     ref_ppls = [f"{by_l[str(L)]['qsa_bf16']['ppl']:.2f}" for L in lengths]
     lines.append("| *Reference `qsa_bf16` PPL* | " + " | ".join(ref_ppls) + " |")
 
@@ -196,21 +196,24 @@ def md_table_live_accuracy(s2: dict[str, Any]) -> str:
 
 
 def _decode_row_md(key: str, r: dict[str, Any]) -> str:
-    sp_s1_b = _check_finite(r["b12x_nvfp4_s1"] / r["iso_bal_s1"], f"sp_s1:{key}")
-    sp_e2e_b = _check_finite(r["b12x_nvfp4_full"] / r["iso_bal_full"], f"sp_e2e:{key}")
+    sp_s1_st = _check_finite(r["b12x_nvfp4_s1"] / r["iso_bal_s1"], f"sp_s1_st:{key}")
+    sp_s1_un = _check_finite(r["b12x_unsorted_s1"] / r["iso_bal_s1"], f"sp_s1_un:{key}")
+    sp_e2e_st = _check_finite(r["b12x_nvfp4_full"] / r["iso_bal_full"], f"sp_e2e_st:{key}")
+    sp_e2e_un = _check_finite(r["b12x_nvfp4_unsorted_full"] / r["iso_bal_full"], f"sp_e2e_un:{key}")
     return (
-        f"| {_cfg_md_label(key)} | {r['b12x_bf16_full']:.2f} | {r['b12x_fp8_full']:.2f} | "
-        f"{r['b12x_nvfp4_full']:.2f} | {r['b12x_nvfp4_s1']:.2f} | {r['b12x_score_fp8_kernel_only']:.2f} | "
+        f"| {_cfg_md_label(key)} | {r['b12x_bf16_full']:.2f} | {r['b12x_nvfp4_full']:.2f} | "
+        f"{r['b12x_nvfp4_unsorted_full']:.2f} | {r['b12x_nvfp4_s1']:.2f} | {r['b12x_unsorted_s1']:.2f} | "
+        f"{r['b12x_score_fp8_kernel_only']:.2f} | "
         f"{r['iso_fast_s1']:.2f} | **{r['iso_bal_s1']:.2f}** | {r['iso_acc_s1']:.2f} | "
         f"{r['iso_fast_full']:.2f} | **{r['iso_bal_full']:.2f}** | {r['iso_acc_full']:.2f} | "
-        f"**{sp_s1_b:.2f}×** | **{sp_e2e_b:.2f}×** | {r['iso_bal_surv']:.1f} / {r['iso_acc_surv']:.1f} | "
-        f"{r['b12x_nvfp4_rl2_vs_qsa']:.3f} / {r['iso_bal_rl2_vs_qsa']:.3f} |"
+        f"**{sp_s1_st:.2f}× / {sp_s1_un:.2f}×** | **{sp_e2e_st:.2f}× / {sp_e2e_un:.2f}×** | "
+        f"{r['iso_bal_surv']:.1f} / {r['iso_acc_surv']:.1f} |"
     )
 
 
 def md_table_paged_decode(s3: dict[str, Any]) -> str:
     lines = [
-        "| Config | `b12x` BF16 E2E | `b12x` FP8 E2E | `b12x` FP4 E2E | `b12x` FP4 S1 | `b12x` CuFP8\\* | `IsoF` S1 | **`IsoB` S1** | `IsoA` S1 | `IsoF` E2E | **`IsoB` E2E** | `IsoA` E2E | S1× (Bal) | E2E× (Bal) | Surv % (B/A) | RL2 (FP4/B) |",
+        "| Config | `b12x` BF16 E2E | `b12x` FP4 E2E | `b12x` Uns. E2E | `b12x` FP4 S1 | `b12x` Uns. S1 | `b12x` CuFP8\\* | `IsoF` S1 | **`IsoB` S1** | `IsoA` S1 | `IsoF` E2E | **`IsoB` E2E** | `IsoA` E2E | S1× (St/Un) | E2E× (St/Un) | Surv % (B/A) |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for key, r in s3["uniform"].items():
@@ -221,11 +224,38 @@ def md_table_paged_decode(s3: dict[str, Any]) -> str:
 
 def md_table_cross_domain_govreport(s3: dict[str, Any]) -> str:
     lines = [
-        "| Config | `b12x` BF16 E2E | `b12x` FP8 E2E | `b12x` FP4 E2E | `b12x` FP4 S1 | `b12x` CuFP8\\* | `IsoF` S1 | **`IsoB` S1** | `IsoA` S1 | `IsoF` E2E | **`IsoB` E2E** | `IsoA` E2E | S1× (Bal) | E2E× (Bal) | Surv % (B/A) | RL2 (FP4/B) |",
+        "| Config | `b12x` BF16 E2E | `b12x` FP4 E2E | `b12x` Uns. E2E | `b12x` FP4 S1 | `b12x` Uns. S1 | `b12x` CuFP8\\* | `IsoF` S1 | **`IsoB` S1** | `IsoA` S1 | `IsoF` E2E | **`IsoB` E2E** | `IsoA` E2E | S1× (St/Un) | E2E× (St/Un) | Surv % (B/A) |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for key, r in s3["cross_domain_govreport"].items():
         lines.append(_decode_row_md(key, r))
+    return "\n".join(lines)
+
+
+def md_table_indexer_fidelity(s3: dict[str, Any]) -> str:
+    rows_spec = [
+        ("L8K_B16", s3["uniform"]["L8K_B16"]),
+        ("L16K_B16", s3["uniform"]["L16K_B16"]),
+        ("L32K_B16", s3["uniform"]["L32K_B16"]),
+        ("L64K_B16", s3["uniform"]["L64K_B16"]),
+        ("L128K_B16", s3["uniform"]["L128K_B16"]),
+        ("L256K_B16", s3["uniform"]["L256K_B16"]),
+        ("ragged_b8", s3["ragged_b8"]),
+        ("Gov_L128K_B16", s3["cross_domain_govreport"]["Gov_L128K_B16"]),
+        ("Gov_L256K_B16", s3["cross_domain_govreport"]["Gov_L256K_B16"]),
+    ]
+    lines = [
+        "| Config | Surv % (F=B / A) | Recall@512 % (F / B / A) | Score Capture % (F / B / A) | Pure-BF16 RL2 (F / B / A) | NVFP4-Masked RL2 (`b12x` FP4 / IsoB) |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for key, r in rows_spec:
+        lines.append(
+            f"| {_cfg_md_label(key)} | {r['iso_bal_surv']:.1f} / {r['iso_acc_surv']:.1f} | "
+            f"{r['iso_fast_recall512_pct']:.1f} / **{r['iso_bal_recall512_pct']:.1f}** / {r['iso_acc_recall512_pct']:.1f} | "
+            f"{r['iso_fast_score_capture_pct']:.2f} / **{r['iso_bal_score_capture_pct']:.2f}** / {r['iso_acc_score_capture_pct']:.2f} | "
+            f"{r['iso_fast_pure_bf16_rl2']:.3f} / **{r['iso_bal_pure_bf16_rl2']:.3f}** / {r['iso_acc_pure_bf16_rl2']:.3f} | "
+            f"{r['b12x_nvfp4_rl2_vs_qsa']:.3f} / {r['iso_bal_rl2_vs_qsa']:.3f} |"
+        )
     return "\n".join(lines)
 
 
@@ -238,12 +268,13 @@ def md_table_effective_bw(s3: dict[str, Any]) -> str:
         ("Gov_L256K_B16", s3["cross_domain_govreport"]["Gov_L256K_B16"]),
     ]
     lines = [
-        "| Config | `b12x` Full S1 (GB/s) | `b12x` TriBF16\\* (GB/s) | `b12x` CuFP8\\* (GB/s) | `IsoF` Actual BW (GB/s) | `IsoB` Actual BW (GB/s) | **`IsoF` BF16-Eq. BW (GB/s)** | **`IsoB` BF16-Eq. BW (GB/s)** |",
-        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+        "| Config | `b12x` Stock S1 (GB/s) | `b12x` Uns. S1 (GB/s) | `b12x` TriBF16\\* (GB/s) | `b12x` CuFP8\\* (GB/s) | `IsoF` Actual BW (GB/s) | `IsoB` Actual BW (GB/s) | **`IsoF` BF16-Eq. (GB/s)** | **`IsoB` BF16-Eq. (GB/s)** |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
     for key, r in shapes:
         tot_tok = int(r["vram"]["tot_tokens"])
         bw_s1 = _bw_gbps(tot_tok, 64.0, r["b12x_nvfp4_s1"])
+        bw_uns = _bw_gbps(tot_tok, 64.0, r["b12x_unsorted_s1"])
         bw_tri = _bw_gbps(tot_tok, 64.0, r["b12x_score_triton_tiled_bf16_kernel_only"])
         bw_fp8 = _bw_gbps(tot_tok, 32.0, r["b12x_score_fp8_kernel_only"])
         b_f = 8.5 + (r["iso_fast_surv"] / 100.0) * 16.5
@@ -253,7 +284,7 @@ def md_table_effective_bw(s3: dict[str, Any]) -> str:
         bw_f_eq = _bw_gbps(tot_tok, 64.0, r["iso_fast_s1"])
         bw_b_eq = _bw_gbps(tot_tok, 64.0, r["iso_bal_s1"])
         lines.append(
-            f"| {_cfg_md_label(key)} | {bw_s1:,.1f} | {bw_tri:,.1f} | {bw_fp8:,.1f} | "
+            f"| {_cfg_md_label(key)} | {bw_s1:,.1f} | {bw_uns:,.1f} | {bw_tri:,.1f} | {bw_fp8:,.1f} | "
             f"{bw_f_act:,.1f} | {bw_b_act:,.1f} | **{bw_f_eq:,.1f}** | **{bw_b_eq:,.1f}** |"
         )
     return "\n".join(lines)
@@ -380,6 +411,7 @@ def build_all_md_tables(data: dict[str, Any]) -> dict[str, str]:
         "live_accuracy": md_table_live_accuracy(data["s2"]),
         "paged_decode": md_table_paged_decode(data["s3"]),
         "cross_domain_govreport": md_table_cross_domain_govreport(data["s3"]),
+        "indexer_fidelity": md_table_indexer_fidelity(data["s3"]),
         "effective_bw": md_table_effective_bw(data["s3"]),
         "vram_footprint": md_table_vram_footprint(data["s3"]),
         "decode_append": md_table_decode_append(data["s3"]),
@@ -485,34 +517,38 @@ def tex_table_live_accuracy(s2: dict[str, Any]) -> str:
 
 
 def _decode_row_tex(key: str, r: dict[str, Any], highlight: bool = False) -> str:
-    sp_s1_b = _check_finite(r["b12x_nvfp4_s1"] / r["iso_bal_s1"], f"sp_s1:{key}")
-    sp_e2e_b = _check_finite(r["b12x_nvfp4_full"] / r["iso_bal_full"], f"sp_e2e:{key}")
+    sp_s1_st = _check_finite(r["b12x_nvfp4_s1"] / r["iso_bal_s1"], f"sp_s1_st:{key}")
+    sp_s1_un = _check_finite(r["b12x_unsorted_s1"] / r["iso_bal_s1"], f"sp_s1_un:{key}")
+    sp_e2e_st = _check_finite(r["b12x_nvfp4_full"] / r["iso_bal_full"], f"sp_e2e_st:{key}")
+    sp_e2e_un = _check_finite(r["b12x_nvfp4_unsorted_full"] / r["iso_bal_full"], f"sp_e2e_un:{key}")
     prefix = r"\rowcolor{rowwash}" if highlight else ""
+    s1_un_s = rf"\textbf{{\textcolor{{accentwarmdark}}{{{sp_s1_un:.2f}}}}}" if round(sp_s1_un, 2) > 1.0 else f"{sp_s1_un:.2f}"
+    e2e_un_s = rf"\textbf{{\textcolor{{accentwarmdark}}{{{sp_e2e_un:.2f}}}}}" if round(sp_e2e_un, 2) > 1.0 else f"{sp_e2e_un:.2f}"
     return (
-        f"{prefix}{_cfg_tex_label(key)} & {r['b12x_bf16_full']:.1f} & {r['b12x_fp8_full']:.1f} & "
-        f"{r['b12x_nvfp4_full']:.1f} & {r['b12x_nvfp4_s1']:.1f} & {r['b12x_score_fp8_kernel_only']:.1f} & "
+        f"{prefix}{_cfg_tex_label(key)} & {r['b12x_bf16_full']:.1f} & {r['b12x_nvfp4_full']:.1f} & "
+        f"{r['b12x_nvfp4_unsorted_full']:.1f} & {r['b12x_nvfp4_s1']:.1f} & {r['b12x_unsorted_s1']:.1f} & "
+        f"{r['b12x_score_fp8_kernel_only']:.1f} & "
         f"{r['iso_fast_s1']:.1f} & \\textbf{{{r['iso_bal_s1']:.1f}}} & {r['iso_acc_s1']:.1f} & "
         f"{r['iso_fast_full']:.1f} & \\textbf{{{r['iso_bal_full']:.1f}}} & {r['iso_acc_full']:.1f} & "
-        f"\\textbf{{\\textcolor{{accentwarmdark}}{{{sp_s1_b:.2f}$\\times$}}}} & "
-        f"\\textbf{{\\textcolor{{accentwarmdark}}{{{sp_e2e_b:.2f}$\\times$}}}} & "
-        f"{r['iso_bal_surv']:.1f}/{r['iso_acc_surv']:.1f} & "
-        f"{r['b12x_nvfp4_rl2_vs_qsa']:.3f}/{r['iso_bal_rl2_vs_qsa']:.3f} \\\\"
+        f"{sp_s1_st:.2f}/{s1_un_s} & {sp_e2e_st:.2f}/{e2e_un_s} & "
+        f"{r['iso_bal_surv']:.1f}/{r['iso_acc_surv']:.1f} \\\\"
     )
 
 
 def _tex_decode_table_common(items: list[tuple[str, dict[str, Any], bool]], sep_every_3: bool = True) -> str:
     super_header = (
-        r"& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & "
+        r"& \multicolumn{6}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & "
         r"\multicolumn{3}{c}{\textbf{IsoIndex S1 ($\mu$s/L)}} & "
         r"\multicolumn{3}{c}{\textbf{IsoIndex E2E ($\mu$s/L)}} & "
-        r"\multicolumn{2}{c}{\textbf{Speedup (Bal)}} & \multicolumn{2}{c}{\textbf{Diagnostics}}"
+        r"\multicolumn{2}{c}{\textbf{Bal Speedup ($\times$)}} & "
     )
-    super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}\cmidrule(lr){15-16}"
+    super_cmidrule = r"\cmidrule(lr){2-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-15}"
     header = (
-        r"\textbf{Config} & \textbf{BF16} & \textbf{FP8} & \textbf{FP4} & \textbf{\isohead{FP4\\S1}} & "
-        r"\textbf{\isohead{CuFP8$^*$}} & \textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
+        r"\textbf{Config} & \textbf{BF16} & \textbf{FP4} & \textbf{\isohead{Uns.\\FP4}} & "
+        r"\textbf{\isohead{FP4\\S1}} & \textbf{\isohead{Uns.\\S1}} & \textbf{\isohead{CuFP8$^*$}} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
-        r"\textbf{S1$\times$} & \textbf{E2E$\times$} & \textbf{\isohead{Surv\%\\(B/A)}} & \textbf{\isohead{RL2\\(FP4/B)}}"
+        r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
+        r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\B/A}}"
     )
     rows = []
     for idx, (key, r, hl) in enumerate(items):
@@ -522,11 +558,11 @@ def _tex_decode_table_common(items: list[tuple[str, dict[str, Any], bool]], sep_
             rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
         rows.append(_decode_row_tex(key, r, highlight=hl))
     return _tex_wrap(
-        "l" + "Y" * 13 + "cc",
+        "l" + "Y" * 12 + "ccc",
         header,
         rows,
-        fontsize=r"\fontsize{6.4}{7.8}\selectfont",
-        tabcolsep="1.1pt",
+        fontsize=r"\fontsize{6.2}{7.6}\selectfont",
+        tabcolsep="1.0pt",
         super_header=super_header,
         super_cmidrule=super_cmidrule,
     )
@@ -543,6 +579,40 @@ def tex_table_cross_domain_govreport(s3: dict[str, Any]) -> str:
     return _tex_decode_table_common(items, sep_every_3=True)
 
 
+def tex_table_indexer_fidelity(s3: dict[str, Any]) -> str:
+    rows_spec = [
+        ("L8K_B16", s3["uniform"]["L8K_B16"], False),
+        ("L16K_B16", s3["uniform"]["L16K_B16"], False),
+        ("L32K_B16", s3["uniform"]["L32K_B16"], False),
+        ("L64K_B16", s3["uniform"]["L64K_B16"], False),
+        ("L128K_B16", s3["uniform"]["L128K_B16"], False),
+        ("L256K_B16", s3["uniform"]["L256K_B16"], True),
+        ("ragged_b8", s3["ragged_b8"], False),
+        ("Gov_L128K_B16", s3["cross_domain_govreport"]["Gov_L128K_B16"], False),
+        ("Gov_L256K_B16", s3["cross_domain_govreport"]["Gov_L256K_B16"], True),
+    ]
+    header = (
+        r"\textbf{Config} & \textbf{\isohead{Surv \%\\(F{=}B / A)}} & "
+        r"\textbf{\isohead{Exact Recall@512 (\%)\\(Fast / Bal / Acc)}} & "
+        r"\textbf{\isohead{Score Capture (\%)\\(Fast / Bal / Acc)}} & "
+        r"\textbf{\isohead{Pure-BF16 RL2\\(Fast / Bal / Acc)}} & "
+        r"\textbf{\isohead{NVFP4-Masked RL2\\(\texttt{b12x} FP4 / IsoB)}}"
+    )
+    rows = []
+    for key, r, hl in rows_spec:
+        if key in ("ragged_b8", "Gov_L128K_B16"):
+            rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
+        prefix = r"\rowcolor{rowwash}" if hl else ""
+        rows.append(
+            f"{prefix}{_cfg_tex_label(key)} & {r['iso_bal_surv']:.1f} / {r['iso_acc_surv']:.1f} & "
+            f"{r['iso_fast_recall512_pct']:.1f} / \\textbf{{{r['iso_bal_recall512_pct']:.1f}}} / {r['iso_acc_recall512_pct']:.1f} & "
+            f"{r['iso_fast_score_capture_pct']:.2f} / \\textbf{{{r['iso_bal_score_capture_pct']:.2f}}} / {r['iso_acc_score_capture_pct']:.2f} & "
+            f"{r['iso_fast_pure_bf16_rl2']:.3f} / \\textbf{{{r['iso_bal_pure_bf16_rl2']:.3f}}} / {r['iso_acc_pure_bf16_rl2']:.3f} & "
+            f"{r['b12x_nvfp4_rl2_vs_qsa']:.3f} / {r['iso_bal_rl2_vs_qsa']:.3f} \\\\"
+        )
+    return _tex_wrap("lYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.4pt")
+
+
 def tex_table_effective_bw(s3: dict[str, Any]) -> str:
     shapes = [
         ("L128K_B8", s3["uniform"]["L128K_B8"], False),
@@ -552,11 +622,12 @@ def tex_table_effective_bw(s3: dict[str, Any]) -> str:
         ("Gov_L256K_B16", s3["cross_domain_govreport"]["Gov_L256K_B16"], False),
     ]
     header = (
-        r"\textbf{Config} & \textbf{\isohead{\texttt{b12x} Full S1\\(GB/s)}} & "
+        r"\textbf{Config} & \textbf{\isohead{\texttt{b12x} St.\\S1 (GB/s)}} & "
+        r"\textbf{\isohead{\texttt{b12x} Uns.\\S1 (GB/s)}} & "
         r"\textbf{\isohead{\texttt{b12x} TriBF16$^*$\\(GB/s)}} & "
         r"\textbf{\isohead{\texttt{b12x} CuFP8$^*$\\(GB/s)}} & "
-        r"\textbf{\isohead{IsoFast Act.\\BW (GB/s)}} & \textbf{\isohead{IsoBal Act.\\BW (GB/s)}} & "
-        r"\textbf{\isohead{IsoFast BF16-Eq.\\BW (GB/s)}} & \textbf{\isohead{IsoBal BF16-Eq.\\BW (GB/s)}}"
+        r"\textbf{\isohead{IsoF Act.\\BW (GB/s)}} & \textbf{\isohead{IsoB Act.\\BW (GB/s)}} & "
+        r"\textbf{\isohead{IsoF BF16-Eq.\\(GB/s)}} & \textbf{\isohead{IsoB BF16-Eq.\\(GB/s)}}"
     )
     rows = []
     for key, r, hl in shapes:
@@ -564,6 +635,7 @@ def tex_table_effective_bw(s3: dict[str, Any]) -> str:
             rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
         tot_tok = int(r["vram"]["tot_tokens"])
         bw_s1 = _bw_gbps(tot_tok, 64.0, r["b12x_nvfp4_s1"])
+        bw_uns = _bw_gbps(tot_tok, 64.0, r["b12x_unsorted_s1"])
         bw_tri = _bw_gbps(tot_tok, 64.0, r["b12x_score_triton_tiled_bf16_kernel_only"])
         bw_fp8 = _bw_gbps(tot_tok, 32.0, r["b12x_score_fp8_kernel_only"])
         b_f = 8.5 + (r["iso_fast_surv"] / 100.0) * 16.5
@@ -574,10 +646,10 @@ def tex_table_effective_bw(s3: dict[str, Any]) -> str:
         bw_b_eq = _bw_gbps(tot_tok, 64.0, r["iso_bal_s1"])
         prefix = r"\rowcolor{rowwash}" if hl else ""
         rows.append(
-            f"{prefix}{_cfg_tex_label(key)} & {bw_s1:,.1f} & {bw_tri:,.1f} & {bw_fp8:,.1f} & "
+            f"{prefix}{_cfg_tex_label(key)} & {bw_s1:,.1f} & {bw_uns:,.1f} & {bw_tri:,.1f} & {bw_fp8:,.1f} & "
             f"{bw_f_act:,.1f} & {bw_b_act:,.1f} & \\textbf{{{bw_f_eq:,.1f}}} & \\textbf{{{bw_b_eq:,.1f}}} \\\\"
         )
-    return _tex_wrap("lYYYYYYY", header, rows, fontsize=r"\footnotesize", tabcolsep="2.5pt")
+    return _tex_wrap("lYYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.0pt")
 
 
 def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
@@ -735,6 +807,7 @@ def build_all_tex_tables(data: dict[str, Any]) -> dict[str, str]:
         "live_accuracy": tex_table_live_accuracy(data["s2"]),
         "paged_decode": tex_table_paged_decode(data["s3"]),
         "cross_domain_govreport": tex_table_cross_domain_govreport(data["s3"]),
+        "indexer_fidelity": tex_table_indexer_fidelity(data["s3"]),
         "effective_bw": tex_table_effective_bw(data["s3"]),
         "vram_footprint": tex_table_vram_footprint(data["s3"]),
         "decode_append": tex_table_decode_append(data["s3"]),

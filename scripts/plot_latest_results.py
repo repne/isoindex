@@ -3,11 +3,13 @@
 Generate standalone publication-quality comparison charts directly from the
 Qwen4-35B-A3B IsoIndex JSON results under results/.
 
-Zero hardcoded data arrays — every point is read deterministically from raw JSONs:
-  - Stage 1: Full 40-layer prefill TTFT, isolated pack+write, and VRAM (2200 MHz)
+Zero hardcoded data arrays — every point and annotation is read deterministically
+from raw JSONs:
+  - Stage 1: Full 40-layer prefill TTFT (4-query Pass1Quad + vec4 Filter), pack+write, VRAM (2200 MHz)
   - Stage 2: End-to-end 40-layer KL / PPL / Top-1 accuracy on unseen GovReport
-  - Stage 3: Interleaved L2-flushed paged decode latency (S1 & E2E), ragged B=8,
-             cross-domain GovReport, survivor rates, effective HBM / BF16-eq. BW,
+  - Stage 3: Interleaved L2-flushed paged decode latency (stock + unsorted b12x baselines,
+             S1 & E2E), ragged B=8, cross-domain GovReport, unmasked pure-BF16 RL2 /
+             Recall@512 / ScoreCapture%, survivor rates, effective HBM / BF16-eq. BW,
              symmetric 10-layer QSA VRAM, and online continuous-batching append
   - Stage 4: Free-running 40-layer NIAH-S, NIAH-MV, and RULER-VT exact recall
 """
@@ -42,6 +44,7 @@ COLORS = {
     "fp8": "#7C3AED",
     "fp8_tc": "#5B21B6",
     "nvfp4": "#FF7000",
+    "unsorted": "#D97706",
     "tri_bf16": "#64748B",
     "cu_fp8": "#A855F7",
     "iso_acc": "#0047AB",
@@ -57,6 +60,7 @@ MARKERS = {
     "fp8": "^",
     "fp8_tc": "<",
     "nvfp4": "D",
+    "unsorted": "d",
     "tri_bf16": "x",
     "cu_fp8": "^",
     "iso_acc": "o",
@@ -221,7 +225,13 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
         ha="center", va="center", fontsize=9.8, color="#475569",
     )
 
-    kl_floor, kl_ceil = 2.0, 45.0
+    all_kl_hi = max(
+        float(by_l[str(L)][mk]["kl"]) * 1e3 + _sample_se(by_l[str(L)][mk]["kl_per_span"]) * 1e3
+        for L in CONTEXT_LENS
+        for mk, *_ in (bf16_specs + nvfp4_specs)
+    )
+    kl_floor = 2.0
+    kl_ceil = max(45.0, all_kl_hi * 1.20)
     for ax, specs, title_p in [
         (ax1, bf16_specs, "BF16 Main KV (Isolates Indexer Error)"),
         (ax2, nvfp4_specs, "NVFP4 Main KV (Full Compressed Stack)"),
@@ -241,15 +251,18 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
             end_items.append((ys[-1], f"{slbl} {ys[-1]:.2f}", col))
             handles.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.2,
                                       markersize=6.5, markeredgecolor="white", label=lbl))
-        set_log_yticks(ax, [2, 5, 10, 20, 40])
+        set_log_yticks(ax, [t for t in [2, 5, 10, 20, 40, 60] if t <= kl_ceil])
         ax.set_ylim(kl_floor, kl_ceil)
         add_right_labels(ax, end_items, is_log=True, min_frac_gap=0.075, fontsize=8.8)
         ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.48, -0.15),
                   ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.6)
 
+    def _mean6(mk: str) -> float:
+        return float(np.mean([float(by_l[str(L)][mk]["kl"]) * 1e3 for L in CONTEXT_LENS]))
+
     fig.text(
         0.5, 0.015,
-        "Shaded bands show ±SE (recomputed with ddof=1 from per-span KLs; lower bound clamped for log scale). At 64K–256K, all IsoIndex NVFP4 tiers match or beat QSA NVFP4.",
+        f"Shaded bands show ±SE (ddof=1 across {sum(ns)} total spans). 6-length mean KL (×10⁻³): QSA FP8 {_mean6('qsa_fp8'):.2f} vs. IsoBal+BF16 {_mean6('iso_bal_bf16'):.2f}; QSA NVFP4 {_mean6('qsa_nvfp4'):.2f} vs. IsoBal+NVFP4 {_mean6('iso_bal_nvfp4'):.2f}.",
         ha="center", va="center", fontsize=8.9, color="#475569",
     )
     plt.tight_layout(rect=[0.01, 0.055, 0.99, 0.90], w_pad=1.8)
@@ -266,6 +279,12 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
         f"100% per-method chunked prefill + 63-token live decode on unseen GovReport (n = {n_str} spans)",
         ha="center", va="center", fontsize=9.8, color="#475569",
     )
+    min_t1_lo = min(
+        float(by_l[str(L)][mk]["top1"]) * 100.0 - _sample_se(by_l[str(L)][mk]["top1_per_span"]) * 100.0
+        for L in CONTEXT_LENS
+        for mk, *_ in (bf16_specs + nvfp4_specs)
+    )
+    t1_floor = min(90.0, max(80.0, np.floor(min_t1_lo - 1.0)))
     for ax, specs, title_p in [
         (ax1, bf16_specs, "BF16 Main KV"),
         (ax2, nvfp4_specs, "NVFP4 Main KV"),
@@ -282,12 +301,12 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
             ms = 7.2 if "bal" in mk else 6.4
             ax.plot(X, ys, color=col, marker=mrk, linestyle=ls, linewidth=lw, markersize=ms,
                     markeredgecolor="white", markeredgewidth=0.7, zorder=5 if mk.startswith("iso_") else 4)
-            ax.fill_between(X, np.maximum(ys - ses, 85.0), np.minimum(ys + ses, 100.0),
+            ax.fill_between(X, np.maximum(ys - ses, t1_floor), np.minimum(ys + ses, 100.0),
                             color=col, alpha=0.09, linewidth=0, zorder=2)
             end_items.append((ys[-1], f"{slbl} {ys[-1]:.1f}%", col))
             handles.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.2,
                                       markersize=6.5, markeredgecolor="white", label=lbl))
-        ax.set_ylim(90.0, 100.8)
+        ax.set_ylim(t1_floor, 100.8)
         add_right_labels(ax, end_items, is_log=False, min_frac_gap=0.075, fontsize=8.8)
         ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.48, -0.15),
                   ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.6)
@@ -311,6 +330,13 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
         f"ΔPPL = PPL(method) − PPL(QSA BF16) across unseen GovReport spans (n = {n_str})",
         ha="center", va="center", fontsize=9.8, color="#475569",
     )
+    all_dppls = [
+        float(by_l[str(L)][mk]["ppl"]) - float(by_l[str(L)]["qsa_bf16"]["ppl"])
+        for L in CONTEXT_LENS
+        for mk, *_ in (bf16_specs + nvfp4_specs)
+    ]
+    dp_lo = min(-0.22, min(all_dppls) - 0.045)
+    dp_hi = max(0.22, max(all_dppls) + 0.045)
     for ax, specs, title_p in [
         (ax1, bf16_specs, "BF16 Main KV"),
         (ax2, nvfp4_specs, "NVFP4 Main KV"),
@@ -333,14 +359,20 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
             end_items.append((ys[-1], f"{slbl} {v_str}", col))
             handles.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.2,
                                       markersize=6.5, markeredgecolor="white", label=lbl))
-        ax.set_ylim(-0.22, 0.30)
+        ax.set_ylim(dp_lo, dp_hi)
         add_right_labels(ax, end_items, is_log=False, min_frac_gap=0.075, fontsize=8.8)
         ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.48, -0.15),
                   ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.6)
 
+    ref_ppl_str = ", ".join(f"{L // 1024}K={by_l[str(L)]['qsa_bf16']['ppl']:.2f}" for L in CONTEXT_LENS)
+    max_abs_dppl = max(
+        abs(float(by_l[str(L)][mk]["ppl"]) - float(by_l[str(L)]["qsa_bf16"]["ppl"]))
+        for L in CONTEXT_LENS
+        for mk in ("iso_fast_bf16", "iso_bal_bf16", "iso_acc_bf16", "iso_fast_nvfp4", "iso_bal_nvfp4", "iso_acc_nvfp4")
+    )
     fig.text(
         0.5, 0.015,
-        "Reference QSA BF16 PPL: 8K=5.70, 16K=3.23, 32K=4.75, 64K=7.86, 128K=4.75, 256K=3.12 (all IsoIndex shifts stay within ±0.24 PPL).",
+        f"Reference QSA BF16 PPL: {ref_ppl_str} (all IsoIndex shifts stay within ±{max_abs_dppl:.2f} PPL).",
         ha="center", va="center", fontsize=8.9, color="#475569",
     )
     plt.tight_layout(rect=[0.01, 0.055, 0.99, 0.90], w_pad=1.8)
@@ -351,7 +383,7 @@ def save_stage2_charts(s2: dict[str, Any]) -> list[Path]:
 
 # ============================================================================
 # Stage 3 Charts: Decode Latency (B=1, 8, 16), Speedup & Ragged/Cross-Domain,
-#                 Survivor Rate & Bandwidth, VRAM Footprint, Append Latency
+#                 Indexer Fidelity, Survivor Rate & BW, VRAM, Decode Append
 # ============================================================================
 
 def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str) -> list[Path]:
@@ -359,7 +391,8 @@ def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str) -> list[Pat
     out = []
 
     s1_specs = [
-        ("b12x_nvfp4_s1", "b12x QSA S1 (full)", "b12x S1", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
+        ("b12x_nvfp4_s1", "b12x Stock S1 (full)", "Stock S1", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
+        ("b12x_unsorted_s1", "b12x Unsorted S1 (no stab.)", "Unsort S1", COLORS["unsorted"], MARKERS["unsorted"], "--"),
         ("b12x_score_triton_tiled_bf16_kernel_only", "b12x TriBF16* (kernel-only)", "TriBF16*", COLORS["tri_bf16"], MARKERS["tri_bf16"], "-."),
         ("b12x_score_fp8_kernel_only", "b12x CuFP8* (kernel-only)", "CuFP8*", COLORS["cu_fp8"], MARKERS["cu_fp8"], ":"),
         ("iso_acc_s1", "IsoIndex Acc S1 (2+4b, z=1.5)", "IsoAcc", COLORS["iso_acc"], MARKERS["iso_acc"], "-"),
@@ -367,9 +400,9 @@ def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str) -> list[Pat
         ("iso_fast_s1", "IsoIndex Fast S1 (2+2b, z=1.0)", "IsoFast", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
     ]
     e2e_specs = [
-        ("b12x_bf16_full", "b12x BF16 E2E", "BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
-        ("b12x_fp8_full", "b12x FP8 E2E", "FP8", COLORS["fp8"], MARKERS["fp8"], "-"),
-        ("b12x_nvfp4_full", "b12x NVFP4 E2E", "NVFP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
+        ("b12x_bf16_full", "b12x Stock BF16 E2E", "BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
+        ("b12x_nvfp4_full", "b12x Stock NVFP4 E2E", "Stock FP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
+        ("b12x_nvfp4_unsorted_full", "b12x Unsorted NVFP4 E2E", "Unsort FP4", COLORS["unsorted"], MARKERS["unsorted"], "--"),
         ("iso_acc_full", "IsoIndex Acc E2E (NVFP4)", "IsoAcc", COLORS["iso_acc"], MARKERS["iso_acc"], "-"),
         ("iso_bal_full", "IsoIndex Bal E2E (NVFP4)", "IsoBal", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
         ("iso_fast_full", "IsoIndex Fast E2E (NVFP4)", "IsoFast", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
@@ -383,7 +416,7 @@ def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str) -> list[Pat
 
     for batch in (1, 8, 16):
         s1_ylim, s1_ticks, e2e_ylim, e2e_ticks = ylim_cfg[batch]
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.8, 6.6), dpi=DPI)
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 6.8), dpi=DPI)
         fig.suptitle(
             f"Qwen4-35B-A3B (8K–256K): Paged QSA Decode Latency, Batch B = {batch} (↓)",
             fontsize=13.6, fontweight="bold", color=COLORS["dark"], y=0.975,
@@ -391,44 +424,45 @@ def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str) -> list[Pat
         b_note = "25% closing + 75% non-closing weighted, " if batch == 1 else ""
         fig.text(
             0.5, 0.928,
-            f"Interleaved L2-flushed (256 MiB) CUDAGraphs ({b_note}6-layer mean, {clock_label} clock lock; * = isolated scorer kernel only)",
-            ha="center", va="center", fontsize=9.7, color="#475569",
+            f"Interleaved L2-flushed (256 MiB) CUDAGraphs ({b_note}6-layer mean, 10% trimmed, {clock_label}; * = isolated scorer kernel only)",
+            ha="center", va="center", fontsize=9.6, color="#475569",
         )
 
-        for ax, specs, title_p, ylim, yticks in [
-            (ax1, s1_specs, "Stage-1 Indexer Selection Latency (µs/layer)", s1_ylim, s1_ticks),
-            (ax2, e2e_specs, "Full End-to-End QSA Decode (Stage 1 + Stage 2, µs/layer)", e2e_ylim, e2e_ticks),
+        for ax, specs, title_p, ylim, yticks, lcol in [
+            (ax1, s1_specs, "Stage-1 Indexer Selection Latency (µs/layer)", s1_ylim, s1_ticks, 2),
+            (ax2, e2e_specs, "Full End-to-End QSA Decode (Stage 1 + Stage 2, µs/layer)", e2e_ylim, e2e_ticks, 2),
         ]:
-            style_axes(ax, "Latency (µs/layer, log scale)", right_pad=1.78)
+            style_axes(ax, "Latency (µs/layer, log scale)", right_pad=1.92)
             ax.set_title(title_p, fontsize=11.3, fontweight="bold", pad=8)
             end_items = []
             handles = []
             for key_f, lbl, slbl, col, mrk, ls in specs:
                 ys = np.array([float(uni[f"L{L // 1024}K_B{batch}"][key_f]) for L in CONTEXT_LENS])
-                lw = 2.6 if "bal" in key_f else (1.9 if "kernel_only" in key_f else 2.1)
-                ms = 7.2 if "bal" in key_f else (5.6 if "kernel_only" in key_f else 6.4)
+                lw = 2.6 if "bal" in key_f else (1.85 if "kernel_only" in key_f else 2.1)
+                ms = 7.2 if "bal" in key_f else (5.5 if "kernel_only" in key_f else 6.2)
                 ax.plot(X, ys, color=col, marker=mrk, linestyle=ls, linewidth=lw, markersize=ms,
                         markeredgecolor="white" if mrk != "x" else col, markeredgewidth=0.7,
                         zorder=5 if key_f.startswith("iso_") else 4)
                 end_items.append((ys[-1], f"{slbl} {ys[-1]:.1f} µs", col))
                 handles.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.1,
-                                          markersize=6.2, markeredgecolor="white" if mrk != "x" else col, label=lbl))
+                                          markersize=6.0, markeredgecolor="white" if mrk != "x" else col, label=lbl))
             set_log_yticks(ax, yticks)
             ax.set_ylim(*ylim)
-            add_right_labels(ax, end_items, is_log=True, min_frac_gap=0.068, fontsize=8.6)
+            add_right_labels(ax, end_items, is_log=True, min_frac_gap=0.064, fontsize=8.4)
             ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.48, -0.15),
-                      ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
+                      ncol=lcol, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.1)
 
         r256 = uni[f"L256K_B{batch}"]
-        sp_s1 = r256["b12x_nvfp4_s1"] / r256["iso_bal_s1"]
-        sp_e2e = r256["b12x_nvfp4_full"] / r256["iso_bal_full"]
-        sp_bf16 = r256["b12x_bf16_full"] / r256["iso_bal_full"]
+        sp_s1_st = r256["b12x_nvfp4_s1"] / r256["iso_bal_s1"]
+        sp_s1_un = r256["b12x_unsorted_s1"] / r256["iso_bal_s1"]
+        sp_e2e_st = r256["b12x_nvfp4_full"] / r256["iso_bal_full"]
+        sp_e2e_un = r256["b12x_nvfp4_unsorted_full"] / r256["iso_bal_full"]
         fig.text(
-            0.5, 0.014,
-            f"At 256K B={batch}, IsoIndex Bal achieves {sp_s1:.2f}× Stage-1 speedup and {sp_e2e:.2f}× E2E speedup vs. b12x NVFP4 ({sp_bf16:.2f}× vs. BF16); symmetric online commit+prep+select+GQA scope.",
-            ha="center", va="center", fontsize=8.9, color="#475569",
+            0.5, 0.013,
+            f"At 256K B={batch}, IsoIndex Bal achieves {sp_s1_st:.2f}× S1 / {sp_e2e_st:.2f}× E2E vs. stock b12x NVFP4 and {sp_s1_un:.2f}× S1 / {sp_e2e_un:.2f}× E2E vs. unsorted b12x NVFP4 (omitting stabilize_topk).",
+            ha="center", va="center", fontsize=8.8, color="#475569",
         )
-        plt.tight_layout(rect=[0.01, 0.06, 0.99, 0.90], w_pad=1.8)
+        plt.tight_layout(rect=[0.01, 0.065, 0.99, 0.90], w_pad=1.7)
         out.append(_save_fig(fig, f"batch_{batch}_latency.png"))
 
     return out
@@ -439,47 +473,47 @@ def save_speedup_and_generalization_chart(s3: dict[str, Any], clock_label: str) 
     rag = s3["ragged_b8"]
     gov = s3["cross_domain_govreport"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.6, 6.3), dpi=DPI)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.8, 6.4), dpi=DPI)
     fig.suptitle(
-        f"IsoIndex Decode Speedup Scaling, Ragged Batching & Cross-Domain Transfer ({clock_label}, ↑)",
+        f"IsoIndex Decode Speedup vs. Stock & Unsorted b12x NVFP4 ({clock_label}, ↑)",
         fontsize=13.5, fontweight="bold", color=COLORS["dark"], y=0.975,
     )
 
-    # Left panel: Speedup vs b12x NVFP4 across 8K-256K (S1 dashed, E2E solid)
-    style_axes(ax1, "Speedup vs. Tuned b12x NVFP4 (×)", right_pad=1.65)
-    ax1.set_title("Uniform Decode Speedup Scaling (IsoIndex Bal)", fontsize=11.4, fontweight="bold", pad=8)
+    # Left panel: IsoBal E2E speedup vs Stock (dashed) and vs Unsorted (solid) across B=1, 8, 16
+    style_axes(ax1, "Full E2E Decode Speedup (×)", right_pad=2.05)
+    ax1.set_title("Uniform E2E Speedup: Stock vs. Unsorted b12x", fontsize=11.3, fontweight="bold", pad=8)
     ax1.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.35, zorder=2)
 
     series = [
-        (1, "s1", COLORS["iso_acc"], "o", "--", "B=1 S1"),
-        (8, "s1", COLORS["teal"], "s", "--", "B=8 S1"),
-        (16, "s1", COLORS["dark"], "D", "--", "B=16 S1"),
-        (1, "full", COLORS["iso_acc"], "o", "-", "B=1 E2E"),
-        (8, "full", COLORS["teal"], "s", "-", "B=8 E2E"),
-        (16, "full", COLORS["dark"], "D", "-", "B=16 E2E"),
+        (1, "stock", COLORS["iso_acc"], "o", "--", "B=1 vs. Stock"),
+        (8, "stock", COLORS["teal"], "s", "--", "B=8 vs. Stock"),
+        (16, "stock", COLORS["dark"], "D", "--", "B=16 vs. Stock"),
+        (1, "unsorted", COLORS["iso_acc"], "o", "-", "B=1 vs. Unsorted"),
+        (8, "unsorted", COLORS["teal"], "s", "-", "B=8 vs. Unsorted"),
+        (16, "unsorted", COLORS["dark"], "D", "-", "B=16 vs. Unsorted"),
     ]
     end_items = []
     handles = []
     for b, mode, col, mrk, ls, lbl in series:
-        base_k = "b12x_nvfp4_s1" if mode == "s1" else "b12x_nvfp4_full"
-        iso_k = "iso_bal_s1" if mode == "s1" else "iso_bal_full"
-        ys = [uni[f"L{L // 1024}K_B{b}"][base_k] / uni[f"L{L // 1024}K_B{b}"][iso_k] for L in CONTEXT_LENS]
-        lw = 2.5 if mode == "full" else 2.0
-        mfc = col if mode == "full" else "white"
-        ax1.plot(X, ys, color=col, marker=mrk, linestyle=ls, linewidth=lw, markersize=6.6,
-                 markerfacecolor=mfc, markeredgecolor=col if mode == "s1" else "white",
-                 markeredgewidth=1.4 if mode == "s1" else 0.7, zorder=5 if mode == "full" else 4)
-        end_items.append((ys[-1], f"{lbl}: {ys[-1]:.2f}×", col))
+        base_k = "b12x_nvfp4_full" if mode == "stock" else "b12x_nvfp4_unsorted_full"
+        ys = [uni[f"L{L // 1024}K_B{b}"][base_k] / uni[f"L{L // 1024}K_B{b}"]["iso_bal_full"] for L in CONTEXT_LENS]
+        lw = 2.5 if mode == "unsorted" else 1.9
+        mfc = col if mode == "unsorted" else "white"
+        ax1.plot(X, ys, color=col, marker=mrk, linestyle=ls, linewidth=lw, markersize=6.5,
+                 markerfacecolor=mfc, markeredgecolor=col if mode == "stock" else "white",
+                 markeredgewidth=1.4 if mode == "stock" else 0.7, zorder=5 if mode == "unsorted" else 4)
+        short_lbl = f"B={b} {'Uns.' if mode == 'unsorted' else 'Stk.'}"
+        end_items.append((ys[-1], f"{short_lbl}: {ys[-1]:.2f}×", col))
         handles.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=lw,
-                                  markersize=6.2, markerfacecolor=mfc,
-                                  markeredgecolor=col if mode == "s1" else "white",
-                                  markeredgewidth=1.4 if mode == "s1" else 0.7, label=lbl))
-    ax1.set_ylim(0.8, 6.1)
-    add_right_labels(ax1, end_items, is_log=False, min_frac_gap=0.068, fontsize=8.8)
+                                  markersize=6.0, markerfacecolor=mfc,
+                                  markeredgecolor=col if mode == "stock" else "white",
+                                  markeredgewidth=1.4 if mode == "stock" else 0.7, label=lbl))
+    ax1.set_ylim(0.75, 4.75)
+    add_right_labels(ax1, end_items, is_log=False, min_frac_gap=0.072, fontsize=8.5)
     ax1.legend(handles=handles, loc="upper left", ncol=2, frameon=True,
-               facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.8)
+               facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
 
-    # Right panel: Grouped bar chart for Ragged B=8, Uniform 256K B=16, Cross-Domain GovReport 256K B=16 & 128K B=16
+    # Right panel: Grouped bars for Ragged B=8, Uniform 128K/256K B=16, GovReport 128K/256K B=16
     cats = [
         ("Ragged B=8\n(8K–256K)", rag),
         ("Uniform\n128K, B=16", uni["L128K_B16"]),
@@ -488,38 +522,132 @@ def save_speedup_and_generalization_chart(s3: dict[str, Any], clock_label: str) 
         ("GovReport\n256K, B=16", gov["Gov_L256K_B16"]),
     ]
     xc = np.arange(len(cats), dtype=float)
-    w = 0.27
-    s1_f = [r["b12x_nvfp4_s1"] / r["iso_fast_s1"] for _, r in cats]
-    s1_b = [r["b12x_nvfp4_s1"] / r["iso_bal_s1"] for _, r in cats]
-    e2e_b = [r["b12x_nvfp4_full"] / r["iso_bal_full"] for _, r in cats]
-    b1 = ax2.bar(xc - w, s1_f, w * 0.94, color=COLORS["iso_fast"], label="IsoFast S1× vs. NVFP4", zorder=4)
-    b2 = ax2.bar(xc, s1_b, w * 0.94, color=COLORS["iso_bal"], label="IsoBal S1× vs. NVFP4", zorder=4)
-    b3 = ax2.bar(xc + w, e2e_b, w * 0.94, color=COLORS["iso_acc"], label="IsoBal E2E× vs. NVFP4", zorder=4)
-    for bar_idx, bars in enumerate((b1, b2, b3)):
+    w = 0.205
+    s1_st = [r["b12x_nvfp4_s1"] / r["iso_bal_s1"] for _, r in cats]
+    e2e_st = [r["b12x_nvfp4_full"] / r["iso_bal_full"] for _, r in cats]
+    s1_un = [r["b12x_unsorted_s1"] / r["iso_bal_s1"] for _, r in cats]
+    e2e_un = [r["b12x_nvfp4_unsorted_full"] / r["iso_bal_full"] for _, r in cats]
+
+    bars_spec = [
+        (ax2.bar(xc - 1.5 * w, s1_st, w * 0.94, color="#93C5FD", edgecolor=COLORS["iso_bal"], linewidth=0.8, label="IsoBal S1× vs. Stock", zorder=4), 0.06, -0.02),
+        (ax2.bar(xc - 0.5 * w, e2e_st, w * 0.94, color=COLORS["iso_fast"], label="IsoBal E2E× vs. Stock", zorder=4), 0.22, 0.0),
+        (ax2.bar(xc + 0.5 * w, s1_un, w * 0.94, color=COLORS["iso_bal"], label="IsoBal S1× vs. Unsorted", zorder=4), 0.06, 0.02),
+        (ax2.bar(xc + 1.5 * w, e2e_un, w * 0.94, color=COLORS["iso_acc"], label="IsoBal E2E× vs. Unsorted", zorder=4), 0.06, 0.02),
+    ]
+    for bars, dy_t, dx_t in bars_spec:
         for rect in bars:
             h = rect.get_height()
-            dx_t = -0.04 if bar_idx == 0 else (0.04 if bar_idx == 1 else 0.0)
-            dy_t = 0.22 if bar_idx == 0 else 0.07
             ax2.text(rect.get_x() + rect.get_width() / 2.0 + dx_t, h + dy_t, f"{h:.2f}×",
-                     ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#1E293B", zorder=6)
+                     ha="center", va="bottom", fontsize=7.1, fontweight="bold", color="#1E293B", zorder=6)
+
     ax2.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.3, zorder=2)
-    ax2.set_title("Ragged Batching & Cross-Domain GovReport Transfer", fontsize=11.4, fontweight="bold", pad=8)
+    ax2.set_title("Ragged Batching & Cross-Domain GovReport (IsoBal)", fontsize=11.3, fontweight="bold", pad=8)
     ax2.set_xticks(xc)
-    ax2.set_xticklabels([c[0] for c in cats], fontsize=9.4)
-    ax2.set_ylabel("Speedup vs. Tuned b12x NVFP4 (×)")
-    ax2.set_ylim(0, 6.0)
+    ax2.set_xticklabels([c[0] for c in cats], fontsize=9.2)
+    ax2.set_ylabel("Speedup vs. b12x NVFP4 (×)")
+    ax2.set_ylim(0, 5.75)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.9)
+    ax2.legend(loc="upper left", ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.2)
 
+    u256 = uni["L256K_B16"]
+    g256 = gov["Gov_L256K_B16"]
     fig.text(
         0.5, 0.016,
-        "Cross-domain GovReport uses offline MultiHopRAG calibration gauges with zero re-fitting; E2E speedup at 256K B=16 matches Uniform identically (3.55× vs. FP4; 3.74× vs. BF16).",
-        ha="center", va="center", fontsize=8.9, color="#475569",
+        f"Even with b12x stabilize_topk (~104 µs) removed, IsoBal delivers {u256['b12x_unsorted_s1']/u256['iso_bal_s1']:.2f}× S1 / {u256['b12x_nvfp4_unsorted_full']/u256['iso_bal_full']:.2f}× E2E at 256K B=16 "
+        f"(GovReport transfer: {g256['b12x_unsorted_s1']/g256['iso_bal_s1']:.2f}× S1 / {g256['b12x_nvfp4_unsorted_full']/g256['iso_bal_full']:.2f}× E2E).",
+        ha="center", va="center", fontsize=8.8, color="#475569",
     )
-    plt.tight_layout(rect=[0.01, 0.045, 0.99, 0.92], w_pad=2.0)
+    plt.tight_layout(rect=[0.01, 0.045, 0.99, 0.92], w_pad=1.9)
     return _save_fig(fig, "decode_speedup_and_ragged.png")
+
+
+def save_indexer_fidelity_chart(s3: dict[str, Any]) -> Path:
+    uni = s3["uniform"]
+    gov = s3["cross_domain_govreport"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15.0, 6.8), dpi=DPI)
+    fig.suptitle(
+        "IsoIndex Unmasked Selection Fidelity vs. Main-KV Quantization Noise (B=16, 6-Layer Mean)",
+        fontsize=13.5, fontweight="bold", color=COLORS["dark"], y=0.975,
+    )
+
+    # Left panel: Exact Recall@512 (%) and Score Capture (%) across 8K..256K + GovReport markers
+    style_axes(ax1, "Selection Fidelity (%)", right_pad=1.92)
+    ax1.set_title("Exact Top-512 Recall & ReLU Score Capture (↑)", fontsize=11.3, fontweight="bold", pad=8)
+
+    rec_specs = [
+        ("iso_acc_score_capture_pct", "Score Capture: IsoAcc", "Cap Acc", COLORS["iso_acc"], "o", "--"),
+        ("iso_bal_score_capture_pct", "Score Capture: IsoBal", "Cap Bal", COLORS["iso_bal"], "P", "--"),
+        ("iso_fast_score_capture_pct", "Score Capture: IsoFast", "Cap Fast", COLORS["iso_fast"], "v", "--"),
+        ("iso_acc_recall512_pct", "Recall@512: IsoAcc", "Rec Acc", COLORS["iso_acc"], "o", "-"),
+        ("iso_bal_recall512_pct", "Recall@512: IsoBal", "Rec Bal", COLORS["iso_bal"], "P", "-"),
+        ("iso_fast_recall512_pct", "Recall@512: IsoFast", "Rec Fast", COLORS["iso_fast"], "v", "-"),
+    ]
+    end_f = []
+    h1 = []
+    for k, lbl, slbl, col, mrk, ls in rec_specs:
+        ys = [float(uni[f"L{L // 1024}K_B16"][k]) for L in CONTEXT_LENS]
+        is_cap = "score_capture" in k
+        lw = 1.9 if is_cap else (2.5 if "bal" in k else 2.1)
+        mfc = "white" if is_cap else col
+        ax1.plot(X, ys, color=col, marker=mrk, linestyle=ls, linewidth=lw, markersize=6.2,
+                 markerfacecolor=mfc, markeredgecolor=col if is_cap else "white",
+                 markeredgewidth=1.3 if is_cap else 0.7, zorder=5 if not is_cap else 4)
+        fmt_s = f"{ys[-1]:.2f}%" if is_cap else f"{ys[-1]:.1f}%"
+        end_f.append((ys[-1], f"{slbl} {fmt_s}", col))
+        h1.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=lw,
+                             markersize=5.8, markerfacecolor=mfc,
+                             markeredgecolor=col if is_cap else "white",
+                             markeredgewidth=1.3 if is_cap else 0.7, label=lbl))
+    ax1.scatter([4.0, 5.0], [gov["Gov_L128K_B16"]["iso_bal_recall512_pct"], gov["Gov_L256K_B16"]["iso_bal_recall512_pct"]],
+                s=72, facecolors="white", edgecolors=COLORS["nvfp4"], linewidths=1.7, marker="P", zorder=7)
+    h1.append(plt.Line2D([0], [0], color=COLORS["nvfp4"], marker="P", linestyle="None", markersize=6.8,
+                         markerfacecolor="white", markeredgecolor=COLORS["nvfp4"], markeredgewidth=1.7,
+                         label="GovReport Recall@512 (Bal)"))
+
+    ax1.set_ylim(91.5, 100.8)
+    add_right_labels(ax1, end_f, is_log=False, min_frac_gap=0.072, fontsize=8.4)
+    ax1.legend(handles=h1, loc="upper center", bbox_to_anchor=(0.48, -0.15),
+               ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
+
+    # Right panel: Unmasked Pure-BF16 Stage-2 RL2 vs NVFP4-Masked RL2 (log Y)
+    style_axes(ax2, "Single-Layer Attention Output RL₂ Error (log scale, ↓)", right_pad=1.92)
+    ax2.set_title("Unmasked Indexer RL₂ vs. Main-KV Quantization RL₂", fontsize=11.3, fontweight="bold", pad=8)
+
+    rl2_specs = [
+        ("b12x_nvfp4_rl2_vs_qsa", "b12x NVFP4 (main-KV floor)", "b12x FP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
+        ("iso_bal_rl2_vs_qsa", "IsoBal + NVFP4 (combined)", "IsoB+FP4", COLORS["dark"], "s", "--"),
+        ("b12x_fp8_rl2_vs_qsa", "b12x FP8 (main-KV floor)", "b12x FP8", COLORS["fp8"], MARKERS["fp8"], ":"),
+        ("iso_fast_pure_bf16_rl2", "IsoFast Pure-BF16 (indexer only)", "IsoF BF16", COLORS["iso_fast"], "v", "-"),
+        ("iso_bal_pure_bf16_rl2", "IsoBal Pure-BF16 (indexer only)", "IsoB BF16", COLORS["iso_bal"], "P", "-"),
+        ("iso_acc_pure_bf16_rl2", "IsoAcc Pure-BF16 (indexer only)", "IsoA BF16", COLORS["iso_acc"], "o", "-"),
+    ]
+    end_r = []
+    h2 = []
+    for k, lbl, slbl, col, mrk, ls in rl2_specs:
+        ys = [float(uni[f"L{L // 1024}K_B16"][k]) for L in CONTEXT_LENS]
+        lw = 2.6 if k == "iso_bal_pure_bf16_rl2" else 2.1
+        ax2.plot(X, ys, color=col, marker=mrk, linestyle=ls, linewidth=lw, markersize=6.4,
+                 markeredgecolor="white", zorder=5 if "pure_bf16" in k else 4)
+        end_r.append((ys[-1], f"{slbl} {ys[-1]:.3f}", col))
+        h2.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.1,
+                             markersize=6.0, markeredgecolor="white", label=lbl))
+    set_log_yticks(ax2, [0.002, 0.005, 0.01, 0.02, 0.05, 0.1])
+    ax2.set_ylim(0.0022, 0.085)
+    add_right_labels(ax2, end_r, is_log=True, min_frac_gap=0.074, fontsize=8.4)
+    ax2.legend(handles=h2, loc="upper center", bbox_to_anchor=(0.48, -0.15),
+               ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
+
+    r256 = uni["L256K_B16"]
+    fig.text(
+        0.5, 0.013,
+        f"At 256K B=16, IsoBal captures {r256['iso_bal_score_capture_pct']:.2f}% of exact ReLU mass ({r256['iso_bal_recall512_pct']:.1f}% Recall@512), yielding {r256['iso_bal_pure_bf16_rl2']:.3f} unmasked BF16 RL₂ — nearly 10× below NVFP4 main-KV noise ({r256['b12x_nvfp4_rl2_vs_qsa']:.3f}).",
+        ha="center", va="center", fontsize=8.8, color="#475569",
+    )
+    plt.tight_layout(rect=[0.01, 0.068, 0.99, 0.92], w_pad=1.9)
+    return _save_fig(fig, "indexer_fidelity.png")
 
 
 def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
@@ -533,7 +661,7 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
     )
 
     # Left panel: Survivor rate (%) decay across 8K-256K (B=16 uniform + GovReport 128K/256K markers)
-    style_axes(ax1, "Pass-2 Survivor Rate (% of Groups, ↓)", right_pad=1.55)
+    style_axes(ax1, "Pass-2 Survivor Rate (% of Groups, ↓)", right_pad=1.65)
     ax1.set_title("Bachelier–Stein Two-Sided Screening Rate (B=16)", fontsize=11.4, fontweight="bold", pad=8)
 
     surv_bal = [uni[f"L{L // 1024}K_B16"]["iso_bal_surv"] for L in CONTEXT_LENS]
@@ -543,7 +671,6 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
     ax1.plot(X, surv_bal, color=COLORS["iso_bal"], marker="P", linewidth=2.6, markersize=7.4,
              markeredgecolor="white", label="IsoFast / IsoBal (z = 1.0, Uniform)", zorder=5)
 
-    # Cross-domain GovReport markers at 128K (idx 4) and 256K (idx 5)
     gx = [4.0, 5.0]
     g_bal = [gov["Gov_L128K_B16"]["iso_bal_surv"], gov["Gov_L256K_B16"]["iso_bal_surv"]]
     g_acc = [gov["Gov_L128K_B16"]["iso_acc_surv"], gov["Gov_L256K_B16"]["iso_acc_surv"]]
@@ -583,13 +710,13 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
     def _gbps(r, bpt, k):
         return (int(r["vram"]["tot_tokens"]) * bpt) / (float(r[k]) * 1e3)
 
-    b_s1 = [_gbps(r, 64.0, "b12x_nvfp4_s1") for _, r in bw_shapes]
+    b_uns = [_gbps(r, 64.0, "b12x_unsorted_s1") for _, r in bw_shapes]
     b_tri = [_gbps(r, 64.0, "b12x_score_triton_tiled_bf16_kernel_only") for _, r in bw_shapes]
     b_isob_eq = [_gbps(r, 64.0, "iso_bal_s1") for _, r in bw_shapes]
     b_isof_eq = [_gbps(r, 64.0, "iso_fast_s1") for _, r in bw_shapes]
 
     bars_list = [
-        ax2.bar(xb - 1.5 * w, b_s1, w * 0.94, color=COLORS["nvfp4"], label="b12x Full S1 (64 B/tok)", zorder=4),
+        ax2.bar(xb - 1.5 * w, b_uns, w * 0.94, color=COLORS["unsorted"], label="b12x Unsorted S1 (64 B/tok)", zorder=4),
         ax2.bar(xb - 0.5 * w, b_tri, w * 0.94, color=COLORS["tri_bf16"], label="b12x TriBF16* (kernel-only)", zorder=4),
         ax2.bar(xb + 0.5 * w, b_isob_eq, w * 0.94, color=COLORS["iso_bal"], label="IsoBal BF16-Equiv. S1", zorder=4),
         ax2.bar(xb + 1.5 * w, b_isof_eq, w * 0.94, color=COLORS["iso_fast"], label="IsoFast BF16-Equiv. S1", zorder=4),
@@ -616,12 +743,15 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.5)
+    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
 
+    r256 = uni["L256K_B16"]
+    eq_b = _gbps(r256, 64.0, "iso_bal_s1")
+    eq_f = _gbps(r256, 64.0, "iso_fast_s1")
     fig.text(
         0.5, 0.016,
-        "Pass-1 reads only 8.50 B/tok (7.53× below BF16's 64 B/tok); at 256K B=16 (~2.8–3.0% survivors), IsoIndex delivers 3,874–4,019 GB/s BF16-equivalent throughput (2.16–2.24× physical HBM).",
-        ha="center", va="center", fontsize=8.9, color="#475569",
+        f"Pass-1 reads only 8.50 B/tok (7.53× below BF16's 64 B/tok); at 256K B=16 ({r256['iso_bal_surv']:.1f}% survivors), IsoIndex delivers {eq_b:,.0f}–{eq_f:,.0f} GB/s BF16-equivalent throughput ({eq_b/HBM_PEAK_GBPS:.2f}–{eq_f/HBM_PEAK_GBPS:.2f}× physical HBM).",
+        ha="center", va="center", fontsize=8.8, color="#475569",
     )
     plt.tight_layout(rect=[0.01, 0.045, 0.99, 0.92], w_pad=2.0)
     return _save_fig(fig, "survivor_rate_and_bw.png")
@@ -636,7 +766,6 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
         fontsize=13.6, fontweight="bold", color=COLORS["dark"], y=0.975,
     )
 
-    # Left panel: Total 10L QSA VRAM in GiB (log Y)
     style_axes(ax1, "Total 10-Layer QSA VRAM (GiB, log scale)", right_pad=1.72)
     ax1.set_title("Total 10L QSA Pool (Main KV + Indexer + Workspace)", fontsize=11.2, fontweight="bold", pad=8)
     tot_specs = [
@@ -655,7 +784,6 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
         end_tot.append((ys[-1], f"{slbl} {ys[-1]:.1f} GiB", col))
         h1.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.2,
                              markersize=6.4, markeredgecolor="white", label=lbl))
-    # Single-GPU KV budget reference (~96 GiB - 65.2 GiB compute weights - 2.6 GiB reserve ≈ 28.2 GiB)
     kv_budget_1gpu = 28.2
     ax1.axhline(kv_budget_1gpu, color=COLORS["dark"], linestyle=":", linewidth=1.6, zorder=2)
     ax1.text(-0.22, kv_budget_1gpu * 1.09, f"1-GPU 96 GiB KV budget (~{kv_budget_1gpu:.1f} GiB)",
@@ -665,7 +793,6 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
     add_right_labels(ax1, end_tot, is_log=True, min_frac_gap=0.072, fontsize=8.6)
     ax1.legend(handles=h1, loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.5)
 
-    # Right panel: Indexer-Only 10L Cache VRAM in MiB (log Y)
     style_axes(ax2, "Indexer-Only 10-Layer Cache VRAM (MiB, log scale)", right_pad=1.78)
     ax2.set_title("Indexer Cache Only (3.88× / 2.61× Compression at 256K)", fontsize=11.2, fontweight="bold", pad=8)
     idx_specs = [
@@ -722,7 +849,6 @@ def save_decode_append_chart(s3: dict[str, Any]) -> Path:
         c_24 = [t3[b][mode_key]["iso_2p4_cold_us"] for b in batches]
         w_24 = [t3[b][mode_key]["iso_2p4_warm_us"] for b in batches]
 
-        # Plot cold bars (solid lighter outline/alpha) and warm overlaid (darker solid)
         b_cold_1 = ax.bar(xb - w, c_b12, w, color="#94A3B8", alpha=0.55, edgecolor=COLORS["bf16"], linewidth=1.2, label="b12x BF16 (cold)")
         ax.bar(xb - w, w_b12, w, color=COLORS["bf16"], alpha=0.92, label="b12x BF16 (warm)")
 
@@ -751,10 +877,12 @@ def save_decode_append_chart(s3: dict[str, Any]) -> Path:
         if ax is ax1:
             ax.legend(loc="upper left", ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
 
+    b16 = t3["16"]
     fig.text(
         0.5, 0.016,
-        "Labels show Cold µs (top) and Warm µs (parentheses). Main-KV write_kv (B=16): BF16 2.05/1.28 µs, FP8 2.56/1.80 µs, NVFP4 2.30/1.54 µs. Inside full decode, IsoIndex hides append via horizontal Commit+Prep CTA fusion.",
-        ha="center", va="center", fontsize=8.7, color="#475569",
+        f"Labels show Cold µs (top) and Warm µs (parentheses). Main-KV write_kv (B=16): BF16 {b16['b12x_bf16_write_kv_cold_us']:.2f}/{b16['b12x_bf16_write_kv_warm_us']:.2f} µs, "
+        f"FP8 {b16['b12x_fp8_write_kv_cold_us']:.2f}/{b16['b12x_fp8_write_kv_warm_us']:.2f} µs, NVFP4 {b16['b12x_nvfp4_write_kv_cold_us']:.2f}/{b16['b12x_nvfp4_write_kv_warm_us']:.2f} µs. Inside full decode, IsoIndex hides append via horizontal Commit+Prep CTA fusion.",
+        ha="center", va="center", fontsize=8.6, color="#475569",
     )
     plt.tight_layout(rect=[0.01, 0.048, 0.99, 0.92], w_pad=1.8)
     return _save_fig(fig, "decode_append_latency.png")
@@ -782,29 +910,33 @@ def save_prefill_ttft_chart(s1: dict[str, Any]) -> Path:
     ]
 
     # Left panel: Relative TTFT delta (%) vs QSA NVFP4
-    style_axes(ax1, "Relative TTFT Delta vs. QSA NVFP4 (%)", right_pad=1.70)
-    ax1.set_title("End-to-End 40-Layer TTFT Overhead vs. QSA NVFP4", fontsize=11.3, fontweight="bold", pad=8)
+    style_axes(ax1, "Relative TTFT Delta vs. QSA NVFP4 (%)", right_pad=1.74)
+    ax1.set_title("End-to-End 40-Layer TTFT vs. QSA NVFP4 (Pass1Quad Prefill)", fontsize=11.1, fontweight="bold", pad=8)
     ax1.axhline(0.0, color=COLORS["nvfp4"], linestyle=":", linewidth=1.3, alpha=0.85, zorder=2)
     end_d = []
     h1 = []
+    all_deltas = []
     for mk, lbl, slbl, col, mrk, ls in m_specs:
         ys = [
             100.0 * (float(rows[str(L)][mk]["ttft_ms"]) / float(rows[str(L)]["qsa_nvfp4"]["ttft_ms"]) - 1.0)
             for L in CONTEXT_LENS
         ]
+        all_deltas.extend(ys)
         ax1.plot(X, ys, color=col, marker=mrk, linestyle=ls, linewidth=2.5 if "isoindex" in mk else 2.0,
                  markersize=6.6, markeredgecolor="white", zorder=5 if "isoindex" in mk else 4)
         v_s = f"{ys[-1]:+.2f}%"
         end_d.append((ys[-1], f"{slbl} {v_s}", col))
         h1.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.1,
                              markersize=6.2, markeredgecolor="white", label=lbl))
-    ax1.set_ylim(-5.5, 7.2)
-    add_right_labels(ax1, end_d, is_log=False, min_frac_gap=0.075, fontsize=8.6)
+    y_lo = min(all_deltas) - 1.1
+    y_hi = max(max(all_deltas) + 1.8, 2.8)
+    ax1.set_ylim(y_lo, y_hi)
+    add_right_labels(ax1, end_d, is_log=False, min_frac_gap=0.088, fontsize=8.5)
     ax1.legend(handles=h1, loc="upper left", ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.2)
 
     # Right panel: Isolated Pack+Write latency (ms, log Y)
     style_axes(ax2, "Isolated Pack + Write Latency (ms, log scale)", right_pad=1.68)
-    ax2.set_title("Isolated 10-Layer Pack + Write (L2-Flushed CUDAGraph)", fontsize=11.3, fontweight="bold", pad=8)
+    ax2.set_title("Isolated 10-Layer Pack + Write (L2-Flushed CUDAGraph)", fontsize=11.1, fontweight="bold", pad=8)
     pw_specs = [
         ("qsa_fp8", "QSA FP8", "FP8", COLORS["fp8"], MARKERS["fp8"], "-"),
         ("qsa_nvfp4", "QSA NVFP4", "NVFP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
@@ -826,12 +958,16 @@ def save_prefill_ttft_chart(s1: dict[str, Any]) -> Path:
     add_right_labels(ax2, end_pw, is_log=True, min_frac_gap=0.078, fontsize=8.6)
     ax2.legend(handles=h2, loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
 
-    t256_fp4 = rows["262144"]["qsa_nvfp4"]["ttft_ms"]
-    t256_22 = rows["262144"]["isoindex_2p2_nvfp4"]["ttft_ms"]
-    t256_24 = rows["262144"]["isoindex_2p4_nvfp4"]["ttft_ms"]
+    t256_fp4 = float(rows["262144"]["qsa_nvfp4"]["ttft_ms"])
+    t256_22 = float(rows["262144"]["isoindex_2p2_nvfp4"]["ttft_ms"])
+    t256_24 = float(rows["262144"]["isoindex_2p4_nvfp4"]["ttft_ms"])
+    d22 = 100.0 * (t256_22 / t256_fp4 - 1.0)
+    d24 = 100.0 * (t256_24 / t256_fp4 - 1.0)
+    pw22 = float(rows["262144"]["isoindex_2p2_nvfp4"]["pack_write_ms"])
+    pw24 = float(rows["262144"]["isoindex_2p4_nvfp4"]["pack_write_ms"])
     fig.text(
         0.5, 0.016,
-        f"256K TTFT: QSA NVFP4 {t256_fp4:,.1f} ms vs. IsoIndex 2+2b {t256_22:,.1f} ms (+5.45%) / 2+4b {t256_24:,.1f} ms (+5.63%); overhead is from untiled decode-oriented prefill selection (pack+write is only 6.2–6.4 ms).",
+        f"256K TTFT: QSA NVFP4 {t256_fp4:,.1f} ms vs. IsoIndex 2+2b {t256_22:,.1f} ms ({d22:+.2f}%) / 2+4b {t256_24:,.1f} ms ({d24:+.2f}%) via 4-query Pass1Quad + vec4 Filter; isolated pack+write is {pw22:.2f}–{pw24:.2f} ms.",
         ha="center", va="center", fontsize=8.7, color="#475569",
     )
     plt.tight_layout(rect=[0.01, 0.048, 0.99, 0.92], w_pad=2.0)
@@ -856,6 +992,7 @@ def save_niah_ruler_chart(s4: dict[str, Any]) -> Path:
         ("iso_acc_nvfp4", "IsoAcc (2+4b, z=1.5)", COLORS["iso_acc"]),
     ]
 
+    n_total = int(sm["qsa_bf16"]["items"])
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.6, 6.0), dpi=DPI, sharey=True)
     fig.suptitle(
         "Qwen4-35B-A3B (32K–256K): Free-Running 40-Layer NIAH & RULER Exact Recall (↑)",
@@ -863,15 +1000,19 @@ def save_niah_ruler_chart(s4: dict[str, Any]) -> Path:
     )
     fig.text(
         0.5, 0.926,
-        "100% per-method independent prefill + greedy generation across 52 scored items/method (cross-domain reverse-GovReport haystacks)",
+        f"100% per-method independent prefill + greedy generation across {n_total} scored items/method (cross-domain reverse-GovReport haystacks)",
         ha="center", va="center", fontsize=9.7, color="#475569",
     )
 
     n_m = len(methods)
     w = 0.13
 
-    # Left panel: by task + Total
-    task_keys = [("niah_s", "NIAH-S\n(12 items)"), ("niah_mv", "NIAH-MV\n(32 items)"), ("ruler_vt", "RULER-VT\n(8 items)"), ("total", "Total\n(52 items)")]
+    task_keys = [
+        ("niah_s", f"NIAH-S\n({bt['niah_s']['qsa_bf16']['items']} items)"),
+        ("niah_mv", f"NIAH-MV\n({bt['niah_mv']['qsa_bf16']['items']} items)"),
+        ("ruler_vt", f"RULER-VT\n({bt['ruler_vt']['qsa_bf16']['items']} items)"),
+        ("total", f"Total\n({n_total} items)"),
+    ]
     xt = np.arange(len(task_keys), dtype=float)
     for idx_m, (mk, lbl, col) in enumerate(methods):
         offset = (idx_m - (n_m - 1) / 2.0) * w
@@ -904,8 +1045,10 @@ def save_niah_ruler_chart(s4: dict[str, Any]) -> Path:
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
-    # Right panel: by context length (32K..256K)
-    len_keys = [("32768", "32K\n(13 items)"), ("65536", "64K\n(13 items)"), ("131072", "128K\n(13 items)"), ("262144", "256K\n(13 items)")]
+    len_keys = [
+        (str(L), f"{L // 1024}K\n({bl[str(L)]['qsa_bf16']['items']} items)")
+        for L in s4["lengths"]
+    ]
     xl = np.arange(len(len_keys), dtype=float)
     for idx_m, (mk, lbl, col) in enumerate(methods):
         offset = (idx_m - (n_m - 1) / 2.0) * w
@@ -934,9 +1077,12 @@ def save_niah_ruler_chart(s4: dict[str, Any]) -> Path:
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.885),
                ncol=6, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.8, columnspacing=1.1)
 
+    sf = sm["iso_fast_nvfp4"]
+    sb = sm["iso_bal_nvfp4"]
+    sa = sm["iso_acc_nvfp4"]
     fig.text(
         0.5, 0.016,
-        "All unlabeled bars are 100.0% exact recall. IsoFast (52/52) and IsoBal (52/52) match all QSA baselines (100.00%); IsoAcc scores 51/52 (98.08%, 1 miss on 32K RULER-VT seed 5).",
+        f"All unlabeled bars are 100.0% exact recall. IsoFast ({sf['hits']}/{sf['items']}) and IsoBal ({sb['hits']}/{sb['items']}) match all QSA baselines (100.00%); IsoAcc scores {sa['hits']}/{sa['items']} ({sa['acc_pct']:.2f}%).",
         ha="center", va="center", fontsize=8.9, color="#475569",
     )
     plt.tight_layout(rect=[0.01, 0.045, 0.99, 0.835], w_pad=1.8)
@@ -973,6 +1119,7 @@ def main() -> None:
     generated.extend(save_stage2_charts(s2))
     generated.extend(save_stage3_latency_charts(s3, clk_lbl))
     generated.append(save_speedup_and_generalization_chart(s3, clk_lbl))
+    generated.append(save_indexer_fidelity_chart(s3))
     generated.append(save_survivor_and_bw_chart(s3))
     generated.append(save_vram_footprint_chart(s3))
     generated.append(save_decode_append_chart(s3))
