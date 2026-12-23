@@ -4,13 +4,13 @@
 % Page Geometry & Typography (Charter serif + Cabin sans + Inconsolata mono)
 % ============================================================================
 \usepackage[
-  left=0.92in,
-  right=0.92in,
-  top=0.92in,
-  bottom=0.92in,
-  headheight=14pt,
-  headsep=18pt,
-  footskip=24pt
+  left=0.88in,
+  right=0.88in,
+  top=0.85in,
+  bottom=0.85in,
+  headheight=15pt,
+  headsep=16pt,
+  footskip=22pt
 ]{geometry}
 
 \usepackage{iftex}
@@ -18,7 +18,7 @@
   \usepackage[utf8]{inputenc}
   \usepackage[T1]{fontenc}
 \fi
-\usepackage{amsmath,amsthm}
+\usepackage{amsmath,amssymb}
 \usepackage{XCharter}
 \usepackage[charter,vvarbb]{newtxmath}
 \usepackage[sfdefault=false,scale=0.92]{cabin}
@@ -33,19 +33,19 @@
 % Color System (Cloud Blue #0078FF + AI Orange #FF7000 + Slate neutrals)
 % ============================================================================
 \usepackage[table]{xcolor}
-\definecolor{ink}{HTML}{0F172A}            % Primary slate ink (titles, rules)
-\definecolor{bodyink}{HTML}{1E293B}        % Warm deep slate for body text
-\definecolor{muted}{HTML}{475569}          % Secondary slate (captions, metadata)
-\definecolor{subtle}{HTML}{64748B}         % Tertiary slate (running headers)
-\definecolor{accent}{HTML}{0078FF}         % Cloud Blue (primary accent)
-\definecolor{accentdark}{HTML}{005FCC}     % Deepened Cloud Blue for crisp text
-\definecolor{accentwarm}{HTML}{FF7000}     % AI Orange (secondary accent)
-\definecolor{accentwarmdark}{HTML}{D95D00} % Deepened AI Orange for crisp text
-\definecolor{linkblue}{HTML}{0066DB}       % Editorial Cloud Blue for links
-\definecolor{cardbg}{HTML}{F4F2ED}         % Neutral Pearl (abstract & table headers)
-\definecolor{rowwash}{HTML}{F0F7FF}        % Whisper-soft Cloud Blue row tint
-\definecolor{rulelight}{HTML}{D4CFC7}      % Mid-weight warm hairline rules
-\definecolor{rulefaint}{HTML}{E5E2DC}      % Subtle warm divider hairlines
+\definecolor{ink}{HTML}{0F172A}
+\definecolor{bodyink}{HTML}{1E293B}
+\definecolor{muted}{HTML}{475569}
+\definecolor{subtle}{HTML}{64748B}
+\definecolor{accent}{HTML}{0078FF}
+\definecolor{accentdark}{HTML}{005FCC}
+\definecolor{accentwarm}{HTML}{FF7000}
+\definecolor{accentwarmdark}{HTML}{D95D00}
+\definecolor{linkblue}{HTML}{0066DB}
+\definecolor{cardbg}{HTML}{F4F2ED}
+\definecolor{rowwash}{HTML}{F0F7FF}
+\definecolor{rulelight}{HTML}{D4CFC7}
+\definecolor{rulefaint}{HTML}{E5E2DC}
 
 \usepackage{array}
 \usepackage{tabularx}
@@ -72,17 +72,17 @@
 % ============================================================================
 % Vertical Rhythm & Paragraph Flow
 % ============================================================================
-\linespread{1.15}
+\linespread{1.12}
 \setlength{\parindent}{0pt}
-\setlength{\parskip}{5.2pt}
-\setlength{\textfloatsep}{13pt plus 3pt minus 2pt}
-\setlength{\floatsep}{10pt plus 2pt minus 2pt}
-\setlength{\intextsep}{11pt plus 2pt minus 2pt}
+\setlength{\parskip}{4.5pt}
+\setlength{\textfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
 \renewcommand{\topfraction}{0.90}
 \renewcommand{\bottomfraction}{0.90}
 \renewcommand{\textfraction}{0.07}
 \renewcommand{\floatpagefraction}{0.78}
-\renewcommand{\bottomtitlespace}{0.10\textheight}
+\renewcommand{\bottomtitlespace}{0.09\textheight}
 \widowpenalty=10000
 \clubpenalty=10000
 \emergencystretch=2em
@@ -90,37 +90,37 @@
 
 \makeatletter
 \g@addto@macro\normalsize{%
-  \setlength\abovedisplayskip{7.5pt plus 2pt minus 2pt}%
-  \setlength\belowdisplayskip{7.5pt plus 2pt minus 2pt}%
-  \setlength\abovedisplayshortskip{4pt plus 2pt}%
-  \setlength\belowdisplayshortskip{6pt plus 2pt}%
+  \setlength\abovedisplayskip{6pt plus 2pt minus 2pt}%
+  \setlength\belowdisplayskip{6pt plus 2pt minus 2pt}%
+  \setlength\abovedisplayshortskip{3.5pt plus 1.5pt}%
+  \setlength\belowdisplayshortskip{5pt plus 1.5pt}%
 }
 \makeatother
 
 % ============================================================================
-% Section Hierarchy (Cabin sans + Cloud Blue section numbers + subtle rule)
+% Section Hierarchy
 % ============================================================================
 \titleformat{\section}
-  {\sffamily\bfseries\fontsize{13}{15.5}\selectfont\color{ink}}
+  {\sffamily\bfseries\fontsize{12.5}{15}\selectfont\color{ink}}
   {\textcolor{accent}{\thesection}}
-  {0.65em}
+  {0.6em}
   {}
-  [\nopagebreak\vspace{3pt}{\color{rulefaint}\titlerule[0.6pt]}\nopagebreak]
-\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{8pt plus 2pt}
+  [\nopagebreak\vspace{2.5pt}{\color{rulefaint}\titlerule[0.6pt]}\nopagebreak]
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt plus 1.5pt}
 
 \titleformat{\subsection}
-  {\sffamily\bfseries\fontsize{10.6}{13}\selectfont\color{ink}}
+  {\sffamily\bfseries\fontsize{10.4}{12.5}\selectfont\color{ink}}
   {\textcolor{accentdark}{\thesubsection}}
   {0.55em}
   {}
-\titlespacing*{\subsection}{0pt}{13pt plus 3pt minus 2pt}{4.5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{10pt plus 2.5pt minus 1.5pt}{3.5pt plus 1pt}
 
 \titleformat{\paragraph}[runin]
-  {\sffamily\bfseries\fontsize{9.6}{11.5}\selectfont\color{ink}}
+  {\sffamily\bfseries\fontsize{9.5}{11.5}\selectfont\color{ink}}
   {}
   {0pt}
   {}
-\titlespacing*{\paragraph}{0pt}{7.5pt plus 2pt minus 1pt}{0.6em}
+\titlespacing*{\paragraph}{0pt}{6pt plus 1.5pt minus 1pt}{0.55em}
 
 % ============================================================================
 % Captions, Lists, Running Headers & Framed Figures
@@ -131,23 +131,23 @@
   textfont={color=muted},
   labelsep=period,
   format=hang,
-  skip=6pt
+  skip=5pt
 }
-\captionsetup[table]{position=top,skip=6pt}
-\captionsetup[figure]{position=bottom,skip=7pt}
+\captionsetup[table]{position=top,skip=5pt}
+\captionsetup[figure]{position=bottom,skip=6pt}
 
 \setlist[itemize]{
   label=\textcolor{accentwarm}{\raisebox{0.1ex}{\scriptsize\textbullet}},
-  leftmargin=1.35em,
-  itemsep=3pt,
+  leftmargin=1.3em,
+  itemsep=2.5pt,
   topsep=2pt,
   parsep=0pt
 }
 \setlist[enumerate]{
   label=\textcolor{accentwarmdark}{\sffamily\bfseries\arabic*.},
-  leftmargin=1.55em,
-  itemsep=4pt,
-  topsep=3pt,
+  leftmargin=1.5em,
+  itemsep=3pt,
+  topsep=2pt,
   parsep=0pt
 }
 
@@ -157,7 +157,7 @@
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulefaint}\leaders\hrule height \headrulewidth\hfill}}
 \renewcommand{\footrulewidth}{0pt}
 \renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{\thesection\enspace #1}}
-\fancyhead[L]{\sffamily\scriptsize\color{subtle}ISOINDEX: ISOTROPIC BIT-PLANE INDEXING FOR SPARSE ATTENTION}
+\fancyhead[L]{\sffamily\scriptsize\color{subtle}ISOINDEX: TWO-PASS 2-BIT INDEXING FOR SPARSE ATTENTION}
 \fancyhead[R]{\sffamily\scriptsize\color{subtle}\rightmark}
 \fancyfoot[C]{\sffamily\footnotesize\color{subtle}\thepage}
 
@@ -176,40 +176,25 @@
   boxrule=0.55pt,
   borderline west={2.6pt}{0pt}{accent},
   arc=2pt,
-  left=12pt,
-  right=12pt,
-  top=9pt,
-  bottom=10pt,
-  before skip=12pt,
-  after skip=14pt
+  left=11pt,
+  right=11pt,
+  top=8pt,
+  bottom=9pt,
+  before skip=10pt,
+  after skip=11pt
 }
 
 \newcommand{\isofig}[2][\dimexpr\textwidth-9pt\relax]{%
-  {\setlength{\fboxsep}{4pt}\setlength{\fboxrule}{0.5pt}%
+  {\setlength{\fboxsep}{3.5pt}\setlength{\fboxrule}{0.5pt}%
    \fcolorbox{rulefaint}{white}{\includegraphics[width=#1]{#2}}}%
 }
 
 \newcommand{\isohead}[1]{\shortstack{\rule{0pt}{9.5pt}#1\rule[-3pt]{0pt}{0pt}}}
 \newcommand{\isoheadl}[1]{\shortstack[l]{\rule{0pt}{9.5pt}#1\rule[-3pt]{0pt}{0pt}}}
-
 \newcommand{\pp}{\ensuremath{\,\text{pp}}}
 
-\newtheoremstyle{isoprop}
-  {7pt}
-  {7pt}
-  {\normalfont}
-  {0pt}
-  {\sffamily\bfseries\color{accentdark}}
-  {.}
-  {0.55em}
-  {\thmname{#1} \thmnumber{#2}\thmnote{\enspace(\textcolor{ink}{#3})}}
-\theoremstyle{isoprop}
-\newtheorem{proposition}{Proposition}
-\renewcommand{\proofname}{\sffamily\bfseries\small\color{muted}Proof}
-\renewcommand{\qedsymbol}{\textcolor{accentdark}{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.55pt}\fbox{\rule{0pt}{5.2pt}\rule{5.2pt}{0pt}}}}
-
 \hypersetup{
-  pdftitle={IsoIndex: Isotropic Bit-Plane Indexing for Sparse Attention},
+  pdftitle={IsoIndex: Two-Pass 2-Bit Indexing for Sparse Attention},
   pdfauthor={Antonio Fiumano}
 }
 
@@ -217,24 +202,24 @@
 \thispagestyle{firstpage}
 
 % ============================================================================
-% Editorial Title Block & Abstract Card
+% Title Block & Abstract
 % ============================================================================
 \noindent{\color{accent}\rule{44pt}{2.8pt}}\hspace{3pt}{\color{accentwarm}\rule{14pt}{2.8pt}}\hspace{6pt}{\color{rulefaint}\rule{\dimexpr\textwidth-67pt\relax}{0.6pt}}\par
-\vspace{8pt}
+\vspace{7pt}
 {\sffamily\bfseries\scriptsize\color{accentdark}TECHNICAL REPORT \quad\textcolor{accentwarm}{$\cdot$}\quad DECEMBER 2026}\par
-\vspace{5pt}
-{\sffamily\bfseries\fontsize{21}{24.5}\selectfont\color{ink}IsoIndex: Isotropic Bit-Plane Indexing for Sparse Attention}\par
-\vspace{8pt}
-{\sffamily\fontsize{10.5}{13}\selectfont\color{ink}Antonio Fiumano}\quad
+\vspace{4pt}
+{\sffamily\bfseries\fontsize{20.5}{24}\selectfont\color{ink}IsoIndex: Two-Pass 2-Bit Indexing for Sparse Attention}\par
+\vspace{7pt}
+{\sffamily\fontsize{10.3}{12.5}\selectfont\color{ink}Antonio Fiumano}\quad
 {\color{rulelight}|}\quad
 {\ttfamily\small\color{muted}antof@outlook.com}\quad
 {\color{rulelight}|}\quad
 {\ttfamily\small\href{https://github.com/repne/isoindex}{github.com/repne/isoindex}}\par
 
 \begin{abstractcard}
-  {\sffamily\bfseries\scriptsize\color{accentwarmdark}ABSTRACT}\par\vspace{4pt}
-  {\fontsize{9.4}{11.8}\selectfont\color{bodyink}%
-  Sparse-attention models cap main KV attention at a fixed token budget, shifting long-context decode latency to the $O(L)$ Stage-1 index scan---where even FP8 keys hit GPU memory bandwidth limits. \textbf{IsoIndex} breaks this wall without training by rotating keys into an isotropic space where 2-bit codes yield closed-form score bounds, pruning $\sim 97\%$ of keys at 256K and refining only $\sim 3\%$. On Qwen4-35B-A3B (Blackwell), IsoIndex cuts indexer memory up to $2.6\times$--$3.9\times$ and speeds up 256K indexing $3.3\times$ over BF16 ($2.3\times$ scorer-only over FP8) with no accuracy loss.}
+  {\sffamily\bfseries\scriptsize\color{accentwarmdark}ABSTRACT}\par\vspace{3.5pt}
+  {\fontsize{9.3}{11.5}\selectfont\color{bodyink}%
+  Native sparse-attention models cap main KV attention at a fixed top-$K$ budget, shifting long-context decode latency to the $O(L)$ Stage-1 index scan---where even FP8 keys hit GPU memory-bandwidth limits. \textbf{IsoIndex} breaks this wall without training or cluster-mean pooling. We subtract the static key mean on non-rotary channels, balance query/key covariances, apply a 128-point Hadamard rotation, and store keys in a 2-bit coarse plane plus a separate 2- or 4-bit refinement plane. Because rotation makes 2-bit quantization error behave like predictable Gaussian noise, Pass~1 computes a closed-form ReLU score interval $[L_g, U_g]$ per key group from 2-bit data alone (8.5 B/tok on Qwen4 QSA), discards $\sim 97\%$ of 256K keys immediately via a 1024-bin histogram, and refines only the $\sim 3\%$ near the top-$K$ boundary. Implemented in pure CuTeDSL for Blackwell (SM120) and evaluated on Qwen4-35B-A3B across 8K--256K, IsoIndex cuts indexer VRAM $2.6\times$--$3.9\times$, speeds up 256K Stage-1 indexing $3.3\times$ over unsorted BF16 ($2.3\times$ scorer-only over FP8, beating the 100\%-GDDR7 FP8 bandwidth floor), and matches native NVFP4 sparse attention on live 40-layer language modeling, long-context retrieval, and prefill TTFT.}
 \end{abstractcard}
 
 % ============================================================================
@@ -242,93 +227,83 @@
 \label{sec:intro}
 % ============================================================================
 
-Long-context autoregressive decoding in dense Transformers is bounded by the $O(L)$ memory traffic of streaming the key-value (KV) cache. Recent frontier models---including DeepSeek-V3.2 and DeepSeek-V4 via DeepSeek Sparse Attention (DSA) \citep{yuan2025nsa,deepseek2025v32}, GLM-5, Kimi K3.1, and Qwen4 \citep{qwen2026qwen4} via Query-Adaptive Sparse Attention (QSA)---avoid full KV scans by splitting each sparse layer into two stages: an $O(L)$ \textbf{Stage-1 indexer} that scores all causal keys with a sum of rectified inner products and selects a fixed budget of $K = 2{,}048$ tokens, followed by a constant-cost $O(K)$ \textbf{Stage-2 gather} over the main KV cache.
+Frontier long-context models---including DeepSeek-V3.2 via DeepSeek Sparse Attention (DSA) \citep{yuan2025nsa,deepseek2025v32}, GLM-5, Kimi K3.1, and Qwen4 \citep{qwen2026qwen4} via Query-Adaptive Sparse Attention (QSA)---avoid scanning the full KV cache by splitting each sparse layer into two stages: an $O(L)$ \textbf{Stage-1 indexer} that scores every past key with a sum of ReLU dot products and selects a fixed budget of $K = 2{,}048$ tokens, followed by a constant-cost $O(K)$ \textbf{Stage-2 gather} over the main KV cache.
 
-Once Stage-2 gather is capped at $2{,}048$ tokens---and compressed to FP8 or NVIDIA 4-bit floating point (NVFP4)---Stage-1 indexing dominates decode latency. On Qwen4-35B-A3B at 256K context on Blackwell, Stage-1 indexing consumes over $83\%$ of sparse-layer decode time even with NVFP4 main KV. Because Qwen4 QSA pools every $r = 4$ tokens into one 128D key group, uniform FP8 index keys still stream $32\text{ B/tok/layer}$ (4.19M tokens, or 1.05M key groups, at 256K $B = 16$), hitting a conservative $74.9\,\mu\text{s}$ physical floor at 100\% of Blackwell's $1{,}792\text{ GB/s}$ GDDR7 peak before query preparation or top-$K$ selection.
+Once Stage-2 gather is capped at $2{,}048$ tokens and compressed to FP8 or NVFP4, Stage-1 indexing becomes the bottleneck. On Qwen4-35B-A3B at 256K context on Blackwell, Stage-1 takes $86.0\%$--$93.9\%$ of stock \texttt{b12x} QSA-layer decode time (and still $83.4\%$--$86.0\%$ with NVFP4 main KV after removing top-$K$ tie-breaking). Even if Qwen4's 128D pooled index keys ($r = 4$ tokens/group) were stored in scale-free FP8 ($32\text{ B/tok/layer}$), scanning 4.19M tokens at 256K $B = 16$ hits a physical $74.9\,\mu\text{s}$ floor at 100\% of Blackwell's $1{,}792\text{ GB/s}$ GDDR7 peak before query prep or top-$K$ selection.
 
-Breaking below the 8-bit bandwidth wall requires scanning keys at 2 bits without missing top-$K$ tokens. At 256K context, however, the vast majority of keys score far below the top-2,048 cutoff and do not need high precision. \textbf{IsoIndex} exploits this in two passes (Figure~\ref{fig:method_overview}). First, a lightweight per-layer linear transform and Hadamard rotation make key coordinates nearly isotropic Gaussian, so 2-bit quantization noise behaves like predictable, zero-mean Gaussian noise. Because a ReLU applied to a Gaussian variable has a closed-form mean and variance, Pass~1 computes a tight credible interval $[L_g, U_g]$ for each key group from 2-bit data alone---immediately discarding $\sim 97\%$ of keys at 256K and reading extra refinement bits only for the $\sim 3\%$ near the cutoff.
-
-Implemented in pure CuTeDSL for NVIDIA Blackwell (SM120), IsoIndex combines three tightly matched components:
+To beat the 8-bit bandwidth wall, we must scan keys at 2 bits without missing true top-$K$ tokens. At 256K context, almost all keys sit far below the top-2,048 cutoff and never need high precision. \textbf{IsoIndex} exploits this in two passes (Figure~\ref{fig:method_overview}):
 \begin{enumerate}
-  \item \textbf{Mean centering and covariance balancing (Section~\ref{sec:gauge}):} Folds the static key mean on non-rotary channels into a per-query bias, equalizes query/key covariance via a position-commuting linear transform across rotary and non-rotary channels, and mixes all 128 coordinates with a Walsh--Hadamard rotation.
-  \item \textbf{FP8-snapped nested bit-plane storage (Section~\ref{sec:codec}):} Snaps the 2-bit coarse codebook directly to IEEE FP8 E4M3FN values ($<10^{-7}$ MSE penalty vs.\ float64 Lloyd--Max) with an analytical residual scale requiring zero extra metadata. Pass~1 streams only $8.50\text{ B/tok/layer}$ for QSA ($7.5\times$ below BF16), reserving a separate 2- or 4-bit refinement plane for boundary survivors.
-  \item \textbf{Rectified-Gaussian bounds and histogram screening (Section~\ref{sec:bachelier}):} Computes closed-form rectified-Gaussian score means and cross-head variances during Pass~1, and locates two-sided cutoff thresholds in a single pass via an FP16-exact 1024-bin log-linear histogram, confining Pass-2 refinement to $\le 3\%$ of groups at 256K.
+  \item \textbf{Mean centering, $Q/K$ covariance balancing, and Hadamard rotation (Section~\ref{sec:balance}):} Subtracting the static non-rotary key mean (folded into a per-query bias), balancing $Q/K$ scales on rotary pairs and $Q/K$ covariance on non-rotary channels, and rotating with \texttt{FWHT-128} cuts 2-bit score RMSE by 37\% vs.\ plain Hadamard and makes quantization error look like zero-mean Gaussian noise.
+  \item \textbf{FP8-snapped nested bit-planes (Section~\ref{sec:codec}):} The optimal 4-level $\mathcal{N}(0,1)$ quantizer matches $\{-2.5,\allowbreak -0.75,\allowbreak +0.75,\allowbreak +2.5\}$ within $0.08\%$---exact IEEE FP8 E4M3FN values that unpack 4 codes per register instruction (\texttt{prmt.b32}) straight into FP8 tensor cores, with an analytical error scale $e_2 = 0.3428\,s_2$ needing zero extra metadata. Pass~1 streams only $8.50\text{ B/tok/layer}$ on QSA ($7.5\times$ below BF16).
+  \item \textbf{Closed-form ReLU score intervals and histogram screening (Section~\ref{sec:screen}):} Pass~1 computes a score interval $[L_g, U_g]$ per key group accounting for cross-head correlation and finds two-sided cutoff thresholds $(\tau_L, \tau_U)$ via an FP16-exact 1024-bin histogram---directly accepting obvious winners, discarding $\sim 97\%$ of 256K groups, and refining only the $\sim 3\%$ straddling the cutoff.
 \end{enumerate}
-
-On Qwen4-35B-A3B across 8K--256K, IsoIndex cuts indexer VRAM up to $2.6\times$--$3.9\times$ (at 256K $B = 16$), beats the $74.9\,\mu\text{s}$ 100\%-GDDR7 FP8 floor at 256K $B = 16$ ($3.3\times$ faster than BF16 without tie-breaking sort; $2.3\times$ scorer-only over FP8), and matches native NVFP4 sparse attention on live 40-layer language modeling, long-context retrieval, and prefill time to first token (TTFT). Section~\ref{sec:method} presents the method (proofs and SM120 details in Appendix~\ref{app:math}); Sections~\ref{sec:eval}--\ref{sec:diagnostics} evaluate Qwen4 performance and component ablations; Section~\ref{sec:dsa} validates high-head-count scaling and the SM120 compute roofline on synthetic 64-head DeepSeek-V3.2 DSA; Sections~\ref{sec:related}--\ref{sec:conclusion} cover related work, limitations, and conclusions; Appendix~\ref{app:extended} provides the full protocol and extended tables.
 
 % ============================================================================
 \section{Method}
 \label{sec:method}
 % ============================================================================
 
-\paragraph{Overview.}
 Native ReLU-indexed sparse attention scores each causal key group $k_g \in \mathbb{R}^{d_I}$ against $H_I$ index query heads $q_{t,h} \in \mathbb{R}^{d_I}$,
 \begin{equation}
+  \label{eq:relu_score}
   S_t(k_g) = \sum_{h=1}^{H_I} w_{t,h}\,\mathrm{ReLU}\!\left(\langle q_{t,h}, k_g\rangle\right),
   \qquad g \in \{0, \dots, G_t - 1\},
 \end{equation}
-and selects the top-$B_g$ groups ($K = r B_g$ tokens at $r$ tokens per group, where $G_t = \lfloor (t+1)/r \rfloor$ closed groups precede position $t$) for Stage-2 attention. Figure~\ref{fig:method_overview} shows how IsoIndex accelerates this scan in two passes. Once $r$ tokens fill a key group, a static per-layer balancing transform centers the key mean, balances $Q/K$ covariance, and rotates all channels via \texttt{FWHT-128}, storing two separate bit-planes: a 2-bit coarse most-significant-bit (MSB) plane with an FP16 scale $s_2$ ($34\text{ B/group}$) and a conditional 2-bit or 4-bit least-significant-bit (LSB) plane ($32$ or $64\text{ B/group}$). During decode, \textbf{Pass~1} streams only the coarse MSB plane, computes a rectified-Gaussian score interval $[L_g, U_g]$ per group, and histograms $(L_g, U_g)$ to locate cutoff thresholds $(\tau_L, \tau_U)$. Groups above $\tau_U$ (\texttt{Certain}) bypass Pass~2; groups below $\tau_L$ (\texttt{Pruned}, $\sim 97\%$ at 256K) are discarded; only boundary \texttt{Survivors} ($\le 3\%$ at 256K) enter \textbf{Pass~2} for refined scoring before top-$B_g$ selection.
+and selects the top-$B_g$ groups ($K = r B_g$ tokens, $G_t = \lfloor(t+1)/r\rfloor$ closed groups) for Stage-2 attention. Both Qwen4 QSA ($H_I = 4$, $r = 4$, $B_g = 512$, static $w_{t,h} = 1/\sqrt{128}$) and DeepSeek-V3.2 DSA ($H_I = 64$, $r = 1$, $B_g = 2{,}048$, signed $w_{t,h} \in \mathbb{R}$) use $d_I = 128$ channels split into $64$ half-split RoPE \citep{su2024roformer} channels (pairs $(j, j+32)$) and $64$ non-rotary (NoPE) channels. In QSA, every $r = 4$ raw index keys are mean-pooled, RMS-normalized, and RoPE-rotated at starting position $4g$ to form $k_g$; dividing group bytes by $4$ gives $64.0\text{ B/tok/layer}$ in BF16 vs.\ $8.50\text{ B/tok/layer}$ in IsoIndex's 2-bit Pass~1 (and $132.0$ FP8 vs.\ $34.0\text{ B/tok/layer}$ Pass~1 for $r = 1$ DSA).
 
-Both Qwen4 QSA ($H_I = 4$, $r = 4$, $B_g = 512$, static $w_{t,h} = 1/\sqrt{128}$) and DeepSeek-V3.2 DSA ($H_I = 64$, $r = 1$, $B_g = 2{,}048$, dynamic signed $w_{t,h} \in \mathbb{R}$) use $d_I = 128$ channels split into $64$ half-split RoPE \citep{su2024roformer} channels (pairs $(j, j+32)$) and $64$ non-rotary (NoPE) channels. In QSA, every $r = 4$ consecutive raw index keys are mean-pooled, RMS-normalized, and RoPE-rotated at starting position $4g$ to form one 128D key group $k_g$; dividing group bytes by $r = 4$ yields $256 / 4 = 64.00\text{ B/tok/layer}$ in BF16 and $34 / 4 = 8.50\text{ B/tok/layer}$ in 2-bit Pass~1 (vs.\ $132.00\text{ B/tok/layer}$ FP8 and $34.00\text{ B/tok/layer}$ Pass~1 for unpooled $r = 1$ DSA).
-
-\begin{figure}[!htbp]
+\begin{figure}[t]
 \centering
 \isofig{figures/method_pipeline.png}
-\caption{IsoIndex write and decode pipeline. Write-time covariance balancing, \texttt{FWHT-128}, and nested bit-plane packing feed a six-kernel SM120 decode path: Pass~1 streams only the $8.50\text{ B/tok/layer}$ MSB plane, \texttt{Certain} groups bypass Pass~2, and Pass~2 reloads only the $\le 3\%$ boundary survivors at 256K.}
+\caption{IsoIndex write and six-kernel SM120 decode pipeline. Write-time centering, covariance balancing, and \texttt{FWHT-128} pack each key group into a coarse 2-bit MSB plane (8.5 B/tok) and a separate LSB refinement plane. Pass~1 streams only the MSB plane, \texttt{Certain} groups bypass Pass~2, and Pass~2 reloads only the $\sim 3\%$ boundary survivors at 256K ($2.8\%$--$3.0\%$ at $z = 1.0, B = 16$).}
 \label{fig:method_overview}
 \end{figure}
 
-\subsection{Mean Centering and Covariance Balancing}
-\label{sec:gauge}
+\subsection{Mean Centering, Covariance Balancing, and Hadamard Rotation}
+\label{sec:balance}
 
-Because the orthogonal Hadamard rotation $Q_{128} = H_{128} D_{\text{rad}}$ (Section~\ref{sec:codec}) preserves total Euclidean norms and spreads 2-bit quantization error uniformly across all 128 coordinates, the expected squared dot-product error scales simply as $\mathcal{P}_{\text{Full}} = \mathbb{E}[\|\tilde{q}\|_2^2]\,\mathbb{E}[\|\tilde{k}\|_2^2]$ under an independent-$(q, k)$ surrogate. Raw post-RoPE index keys inflate this product in two ways: non-rotary (NoPE) channels carry a large static mean $\mu_K = \mathbb{E}[k_{\text{nope}}] \in \mathbb{R}^{64}$, and queries and keys exhibit mismatched channel scales and cross-channel correlations. DeepSeek-V3.2's uncentered Hadamard rotation (\texttt{rotate\_activation}) spreads outliers but leaves both uncompensated.
+After an orthogonal Hadamard rotation $Q_{128} = H_{128} D_{\text{rad}}$ (where $H_{128} = \frac{1}{\sqrt{128}}H_2^{\otimes 7}$ and $D_{\text{rad}} = \operatorname{diag}(\pm 1)$ is a fixed random sign vector), 2-bit quantization error spreads evenly across all 128 coordinates, so expected squared dot-product error scales with the norm product $\mathcal{P}_{\text{Full}} = \mathbb{E}[\|\tilde{q}\|_2^2]\,\mathbb{E}[\|\tilde{k}\|_2^2]$. Raw post-RoPE keys inflate this product in two ways: non-rotary (NoPE) channels have a large static mean $\mu_K = \mathbb{E}[k_{\text{nope}}] \in \mathbb{R}^{64}$, and queries and keys have mismatched channel scales and cross-channel correlations. DeepSeek-V3.2's uncentered plain Hadamard (\texttt{rotate\_activation}) spreads outliers but leaves both unfixed.
 
-IsoIndex removes both without altering exact inner products by applying a static per-layer balancing transform immediately before $Q_{128}$:
+We remove both without changing exact dot products using a static per-layer linear transform immediately before $Q_{128}$:
 \begin{equation}
   \label{eq:transform_def}
   \tilde{k}_g = Q_{128}\!\begin{bmatrix} g_{k,\text{rope}} \odot k_{g,\text{rope}} \\ G_{K,\text{nope}}(k_{g,\text{nope}} - \mu_K) \end{bmatrix},
   \qquad
   \tilde{q}_{t,h} = Q_{128}\!\begin{bmatrix} g_{q,\text{rope}} \odot q_{t,h,\text{rope}} \\ G_{Q,\text{nope}}\, q_{t,h,\text{nope}} \end{bmatrix},
 \end{equation}
-with $g_{q,\text{rope}} \odot g_{k,\text{rope}} = \mathbf{1}$ and $G_{Q,\text{nope}}^\top G_{K,\text{nope}} = I_{64}$, so $\langle q_{t,h}, k_g \rangle = \langle \tilde{q}_{t,h}, \tilde{k}_g \rangle + b_{t,h}$ for the per-query bias $b_{t,h} = \langle q_{t,h,\text{nope}}, \mu_K \rangle$ computed once per query at zero key-bandwidth cost.
+with $g_{q,\text{rope}} \odot g_{k,\text{rope}} = \mathbf{1}$ and $G_{Q,\text{nope}}^\top G_{K,\text{nope}} = I_{64}$. Exact inner products satisfy $\langle q_{t,h}, k_g\rangle = \langle \tilde{q}_{t,h}, \tilde{k}_g\rangle + b_{t,h}$, where the scalar bias $b_{t,h} = \langle q_{t,h,\text{nope}}, \mu_K\rangle$ is computed once per query at zero key-bandwidth cost.
 
 \begin{itemize}
-  \item \textbf{Position-commuting 2D RoPE scaling:} Any linear map on rotary channels that commutes with 2D RoPE rotations for all positions must act as a scalar per pair $(j, j+32)$. Pooling pair second moments unweighted across all $H_I$ query heads ($p_{Q,j} = \frac{1}{2}(\mathbb{E}[q_j^2] + \mathbb{E}[q_{j+32}^2]) + 10^{-8}$) and keys ($p_{K,j} = \frac{1}{2}(\mathbb{E}[k_j^2] + \mathbb{E}[k_{j+32}^2]) + 10^{-8}$), setting $g_{k,\text{rope},j} = g_{k,\text{rope},j+32} = (p_{Q,j} / p_{K,j})^{1/4}$ and $g_{q,\text{rope},j} = g_{k,\text{rope},j}^{-1}$ equalizes query and key energy on every rotary pair and generalizes to arbitrary unseen lengths.
-  \item \textbf{NoPE covariance balancing:} Let $\Sigma_Q, \Sigma_K \in \mathbb{R}^{64 \times 64}$ denote the trace-regularized NoPE second moments of queries (pooled unweighted across all $H_I$ heads) and centered keys $\bar{k}_{\text{nope}} = k_{\text{nope}} - \mu_K$ (regularization details in Appendix~\ref{app:proofs}). Over all invertible pairs with $G_Q^\top G_K = I_{64}$, the NoPE distortion product $\mathcal{P}_{\text{NoPE}} = \operatorname{tr}(G_Q \Sigma_Q G_Q^\top)\operatorname{tr}(G_K \Sigma_K G_K^\top)$ is uniquely minimized by the symmetric matrix geometric mean
+  \item \textbf{RoPE-commuting pair scaling:} Any linear map on rotary channels that commutes with 2D RoPE across all sequence positions must act as one scalar per pair $(j, j+32)$. From unweighted query pair energy $p_{Q,j} = \frac{1}{2}(\mathbb{E}[q_j^2] + \mathbb{E}[q_{j+32}^2]) + 10^{-8}$ (pooled across all $H_I$ heads) and key pair energy $p_{K,j} = \frac{1}{2}(\mathbb{E}[k_j^2] + \mathbb{E}[k_{j+32}^2]) + 10^{-8}$, setting $g_{k,\text{rope},j} = g_{k,\text{rope},j+32} = (p_{Q,j}/p_{K,j})^{1/4}$ and $g_{q,\text{rope},j} = g_{k,\text{rope},j}^{-1}$ equalizes query and key energy on every pair and transfers to arbitrary lengths.
+  \item \textbf{NoPE covariance balancing:} Let $\Sigma_Q, \Sigma_K \in \mathbb{R}^{64 \times 64}$ be the trace-regularized NoPE second moments of queries (pooled across heads) and centered keys $k_{\text{nope}} - \mu_K$ ($\Sigma_{(\cdot)} = \hat{\Sigma}_{(\cdot)} + 10^{-4}\frac{\operatorname{tr}(\hat{\Sigma}_{(\cdot)})}{64} I_{64}$). The $64\times 64$ matrix analogue of SmoothQuant's \citep{xiao2023smoothquant} $(p_Q/p_K)^{1/4}$ scaling is the symmetric matrix geometric mean
   \begin{equation}
-    \label{eq:bures_sol}
+    \label{eq:cov_balance}
     M^\star = \Sigma_K^{-1/2}\!\left(\Sigma_K^{1/2}\Sigma_Q\Sigma_K^{1/2}\right)^{1/2}\!\Sigma_K^{-1/2},
-    \qquad G_{K,\text{nope}}^\star = (M^\star)^{1/2},
-    \qquad G_{Q,\text{nope}}^\star = (M^\star)^{-1/2},
+    \qquad G_{K,\text{nope}} = (M^\star)^{1/2},
+    \qquad G_{Q,\text{nope}} = (M^\star)^{-1/2}.
   \end{equation}
-  which equalizes transformed covariances identically ($G_{Q,\text{nope}}^\star \Sigma_Q G_{Q,\text{nope}}^\star = G_{K,\text{nope}}^\star \Sigma_K G_{K,\text{nope}}^\star$) so isotropic post-rotation noise penalizes all directions equally (Proposition~\ref{prop:bures}, Appendix~\ref{app:proofs}). Because both the RoPE and NoPE blocks are individually energy-balanced, unit relative scaling between blocks minimizes the joint 128D product $\mathcal{P}_{\text{Full}}$ as well.
+  This choice makes transformed query and key covariances identical ($G_{Q,\text{nope}}\Sigma_Q G_{Q,\text{nope}} = G_{K,\text{nope}}\Sigma_K G_{K,\text{nope}}$) and minimizes the NoPE distortion product $\operatorname{tr}(G_Q \Sigma_Q G_Q^\top)\operatorname{tr}(G_K \Sigma_K G_K^\top)$ over all invertible pairs with $G_Q^\top G_K = I_{64}$ (uniquely among symmetric positive-definite energy-balanced pairs, and up to orthogonal left-multiplication and scalar rescaling in general); because both the RoPE and NoPE blocks are individually energy-balanced, unit relative scaling between blocks also minimizes the joint 128D product $\mathcal{P}_{\text{Full}}$ (derivation in Appendix~\ref{app:derivations}).
 \end{itemize}
-Storing all transform parameters plus the 128-element sign vector $D_{\text{rad}}$ in FP32 takes $33.25\text{ KiB/layer}$ ($332.50\text{ KiB}$ across 10 QSA layers).
+All transform parameters plus $D_{\text{rad}}$ occupy just $33.25\text{ KiB/layer}$ ($332.5\text{ KiB}$ across Qwen4's 10 QSA layers). They can be fit once on 64K tokens or online from the first 4K--8K tokens of a prompt in 43 ms with matching recall (Section~\ref{sec:ablations}).
 
-\subsection{Hadamard Rotation and Nested Bit-Plane Storage}
+\subsection{FP8-Snapped Nested Bit-Plane Storage}
 \label{sec:codec}
 
-In Eq.~\eqref{eq:transform_def}, IsoIndex mixes all 128 channels via $Q_{128} = H_{128} D_{\text{rad}}$, where $D_{\text{rad}} = \operatorname{diag}(\pm 1)$ is a fixed random sign vector and $H_{128} = \frac{1}{\sqrt{128}}H_2^{\otimes 7}$ is the normalized Walsh--Hadamard matrix, then normalizes each rotated key group by its FP16 RMS scale:
+After applying \eqref{eq:transform_def}, we normalize each 128D rotated key group by its FP16 RMS scale:
 \begin{equation}
   \label{eq:rms_norm}
   s_2 = \operatorname{float16}\!\left(\operatorname{clamp}\!\left(\sqrt{\tfrac{1}{128}\|\tilde{k}_g\|_2^2},\; 10^{-6},\; 65504\right)\right),
   \qquad z_g = \frac{\tilde{k}_g}{s_2} \in \mathbb{R}^{128}.
 \end{equation}
-Because rotated coordinates $z_{g,i}$ are nearly isotropic $\mathcal{N}(0, 1)$, IsoIndex encodes each group with a compact two-plane layout:
+Because \texttt{FWHT-128} makes coordinates $z_{g,i}$ nearly isotropic $\mathcal{N}(0,1)$, we store each group in two separate planes (Table~\ref{tab:codec}):
+\begin{itemize}
+  \item \textbf{FP8-snapped 2-bit MSB plane (34 B/group = 8.50 B/tok QSA):} The exact 4-level $\mathcal{N}(0,1)$ Lloyd--Max quantizer \citep{max1960quantizing,lloyd1982least} has boundary $t^\star = 0.981599$ and centroids $\{\pm 0.452780, \pm 1.510418\}$ ($\mathrm{MSE} = 0.1175$, SQNR $= 9.30\text{ dB}$). Notice that their ratio $3.33588$ matches $2.50/0.75 = 3.33333$ within $0.08\%$, and $\{-2.5, -0.75, +0.75, +2.5\}$ are exact IEEE FP8 E4M3FN bytes packed into one 32-bit register constant (\texttt{0x4234B4C2}). Folding $\alpha_2 = 1.6553$ once into the query scale lets Pass~1 unpack four 2-bit codes straight into four FP8 values via one \texttt{prmt.b32} instruction at $<10^{-7}$ MSE penalty vs.\ float64 Lloyd--Max.
+  \item \textbf{Zero-storage residual scale:} For $\mathcal{N}(0,1)$ marginals, the 2-bit residual $r_g = \tilde{k}_g - \hat{k}_g^{(2)}$ has per-coordinate standard deviation $e_2 = \sqrt{\mathrm{MSE}_{2,\text{fp8}}}\,s_2 \approx 0.3428\,s_2$. Deriving $e_2$ analytically from the already-loaded $s_2$ saves $2\text{ B/group}$; empirically on 256K GovReport, actual-to-analytical residual RMS is $0.992\times$ (Table~\ref{tab:ablation_gauge}).
+  \item \textbf{Separate 2-bit or 4-bit LSB plane (32 or 64 B/group):} Each coarse 2-bit bin subdivides via conditional Lloyd--Max into a 2-bit (\texttt{2+2b}, 16-entry LUT, $20.12\text{ dB}$) or 4-bit (\texttt{2+4b}, 64-entry LUT, $30.74\text{ dB}$) plane. Pass~1 reads only MSB + $s_2$ ($34\text{ B/group}$); for each boundary survivor, Pass~2 reloads the full group ($66$ or $98\text{ B/group}$) to index the 16/64-entry LUT.
+\end{itemize}
 
-\paragraph{FP8-snapped 2-bit MSB plane.}
-The exact 4-level $\mathcal{N}(0,1)$ Lloyd--Max quantizer \citep{max1960quantizing,lloyd1982least} has threshold $t^\star = 0.981599$ and centroids $\{\pm 0.452780, \pm 1.510418\}$ ($\mathrm{MSE} = 0.1175$; signal-to-quantization-noise ratio, SQNR $= 9.30\text{ dB}$). Their ratio $3.33588$ matches $2.50 / 0.75 = 3.33333$ within $0.08\%$, and $\{-2.5, -0.75, +0.75, +2.5\}$ are exact IEEE FP8 E4M3FN codewords packed into one 32-bit register constant (Appendix~\ref{app:codebooks}). Folding $\alpha_2 = 1.6553$ once into the query scale incurs less than $10^{-7}$ MSE penalty over exact float64 Lloyd--Max.
-
-\paragraph{Zero-storage residual scale.}
-Under $\mathcal{N}(0,1)$ marginals, the Pass-1 quantization residual $r_g = \tilde{k}_g - \hat{k}_g^{(2)}$ (where $\hat{k}_g^{(2)}$ is the dequantized 2-bit key) has coordinate standard deviation $e_2 = \sqrt{\mathrm{MSE}_{2,\text{fp8}}}\,s_2 \approx 0.3428\,s_2$. Deriving $e_2$ analytically from the already-loaded FP16 scale $s_2$ eliminates $2\text{ B/group}$ of metadata; empirically on 256K GovReport (Table~\ref{tab:ablation_gauge}), the actual-to-analytical residual ratio is $0.992\times$.
-
-\paragraph{Conditional nested LSB plane (\texttt{2+2b} and \texttt{2+4b}).}
-Each coarse 2-bit bin is subdivided by conditional Lloyd--Max quantization into a separate 2-bit (\texttt{2+2b}, 16-entry lookup table [LUT], $20.12\text{ dB}$ SQNR) or 4-bit (\texttt{2+4b}, 64-entry LUT, $30.74\text{ dB}$ SQNR) refinement plane. Pass~1 reads only the MSB plane and $s_2$ ($34\text{ B/group}$). For each Pass-2 survivor, the unique new payload is the LSB plane ($32$ or $64\text{ B/group}$), while our streaming kernel reloads the full survivor group (MSB $+$ $s_2$ $+$ LSB $= 66$ or $98\text{ B/group}$) to index the 16/64-entry LUT after non-caching Pass-1 reads. Table~\ref{tab:codec} compares byte budgets across QSA ($r = 4$) and DSA ($r = 1$).
-
-\begin{table}[!htbp]
+\begin{table}[t]
 \centering
-\caption{Analytical $\mathcal{N}(0, 1)$ distortion (exact 8-decimal values in Appendix~\ref{app:codebooks}) and per-token indexer cache footprint for IsoIndex nested bit-planes vs.\ native BF16 (QSA, $r = 4$) and native FP8 (DSA, $r = 1$, including $4\text{ B/group}$ FP32 scale); dashes (\texttt{---}) mark unquantized or non-Gaussian-codebook entries. Pass~1 reads only MSB $+$ FP16 $s_2$ ($34\text{ B/group}$). For each Pass-2 survivor, unique new bytes are $32/64\text{ B/group}$ ($8/16\text{ B/tok}$ QSA), while streaming Pass~2 reloads the full $66/98\text{ B/group}$ ($16.5/24.5\text{ B/tok}$ QSA).}
+\caption{Analytical $\mathcal{N}(0, 1)$ distortion and per-token indexer memory/bandwidth for IsoIndex vs.\ native BF16 (QSA, $r = 4$) and native FP8 (DSA, $r = 1$, including 4 B/group FP32 scale). Pass~1 reads only MSB $+$ FP16 $s_2$ (34 B/group); Pass~2 reloads the full 66/98 B/group on the $\sim 3\%$ survivors at 256K ($z = 1.0$).}
 \label{tab:codec}
 {%
 \sffamily
@@ -337,11 +312,11 @@ Each coarse 2-bit bin is subdivided by conditional Lloyd--Max quantization into 
 \setlength{\aboverulesep}{0pt}
 \setlength{\belowrulesep}{0pt}
 \setlength{\extrarowheight}{2pt}
-\renewcommand{\arraystretch}{1.16}
+\renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\textwidth}{lYYYYYYYYY}
 \arrayrulecolor{ink}\toprule[0.9pt]
 \rowcolor{cardbg}
-\rule{0pt}{10pt}\textbf{Quantizer} & \textbf{Levels} & \textbf{\isohead{Coord.\\MSE}} & \textbf{\isohead{Coord.\\RMSE}} & \textbf{\isohead{SQNR\\(dB)}} & \textbf{\isohead{Bytes /\\Group}} & \textbf{\isohead{QSA VRAM\\($r{=}4$, B/tok)}} & \textbf{\isohead{QSA Pass-1\\(B/tok)}} & \textbf{\isohead{DSA VRAM\\($r{=}1$, B/tok)}} & \textbf{\isohead{DSA Pass-1\\(B/tok)}} \\[2pt]
+\rule{0pt}{10pt}\textbf{Quantizer} & \textbf{Codes} & \textbf{\isohead{Coord.\\MSE}} & \textbf{\isohead{Coord.\\RMSE}} & \textbf{\isohead{SQNR\\(dB)}} & \textbf{\isohead{Bytes /\\Group}} & \textbf{\isohead{QSA VRAM\\($r{=}4$, B/tok)}} & \textbf{\isohead{QSA Pass-1\\(B/tok)}} & \textbf{\isohead{DSA VRAM\\($r{=}1$, B/tok)}} & \textbf{\isohead{DSA Pass-1\\(B/tok)}} \\[2pt]
 \arrayrulecolor{rulelight}\midrule[0.5pt]
 Native BF16 & --- & --- & --- & --- & 256 & 64.00 & 64.00 & 256.00 & 256.00 \\
 Native FP8 & 256 & --- & --- & --- & 132 & 33.00 & 33.00 & 132.00 & 132.00 \\
@@ -355,248 +330,187 @@ Coarse 2-bit (Pass~1) & 4 & 0.1175 & 0.3428 & 9.30 & 34 & 8.50 & 8.50 & 34.00 & 
 }
 \end{table}
 
-\subsection{Rectified-Gaussian Bounds and Two-Pass Screening}
-\label{sec:bachelier}
+\subsection{Score-Interval Bounds and Two-Pass Screening}
+\label{sec:screen}
 
-Modeling the 2-bit quantization residual as $r_g \sim \mathcal{N}(0, e_2^2 I_{128})$ shared across all $H_I$ query heads for key group $g$, the pre-ReLU logits $X_h = \hat{\mu}_h + \langle \tilde{q}_{t,h}, r_g\rangle$ (with coarse estimate $\hat{\mu}_h = \langle \tilde{q}_{t,h}, \hat{k}_g^{(2)}\rangle + b_{t,h}$) are jointly Gaussian:
+Modeling the 2-bit key residual as $r_g \sim \mathcal{N}(0, e_2^2 I_{128})$ shared across all $H_I$ query heads, the true pre-ReLU logits $X_h = \hat{\mu}_h + \langle \tilde{q}_{t,h}, r_g\rangle$ (where $\hat{\mu}_h = \langle \tilde{q}_{t,h}, \hat{k}_g^{(2)}\rangle + b_{t,h}$ is the coarse 2-bit dot product) are jointly Gaussian:
 \begin{equation}
+  \label{eq:joint_gauss}
   X \sim \mathcal{N}\!\left(\hat{\mu},\; e_2^2 G\right),
   \qquad G_{ij} = \langle \tilde{q}_{t,i}, \tilde{q}_{t,j}\rangle,
-  \qquad \sigma_h = e_2 \|\tilde{q}_{t,h}\|_2.
+  \qquad \sigma_h = e_2 \|\tilde{q}_{t,h}\|_2,
+  \qquad t_h = \frac{\hat{\mu}_h}{\sigma_h}.
 \end{equation}
-Naive $\mathrm{ReLU}(\hat{\mu}_h)$ underestimates $\mathbb{E}[\mathrm{ReLU}(X_h)]$ by Jensen's inequality, while ignoring cross-head correlations $G_{ij}$ or the ReLU kink near $t_h = \hat{\mu}_h / \sigma_h = 0$ miscalibrates screening intervals. Writing $\phi, \Phi$ for the standard normal PDF and CDF, the closed-form rectified-Gaussian mean \citep{bachelier1900theorie} and kink-corrected cross-head variance \citep{stein1981estimation} of $S = \sum_{h=1}^{H_I} w_h\,\mathrm{ReLU}(X_h)$ are (derivation in Proposition~\ref{prop:bachelier-stein}, Appendix~\ref{app:proofs}):
+Evaluating naive $\mathrm{ReLU}(\hat{\mu}_h)$ underestimates $\mathbb{E}[\mathrm{ReLU}(X_h)]$ by Jensen's inequality, and ignoring the query Gram matrix $G$ misestimates score spread whenever index heads correlate (anti-correlated on Qwen4 QSA; positively correlated on 64-head DSA). Writing $\phi, \Phi$ for the standard normal PDF and CDF, the exact mean of $S = \sum_{h=1}^{H_I} w_h\,\mathrm{ReLU}(X_h)$ and its cross-head variance plus per-head ReLU-kink remainder are (derivation in Appendix~\ref{app:derivations}):
 \begin{align}
-  \mu_{S} &= \mathbb{E}[S] = \sum_{h=1}^{H_I} w_h m_h,
+  \label{eq:rect_mean}
+  \mu_S &= \mathbb{E}[S] = \sum_{h=1}^{H_I} w_h m_h,
   \qquad m_h = \hat{\mu}_h \Phi(t_h) + \sigma_h \phi(t_h), \\
+  \label{eq:rect_var}
   \sigma_S^2
   &= e_2^2 (\Phi \odot w)^\top G (\Phi \odot w) + \sum_{h=1}^{H_I} w_h^2 \beta_h^2
   = e_2^2 \left\|\sum_{h=1}^{H_I} (w_h \Phi(t_h))\,\tilde{q}_{t,h}\right\|_2^2 + \sum_{h=1}^{H_I} w_h^2 \beta_h^2,
 \end{align}
-where $\beta_h^2 = (\hat{\mu}_h^2 + \sigma_h^2)\Phi(t_h) + \hat{\mu}_h\sigma_h\phi(t_h) - m_h^2 - (\sigma_h\Phi(t_h))^2 \ge 0$ is each head's non-negative diagonal kink excess (peaking at $\approx 0.0908\,\sigma_h^2$ at $t_h = 0$). For QSA ($H_I = 4$), the $4 \times 4$ Gram form takes 10 scalar products precomputed once per query; for 64-head signed DSA ($H_I = 64$), folding $|w_{t,h}|$ into $\tilde{q}_{t,h}$ and using the factored norm cuts variance cost from $O(H_I^2)$ to $O(H_I d_I)$.
+where $\beta_h^2 = (\hat{\mu}_h^2 + \sigma_h^2)\Phi(t_h) + \hat{\mu}_h\sigma_h\phi(t_h) - m_h^2 - (\sigma_h\Phi(t_h))^2 \ge 0$ captures the non-negative extra variance around the ReLU kink at $t_h = 0$ (peaking at $0.0908\,\sigma_h^2$). For 4-head QSA, the $4\times 4$ Gram form takes 10 precomputed scalar products per query; for 64-head signed DSA, folding $|w_{t,h}|$ into $\tilde{q}_{t,h}$ and using the factored norm reduces variance cost from $O(H_I^2)$ to $O(H_I d_I)$.
 
-\paragraph{Two-sided screening triage.}
-With one bandwidth scalar $z > 0$ ($z = 1.0$ or $1.5$), Pass~1 forms $L_g = \operatorname{clamp}(\mu_{S,g} - z\sigma_{S,g}, 0, 65504)$ and $U_g = \operatorname{clamp}(\mu_{S,g} + z\sigma_{S,g}, 0, 65504)$ (symmetrically clamped to $[-65504, 65504]$ for signed DSA). A single-pass 1024-bin log-linear histogram yields $\tau_L$ (lower edge of the bin containing the $B_g$-th largest $L_g$) and $\tau_U$ (upper edge of the bin containing the $B_g$-th largest $U_g$, with sentinel $\tau_U = \infty$ on the top overflow bin), illustrated in Figure~\ref{fig:bachelier_triage}. Because $L_g \le U_g$ and bins are half-open $[e_b, e_{b+1})$, these thresholds guarantee budget safety: (i) $L_g > \tau_U \implies U_g > \tau_U \ge U_{(B_g)}$, so at most $B_g - 1$ groups enter \texttt{Certain} (never overflowing $B_g$), and (ii) $L_g \ge \tau_L \implies U_g \ge \tau_L$, so at least $B_g$ groups lie in $\texttt{Certain} \cup \texttt{Survivor}$ (selection never starves). Each group falls into one of three disjoint sets:
+\paragraph{Two-pass histogram screening.}
+With one bandwidth scalar $z \in \{1.0, 1.5\}$, Pass~1 computes a score interval $[L_g, U_g] = \operatorname{clamp}(\mu_{S,g} \pm z\sigma_{S,g},\, 0,\, 65504)$ per key group (symmetrically clamped to $[-65504, 65504]$ for signed DSA) and accumulates both $L_g$ and $U_g$ into a 1024-bin log-linear histogram (Figure~\ref{fig:triage}). A reverse scan finds $\tau_L$ (lower edge of the bin holding the $B_g$-th largest $L_g$) and $\tau_U$ (upper edge of the bin holding the $B_g$-th largest $U_g$, with $\tau_U = \infty$ on the overflow bin). Because $L_g \le U_g$ and bins are half-open $[e_b, e_{b+1})$, two budget invariants hold automatically: (i) $L_g > \tau_U \Rightarrow U_g > \tau_U \ge U_{(B_g)}$, so at most $B_g - 1$ groups enter \texttt{Certain} (never overflowing budget $B_g$); and (ii) $L_g \ge \tau_L \Rightarrow U_g \ge \tau_L$, so at least $B_g$ groups lie in $\texttt{Certain} \cup \texttt{Survivor}$ (selection never starves). Every group falls into one of three disjoint sets:
 \begin{itemize}
-  \item \textbf{\texttt{Certain} (Direct Admit):} $L_g > \tau_U$. Admitted directly to the top-$B_g$ set without Pass-2 refinement (ranked ahead of Pass-2 survivors so radix selection never evicts them; Stage-2 attention itself is order-invariant over the selected set). Because $\tau_U \approx S_{(B_g)} + z\sigma_{(B_g)}$, this enforces an effective $\approx 2z\sigma$ two-sided margin above the cutoff (99.31\%--99.76\% precision at $z = 1.0$; 99.91\%--100.00\% at $z = 1.5$).
-  \item \textbf{\texttt{Survivor} (Boundary):} $L_g \le \tau_U \land U_g \ge \tau_L$. Refined in Pass~2 with exact nested-LUT scores.
-  \item \textbf{\texttt{Pruned} (Discarded):} $U_g < \tau_L$. Discarded immediately without reading the LSB plane.
+  \item \textbf{\texttt{Certain} ($L_g > \tau_U$):} Accepted directly into the top-$B_g$ set without Pass~2---ranked ahead of Pass-2 survivors with priority $10^6 + L_g$ so radix selection never evicts them (Stage-2 attention is order-invariant over the selected set; effective $\approx 2z\sigma$ margin above the cutoff; $99.3\%$--$99.8\%$ precision at $z = 1.0$, $99.9\%$--$100\%$ at $z = 1.5$).
+  \item \textbf{\texttt{Survivor} ($L_g \le \tau_U \land U_g \ge \tau_L$):} Refined in Pass~2 using the exact 16- or 64-entry LUT ($\sim 3\%$ of 256K groups at $z = 1.0$; $5.3\%$--$6.6\%$ at $z = 1.5$).
+  \item \textbf{\texttt{Pruned} ($U_g < \tau_L$):} Discarded immediately without touching the LSB plane ($\sim 97\%$ at 256K, $z = 1.0$).
 \end{itemize}
 
-\begin{figure}[!htbp]
+\begin{figure}[t]
 \centering
-\isofig{figures/bachelier_triage.png}
-\caption{Two-sided rectified-Gaussian screening triage over IEEE-754 log-linear histogram thresholds $(\tau_L, \tau_U)$, partitioning candidate key groups into \texttt{Certain} ($\approx 2z\sigma$ margin), boundary \texttt{Survivors} refined in Pass~2, and \texttt{Pruned}.}
-\label{fig:bachelier_triage}
+\isofig[0.82\textwidth]{figures/bachelier_triage.png}
+\caption{Two-pass score-interval screening over the 1024-bin log-linear histogram thresholds $(\tau_L, \tau_U)$, splitting key groups into \texttt{Certain} ($\le B_g{-}1$), boundary \texttt{Survivors} refined in Pass~2, and \texttt{Pruned} ($\sim 97\%$ at 256K).}
+\label{fig:triage}
 \end{figure}
 
 \subsection{Blackwell SM120 Implementation}
 \label{sec:arch}
 
-IsoIndex is implemented in pure CuTeDSL targeting NVIDIA Blackwell (SM120) and is fully CUDA-graph capturable across uniform and ragged batches. At write time, packing kernels pre-swizzle all 128 coordinates directly into FP8 tensor-core matrix multiply-accumulate (MMA) lane order so Pass~1 unpacks four 2-bit codes into four FP8 bytes in registers with zero runtime transposes. Pass~1 streams coarse keys with non-caching loads so Blackwell's 128\,MiB L2 cache stays free for the FP16 $[L_g, U_g]$ scratch buffer ($4\text{ B/group} \div 4 = 1\text{ B/tok}$, or $4\text{ MiB}$ at 256K $B = 16$). Histogram bin edges use raw IEEE-754 float32 bit shifts strictly coarser than FP16 mantissa precision, making every finite bin edge exact in FP16 with zero rounding drift between Pass~1 and L2 filtering.
-
-Online decode runs six fused kernels: overlapped raw-ring append/pack and query preparation, 2-bit FP8 tensor-core Pass~1, single-wave threshold scanning, warp-uniform L2 filtering, 8-lane/survivor Pass-2 LUT refinement, and 4-pass MSB radix Top-512 expansion (using a fast shared-memory path up to 4,096 candidates $N = |\texttt{Certain}| + |\texttt{Survivor}|$ with an exact global-memory fallback) feeding unmodified \texttt{b12x} Stage-2 sparse grouped-query attention (GQA). Chunked prefill tiles 4 queries per key-cache load over a single-wave grid under a $128\text{ MiB}$ scratch cap. Exact lane-swizzle equations, histogram bit-shift constants, special-function-unit (SFU) approximations, 64-head signed DSA kernel optimizations, and full kernel schedules appear in Appendix~\ref{app:impl}--\ref{app:codebooks}.
+IsoIndex is implemented in pure CuTeDSL for NVIDIA Blackwell (SM120) and is fully CUDA-graph capturable across uniform and ragged batches. Write-time packing pre-swizzles all 128 coordinates into FP8 tensor-core MMA lane order so Pass~1 unpacks four 2-bit codes into four FP8 bytes in registers with zero runtime transposes. Pass~1 streams coarse keys with non-caching loads so Blackwell's 128\,MiB L2 stays free for the FP16 $[L_g, U_g]$ scratch buffer ($1\text{ B/tok}$, or $4\text{ MiB}$ at 256K $B = 16$), and histogram bin edges use IEEE-754 bit shifts coarser than FP16 mantissa precision so every finite edge is exact in FP16 with zero rounding drift between Pass~1 and L2 filtering. Online decode runs six fused kernels---overlapped ring append/pack + query prep, 2-bit FP8 MMA Pass~1, single-wave threshold scan, warp-uniform L2 filter, 8-lane/survivor Pass-2 LUT refine, and 4-pass MSB radix Top-512 expand (shared-memory fast path up to 4,096 candidates with exact global fallback)---feeding unmodified \texttt{b12x} Stage-2 sparse GQA. Chunked prefill tiles 4 queries per key load under a $400\text{ MiB}$ workspace. Exact lane-swizzle, histogram bit-shift, and SFU formulas appear in Appendix~\ref{app:impl}.
 
 % ============================================================================
-\section{Qwen4-35B-A3B Evaluation}
+\FloatBarrier
+\section{Evaluation on Qwen4-35B-A3B}
 \label{sec:eval}
 % ============================================================================
 
-\subsection{Experimental Setup}
+\subsection{Setup}
 \label{sec:setup}
 
-\begin{itemize}
-  \item \textbf{Model and presets:} We evaluate \texttt{Qwen/Qwen4-35B-A3B} \citep{qwen2026qwen4} (40 layers: 30 Gated DeltaNet recurrent linear-attention layers and 10 native QSA sparse-attention layers with Mixture-of-Experts [MoE] feed-forward blocks; 16 main Q heads, 2 main KV heads, $d_{\text{main}} = 256$; 4 index Q heads, 1 index KV head, $d_I = 128$, $r = 4$, $B_g = 512$, budget $K = 2{,}048$). We test three IsoIndex presets: \textbf{IsoFast} (\texttt{2+2b}, $z = 1.0$, $16.5\text{ B/tok/layer}$), \textbf{IsoBal} (\texttt{2+4b}, $z = 1.0$, $24.5\text{ B/tok/layer}$), and \textbf{IsoAcc} (\texttt{2+4b}, $z = 1.5$, $24.5\text{ B/tok/layer}$).
-  \item \textbf{Baselines:} All native comparisons use FlashInfer's SM120 Blackwell QSA library \texttt{b12x} \citep{ye2025flashinfer} across BF16, FP8, and NVFP4 (block-scaled 4-bit floating point) Stage-2 main KV caches; critically, \textbf{all native \texttt{b12x} end-to-end baselines (\texttt{QSA BF16}, \texttt{QSA FP8}, \texttt{QSA NVFP4}) keep the Stage-1 indexer in BF16 ($64.0\text{ B/tok/layer}$)} and differ only in Stage-2 main KV format. At 256K, Stage-1 takes $85.8\%$--$93.9\%$ of stock \texttt{b12x} QSA-layer decode time across $B \in \{1, 8, 16\}$ and main KV formats ($85.8\%$--$90.1\%$ at $B = 16$), and still consumes $83.8\%$--$86.0\%$ with NVFP4 main KV after omitting deterministic top-$K$ tie-breaking (\texttt{stabilize\_topk}, $102$--$109\,\mu\text{s}$ at 256K). Decode benchmarks therefore report \textbf{both} stock \texttt{b12x} and \texttt{b12x\_unsorted}, plus an isolated scorer-only benchmark against \texttt{b12x}'s Triton BF16 and CuTeDSL FP8 (\texttt{CuFP8}) scorers. Throughout, \emph{Stage-1} and \emph{Stage-2} refer strictly to the sparse-attention indexer and sparse KV gather stages.
-  \item \textbf{Hardware and corpora:} Timed benchmarks run on one NVIDIA RTX PRO 6000 Blackwell Workstation Edition GPU (SM120, 188 SMs, 128\,MiB L2, $1{,}792\text{ GB/s}$ GDDR7, 95.6\,GiB usable VRAM) locked to 2200\,MHz using $256\text{ MiB}$ ($2\times$ L2) cache-flushed interleaved CUDA graphs. Because QSA pools every $r = 4$ tokens into one key group, online decode keeps a small 3-token raw key ring to buffer trailing tokens until a group closes. Unless noted in online \texttt{Chunk-0} calibration (Section~\ref{sec:diagnostics}), the 10-layer balancing transforms ($332.5\text{ KiB}$) are fit once on 64K tokens of MultiHop-RAG \citep{tang2024multihoprag}. All live 40-layer accuracy, prefill TTFT, Needle-in-a-Haystack (NIAH) / RULER \citep{hsieh2024ruler}, and cross-domain decode tests run on strictly disjoint, unseen GovReport documents \citep{huang2021govreport}, with each method prefilling and decoding independently in its own cache format (full protocol and corpus ranges in Appendix~\ref{app:protocol}).
-  \item \textbf{Metrics:} We measure Stage-1 fidelity via exact $\mathrm{Recall@512}$ and $\mathrm{ScoreCapture\%} = (\sum_{g \in \hat{\mathcal{S}}} S_t(k_g)) / (\sum_{g \in \mathcal{S}^\star} S_t(k_g))$, Stage-2 output error via relative L2 error $\mathrm{RL2} = \|O - O_{\text{ref}}\|_2 / \|O_{\text{ref}}\|_2$ against exact BF16 Stage-1 $+$ BF16 Stage-2 attention, and screening calibration via $z\text{-Std}$---the sample standard deviation of standardized score residuals $(S - \hat{S}) / \hat{\sigma}_S$ (target $1.0$).
-\end{itemize}
+We evaluate \texttt{Qwen/Qwen4-35B-A3B} \citep{qwen2026qwen4} (40 layers: 30 Gated DeltaNet recurrent layers and 10 native QSA sparse-attention layers with MoE FFNs; 16 main Q / 2 main KV heads, $d_{\text{main}} = 256$; 4 index Q / 1 index KV head, $d_I = 128$, $r = 4$, $B_g = 512$, $K = 2{,}048$) across three presets: \textbf{IsoFast} (\texttt{2+2b}, $z = 1.0$, $16.5\text{ B/tok/L}$), \textbf{IsoBal} (\texttt{2+4b}, $z = 1.0$, $24.5\text{ B/tok/L}$), and \textbf{IsoAcc} (\texttt{2+4b}, $z = 1.5$, $24.5\text{ B/tok/L}$).
 
-\subsection{Live 40-Layer Language Modeling Accuracy}
-\label{sec:accuracy}
+Native baselines use FlashInfer's SM120 QSA library \texttt{b12x} \citep{ye2025flashinfer} with BF16, FP8, and NVFP4 Stage-2 main KV caches; crucially, \textbf{all native \texttt{b12x} end-to-end baselines keep Stage-1 indexing in BF16 ($64\text{ B/tok/L}$)}. Because stock \texttt{b12x} runs deterministic top-$K$ tie-breaking (\texttt{stabilize\_topk}, $102$--$108\,\mu\text{s}$ at 256K), we report \textbf{both} stock \texttt{b12x} and \texttt{b12x\_unsorted}, plus an isolated scorer-only showdown against \texttt{b12x}'s Triton BF16 and CuTeDSL FP8 (\texttt{CuFP8}) scorers. All runs execute on one NVIDIA RTX PRO 6000 Blackwell GPU (188 SMs, 128\,MiB L2, $1{,}792\text{ GB/s}$ GDDR7, 95.6\,GiB usable VRAM) locked at \textbf{2200 MHz} with $256\text{ MiB}$ L2-flushed interleaved CUDA graphs. Default balancing transforms ($332.5\text{ KiB}$) are fit once on 64K MultiHop-RAG \citep{tang2024multihoprag} tokens; all live 40-layer accuracy, prefill TTFT, NIAH/RULER \citep{hsieh2024ruler}, and cross-domain decode tests run on strictly disjoint GovReport \citep{huang2021govreport} documents (Appendix~\ref{app:protocol}).
 
-Table~\ref{tab:live_accuracy} and Figure~\ref{fig:kl_divergence} summarize live 40-layer decoding across 33 non-overlapping unseen GovReport spans from 8K to 256K ($n = 6, 6, 6, 5, 5, 5$ spans per length; 63 scored transitions/span, 2,079 total; full per-length table in Appendix Table~\ref{tab:live_accuracy_full}). Because each context length draws from disjoint GovReport spans of varying inherent difficulty, baseline \texttt{QSA BF16} perplexity varies across lengths (dipping to $3.01$ at 64K vs.\ $6.45$ at 32K and $8.15$ at 256K, explaining the 64K trough in Figure~\ref{fig:kl_divergence}). With BF16 main KV caches, IsoIndex matches the \texttt{QSA FP8} main-KV reference ($10.4$--$11.5$ vs.\ $10.5 \times 10^{-3}\text{ nats/tok}$ pooled KL; $\sim 96\%$ Top-1). Paired with NVFP4 main KV caches, all three IsoIndex tiers are statistically indistinguishable from native \texttt{QSA NVFP4} across the pooled benchmark (paired $\Delta\mathrm{KL} \le +0.59 \times 10^{-3}$, $|t| \le 0.65$; $\Delta\mathrm{PPL} \in [-0.04, -0.02]$). Per-span KL variance is substantial ($\mathrm{SD} \approx 3$--$17 \times 10^{-3}\text{ nats/tok}$): at 128K ($n = 5$), all three NVFP4-paired tiers sit $+2.9$ to $+7.2 \times 10^{-3}$ above \texttt{QSA NVFP4} (likely amplified by sparse-MoE routing sensitivity on small samples), whereas isolated Stage-1 selection fidelity (Section~\ref{sec:diagnostics}) verifies strict tier monotonicity ($\text{IsoFast} < \text{IsoBal} < \text{IsoAcc}$) at every context length.
-
-\begin{table}[tbp]
-\centering
-\caption{Summary of live 40-layer GovReport language modeling accuracy across 8K--256K ($n = 33$ unseen spans, 2,079 scored transitions; reference \texttt{QSA BF16} PPL is $5.88$ pooled and $8.15$ at 256K). Standard errors use unbiased sample SD; paired $\Delta\mathrm{KL}$ and $t$-stat are computed span-by-span against \texttt{QSA NVFP4}. Complete 8K--256K per-length breakdown in Appendix Table~\ref{tab:live_accuracy_full}.}
-\label{tab:live_accuracy}
-\input{tables/table_live_accuracy.tex}
-\end{table}
-
-\begin{figure}[tbp]
-\centering
-\isofig{figures/kl_divergence.png}
-\caption{Live 40-layer GovReport KL divergence against \texttt{QSA BF16} across 8K--256K (mean $\pm$ SE at each context length). Left: IsoIndex with BF16 main KV alongside the \texttt{QSA FP8} main-KV reference (which uses a BF16 indexer). Right: IsoIndex with NVFP4 main KV closely tracks native \texttt{QSA NVFP4}.}
-\label{fig:kl_divergence}
-\end{figure}
-
-\subsection{Paged Decode Latency, Scorer-Only Crossover, and Memory Footprint}
+\subsection{Paged Decode Speed, Scorer Crossover, Memory, and Prefill}
 \label{sec:decode}
 
 \paragraph{Complete QSA-layer decode.}
-Table~\ref{tab:paged_decode} and Figure~\ref{fig:decode_speedup} report online QSA-layer decode latency (1 of 10 QSA layers, 6-layer mean, including ring append, packing, query prep, Stage-1 selection, and NVFP4 Stage-2 GQA) across 25 decode shapes: 18 uniform 8K--256K shapes ($B \in \{1, 8, 16\}$), mixed-length \texttt{Ragged $B{=}8$} (\texttt{[8K, 16K, 32K, 32K, 64K, 128K, 128K, 256K]}), and 6 unseen GovReport shapes (full breakdowns in Appendix Tables~\ref{tab:paged_decode_full}--\ref{tab:indexer_fidelity} and Figure~\ref{fig:survivor_bw}). Across all 25 shapes, IsoFast (\texttt{2+2b}) matches IsoBal (\texttt{2+4b}) latency within $1\%$--$2\%$ while cutting indexer cache size by one-third.
+Figure~\ref{fig:batch16_latency} puts the headline $B = 16$ latency curves front and center, with key uniform and ragged shapes tabulated in Table~\ref{tab:paged_decode} and cross-batch / cross-domain speedups in Figure~\ref{fig:decode_speedup} (complete $B \in \{1,8\}$ latency curves, 19-row decode grid, cross-domain GovReport, effective bandwidth, and fidelity appear in Appendix Figures~\ref{fig:batch18_latency}--\ref{fig:survivor_bw} and Tables~\ref{tab:paged_decode_full}, \ref{tab:cross_domain_govreport}--\ref{tab:indexer_fidelity}). All timings measure online QSA-layer decode (6-layer mean, including ring append/pack, query prep, Stage-1 selection, and NVFP4 Stage-2 GQA) across 25 shapes: 18 uniform 8K--256K shapes ($B \in \{1,8,16\}$), \texttt{Ragged $B{=}8$} ([8K, 16K, 32K, 32K, 64K, 128K, 128K, 256K]), and 6 unseen GovReport shapes. Across all 25 shapes, IsoFast matches IsoBal latency within $1\%$--$2\%$ while cutting indexer VRAM by one-third.
 
-At 256K $B = 16$ (4.19M active tokens), IsoBal completes the full online Stage-1 pipeline in $68.4\,\mu\text{s}$---$3.3\times$ faster than unsorted \texttt{b12x} ($4.9\times$ vs.\ stock) and $2.5\times$ faster end-to-end across the QSA layer (Table~\ref{tab:paged_decode}). This beats the $74.9\,\mu\text{s}$ physical floor of reading scale-free FP8 keys at 100\% of Blackwell's $1{,}792\text{ GB/s}$ GDDR7 peak, delivering $3.92\text{ TB/s}$ of BF16-equivalent indexing bandwidth ($3.94\text{ TB/s}$ for IsoFast, $2.2\times$ physical GDDR7).
-
-At 256K $B = 1$, removing \texttt{b12x}'s tie-breaking sort ($102.0\,\mu\text{s}$) accounts for 81.4\% of the reduction from stock \texttt{b12x} ($152.8\,\mu\text{s}$) to IsoBal ($27.5\,\mu\text{s}$); against \texttt{b12x\_unsorted} ($50.8\,\mu\text{s}$), IsoBal still achieves a $1.8\times$ Stage-1 ($1.6\times$ QSA-E2E) speedup. At short single-request contexts (8K--32K $B = 1$), six-kernel launch overhead leaves unsorted \texttt{b12x} slightly faster for IsoBal ($0.9\times$--$1.0\times$ S1); IsoFast/IsoBal cross over at 64K $B = 1$ ($1.1\times$) and IsoAcc at 128K $B = 1$ ($1.3\times$), while all three tiers win every $B \in \{8, 16\}$ shape from 8K to 256K.
-
-MultiHop-RAG balancing transforms transfer cleanly to unseen GovReport (Table~\ref{tab:cross_domain_govreport}): at 256K $B = 16$, IsoBal holds survivors at $3.0\%$ (vs.\ $2.8\%$ on uniform streams) and completes Stage~1 in $69.5\,\mu\text{s}$ ($3.3\times$ over unsorted). On \texttt{Ragged $B{=}8$}, IsoBal reaches $39.9\,\mu\text{s}$ S1 ($1.8\times$ unsorted) and $64.8\,\mu\text{s}$ QSA-E2E ($1.5\times$). Measuring \texttt{RL2 (BF16 Main KV)} to isolate indexer error, IsoBal and IsoAcc keep Stage-2 output error to $0.003$--$0.007$ ($>99.97\%$ ScoreCapture)---an order of magnitude below the $0.043$--$0.051$ \texttt{RL2 (NVFP4 Main KV)} error introduced by NVFP4 main KV compression itself (Table~\ref{tab:indexer_fidelity}).
-
-\begin{table}[tbp]
+\begin{figure}[t]
 \centering
-\caption{QSA-layer online decode latency ($\mu\text{s/layer}$, 6-layer mean, 2200\,MHz) on key uniform shapes and \texttt{Ragged $B{=}8$}. \texttt{St.\ S1} and \texttt{Un.\ S1} report Stage-1 latency from the NVFP4-paired \texttt{b12x} run; \texttt{FP4 E2E (St)} and \texttt{FP4 E2E (Un)} report stock and unsorted \texttt{b12x} QSA-layer E2E latency with NVFP4 main KV; IsoBal E2E also pairs with NVFP4 main KV. \texttt{Surv\% ($z{=}1.0 / 1.5$)} reports Pass-1 survivor rate for IsoFast/IsoBal and IsoAcc. Full 19-row breakdown in Appendix Table~\ref{tab:paged_decode_full}.}
+\isofig{figures/batch_16_latency.png}
+\caption{Qwen4-35B-A3B online decode latency at $B = 16$ across 8K--256K (log Y-axis, 2200\,MHz, 6-layer mean): Stage-1 indexer selection (left) and full QSA-layer end-to-end decode with NVFP4 Stage-2 main KV (right). $B = 1$ and $B = 8$ latency curves appear in Appendix Figure~\ref{fig:batch18_latency}.}
+\label{fig:batch16_latency}
+\end{figure}
+
+At 256K $B = 16$ (4.19M active tokens), IsoBal completes full Stage~1 in \textbf{69.0\,$\mu$s}---\textbf{3.30$\times$} faster than unsorted \texttt{b12x} ($4.87\times$ vs.\ stock) and \textbf{2.52$\times$} faster end-to-end across the QSA layer ($104.8$ vs.\ $264.3\,\mu\text{s}$). This beats the $74.9\,\mu\text{s}$ physical floor of streaming scale-free FP8 keys at 100\% of Blackwell's $1{,}792\text{ GB/s}$ GDDR7 peak, achieving $3.89\text{ TB/s}$ of BF16-equivalent indexing bandwidth ($3.91\text{ TB/s}$ for IsoFast, $2.2\times$ physical GDDR7). MultiHop-RAG transforms transfer cleanly to unseen GovReport: at 256K $B = 16$, survivors stay at $3.0\%$ (vs.\ $2.8\%$ uniform) and Stage~1 finishes in $69.5\,\mu\text{s}$ ($3.27\times$ unsorted). On \texttt{Ragged $B{=}8$}, IsoBal reaches $39.8\,\mu\text{s}$ S1 ($1.76\times$ unsorted) and $64.6\,\mu\text{s}$ E2E ($1.46\times$). At short single-request lengths (8K--32K $B = 1$), six-kernel launch overhead leaves unsorted \texttt{b12x} slightly ahead ($0.89\times$--$0.97\times$ S1 for IsoFast/IsoBal; $0.86\times$--$0.94\times$ for IsoAcc); IsoFast/IsoBal cross over at 64K $B = 1$ ($1.05\times$--$1.06\times$) and IsoAcc at 128K $B = 1$ ($1.29\times$), while all three presets beat unsorted \texttt{b12x} on every $B \in \{8, 16\}$ shape from 8K to 256K. At 256K $B = 1$, dropping \texttt{stabilize\_topk} ($102.1\,\mu\text{s}$) accounts for 81.6\% of the drop from stock \texttt{b12x} ($152.8\,\mu\text{s}$) to IsoBal ($27.8\,\mu\text{s}$), with IsoBal still $1.83\times$ faster than unsorted ($50.8\,\mu\text{s}$). Across all $B = 16$ uniform/GovReport shapes and \texttt{Ragged $B{=}8$}, Stage-2 output relative $L_2$ error with BF16 main KV stays at $0.003$--$0.007$ ($>99.97\%$ ScoreCapture; $0.002$--$0.011$ and $\ge 99.965\%$ across all 25 shapes) for IsoBal and IsoAcc---an order of magnitude below the $0.043$--$0.051$ ($0.039$--$0.060$ across all 25 shapes) RL2 from NVFP4 main KV quantization itself.
+
+\begin{table}[t]
+\centering
+\caption{QSA-layer online decode latency ($\mu\text{s/layer}$, 6-layer mean, 2200\,MHz) on key uniform shapes and \texttt{Ragged $B{=}8$} (complete 19-row grid in Appendix Table~\ref{tab:paged_decode_full}). \texttt{St.\ S1} / \texttt{Un.\ S1} report stock and unsorted \texttt{b12x} Stage-1 latency; \texttt{FP4 E2E} and IsoBal E2E pair with NVFP4 Stage-2 main KV; \texttt{Surv\%} reports Pass-1 survivor rate at $z = 1.0 / 1.5$.}
 \label{tab:paged_decode}
 \input{tables/table_paged_decode.tex}
 \end{table}
 
-\begin{figure}[tbp]
+\begin{figure}[t]
 \centering
 \isofig{figures/decode_speedup_and_ragged.png}
-\caption{Uniform QSA-layer E2E decode speedups across 8K--256K for IsoBal vs.\ stock and unsorted \texttt{b12x} NVFP4 (left), and Stage-1 and E2E speedups on \texttt{Ragged $B{=}8$}, uniform 128K/256K $B=16$, and unseen GovReport (right).}
+\caption{Uniform QSA-layer E2E decode speedups across 8K--256K for IsoBal vs.\ stock and unsorted \texttt{b12x} NVFP4 (left), and Stage-1 / E2E speedups on \texttt{Ragged $B{=}8$}, uniform 128K/256K $B = 16$, and unseen GovReport (right).}
 \label{fig:decode_speedup}
 \end{figure}
 
-\paragraph{Apples-to-apples scorer-only crossover and analytical 1-pass 4-bit comparison.}
-Table~\ref{tab:paged_decode} times the full six-kernel Stage-1 pipeline, whereas \texttt{b12x}'s \texttt{CuFP8} kernel runs scoring alone. Table~\ref{tab:scorer_only} and Figure~\ref{fig:scorer_only} therefore isolate IsoIndex's scoring path (\texttt{Pass1} through \texttt{BalancedRefine}) against \texttt{b12x} Triton BF16 and \texttt{CuFP8} in a dedicated interleaved session (complete 21-row sweep in Appendix Table~\ref{tab:scorer_only_full}). IsoFast and IsoBal reach parity with \texttt{CuFP8} at 512K active tokens (64K, $B = 8$: $25.0$ vs.\ $24.5\,\mu\text{s}$), pull ahead at 1M tokens ($1.1\times$--$1.3\times$), and reach $57.5$--$58.3\,\mu\text{s}$ at 256K $B = 16$---$2.3\times$ faster than \texttt{CuFP8} ($133.5\,\mu\text{s}$; IsoAcc: $64.8\,\mu\text{s}$, $2.1\times$) and $3.3\times$--$3.4\times$ faster than Triton BF16 ($194.8\,\mu\text{s}$), with matching gains on unseen GovReport ($2.3\times$ vs.\ \texttt{CuFP8}). Analytically, a hypothetical single-pass uniform rotated 4-bit indexer would match \texttt{IsoFast}'s $16.5\text{ B/tok/layer}$ footprint in one kernel without histogram or rectified-Gaussian overhead, making it competitive at short single-request contexts ($L \le 32\text{K}, B = 1$) or compute-bound 64-head DSA; at 256K $B = 16$, however, IsoIndex streams only $9.0$--$9.2\text{ B/tok/layer}$ (including full survivor reloads)---$\approx 1.8\times$ less GDDR7 traffic than a 1-pass 4-bit scan---while refining survivors to 6-bit (\texttt{2+4b}) precision.
+\paragraph{Isolated scorer-only crossover vs.\ \texttt{CuFP8}.}
+Because \texttt{b12x}'s \texttt{CuFP8} kernel runs scoring alone, Figure~\ref{fig:scorer_only} isolates IsoIndex's scoring path (\texttt{Pass1} through \texttt{Pass2 Refine}) against \texttt{b12x} Triton BF16 and \texttt{CuFP8} in one interleaved session (full 21-row grid in Appendix Table~\ref{tab:scorer_only_full}). IsoFast and IsoBal reach parity with \texttt{CuFP8} at 512K active tokens (64K $B = 8$: $25.0$--$25.1$ vs.\ $24.5\,\mu\text{s}$), pull ahead at 1M tokens (64K $B = 16$: $1.13\times$--$1.15\times$; 128K $B = 8$: $1.26\times$--$1.27\times$), and finish 256K $B = 16$ (4.19M tokens) in \textbf{57.7--58.4\,$\mu$s}---\textbf{2.28$\times$--2.31$\times$} faster than \texttt{CuFP8} ($133.1\,\mu\text{s}$; IsoAcc: $64.8\,\mu\text{s}$, $2.05\times$) and \textbf{3.34$\times$--3.38$\times$} faster than Triton BF16 ($194.9\,\mu\text{s}$), with matching $2.26\times$--$2.28\times$ gains on unseen GovReport. Analytically, a hypothetical single-pass uniform rotated 4-bit scanner ($16.5\text{ B/tok/L}$) would save launch overhead at short $B = 1$ contexts, but at 256K $B = 16$ IsoFast/IsoBal stream only $9.0$--$9.2\text{ B/tok/L}$ (including full survivor reloads)---$\approx 1.8\times$ less GDDR7 traffic---while IsoBal refines survivors to 6-bit (\texttt{2+4b}) precision.
 
-\begin{table}[tbp]
-\centering
-\caption{Milestone apples-to-apples isolated scorer-only decode timings ($\mu\text{s/layer}$, 2200\,MHz), excluding query prep, ring commit, and final Top-512 expand for all methods in one interleaved session. Speedup columns report baseline / IsoIndex ($\uparrow$ faster). Full 21-row grid in Appendix Table~\ref{tab:scorer_only_full}.}
-\label{tab:scorer_only}
-\input{tables/table_scorer_only.tex}
-\end{table}
-
-\begin{figure}[tbp]
+\begin{figure}[t]
 \centering
 \isofig{figures/scorer_only_scaling.png}
-\caption{Isolated scorer-only latency vs.\ active token volume $B \times L$ (left; shapes with identical $B \times L$ are averaged across batch sizes) and long-context speedups (right) at 2200\,MHz. IsoFast and IsoBal reach \texttt{CuFP8} parity at 512K tokens and achieve $2.3\times$ speedup at 4.19M tokens.}
+\caption{Isolated scorer-only latency vs.\ active token volume $B \times L$ (left; shapes with identical $B \times L$ averaged) and long-context speedups (right, 2200\,MHz). IsoFast/IsoBal match \texttt{CuFP8} at 512K tokens and reach $2.3\times$ at 4.19M tokens.}
 \label{fig:scorer_only}
 \end{figure}
 
-\paragraph{Symmetric 10-layer QSA memory footprint.}
-Figure~\ref{fig:vram_footprint} (full breakdown in Appendix Table~\ref{tab:vram_footprint}) accounts symmetrically for all 10 QSA layers (main KV $+$ indexer $+$ balancing transforms $+$ raw ring $+$ block tables) plus one shared decode workspace. At 256K $B = 16$, IsoIndex cuts 10-layer indexer VRAM from $2{,}560\text{ MiB}$ to $660\text{ MiB}$ (\texttt{2+2b}, $3.9\times$) and $980\text{ MiB}$ (\texttt{2+4b}, $2.6\times$). Because Qwen4's main NVFP4 KV cache ($576\text{ B/tok/layer}$) dominates total pool size, combined 10L QSA VRAM drops from $82.5\text{ GiB}$ (BF16) and $25.0\text{ GiB}$ (NVFP4) to $23.2$--$23.5\text{ GiB}$ ($3.5\times$--$3.6\times$ vs.\ BF16; $1.1\times$ vs.\ NVFP4), fitting comfortably within a single 96\,GiB GPU's $\approx 28.2\text{ GiB}$ remaining KV budget ($95.6\text{ GiB}$ usable minus $\approx 67.4\text{ GiB}$ model weights and fixed linear-layer state).
+\paragraph{Memory footprint, online append, and 40-layer prefill TTFT.}
+Figure~\ref{fig:vram_footprint} accounts symmetrically for all 10 QSA layers (main KV + indexer + transforms + raw ring + block tables) plus decode workspace (full VRAM, online append, and 40-layer prefill TTFT tables in Appendix Tables~\ref{tab:vram_footprint}, \ref{tab:decode_append}, and~\ref{tab:prefill_ttft}). At 256K $B = 16$, IsoIndex shrinks 10-layer indexer VRAM from $2{,}560\text{ MiB}$ to $660\text{ MiB}$ (\texttt{2+2b}, \textbf{3.88$\times$}) and $980\text{ MiB}$ (\texttt{2+4b}, \textbf{2.61$\times$}), bringing total 10L QSA VRAM from $82.5\text{ GiB}$ (BF16) and $25.0\text{ GiB}$ (NVFP4) down to \textbf{23.2--23.5\,GiB} inside a single 96\,GiB GPU's $\approx 28.2\text{ GiB}$ remaining KV budget. On staggered online decode append (1 of 4 tokens closes a group while 3 append to the raw ring), IsoIndex beats \texttt{b12x} BF16 at $B = 1$ ($2.75$ vs.\ $3.26\,\mu\text{s}$ cold; $1.86$--$1.92$ vs.\ $2.63\,\mu\text{s}$ warm) and matches warm latency at $B \in \{8, 16\}$ ($3.59$--$3.84\,\mu\text{s}$), with cold closing-group loads ($+0.77\,\mu\text{s}$) hidden in decode by the fused commit-and-prep kernel. On full 40-layer unseen GovReport prefill ($z = 1.0$, $400\text{ MiB}$ workspace), IsoIndex matches \texttt{QSA NVFP4} across 8K--128K ($-1.5\%$ to $+0.8\%$) and beats \texttt{QSA NVFP4} at 256K ($24.17$--$24.20$ vs.\ $24.29\text{ s}$, $-0.49\%$ / $-0.37\%$), with smaller persistent 10L memory ($1{,}483$--$1{,}503$ vs.\ $1{,}602\text{ MiB}$), $+0.15$--$0.17\text{ GiB}$ transient peak VRAM ($67.98$--$68.00$ vs.\ $67.83\text{ GiB}$), and isolated 10L \texttt{Pack+Write} taking $6.2$--$6.4\text{ ms}$ ($<0.03\%$ of TTFT, slightly below \texttt{b12x}'s $7.0$--$7.2\text{ ms}$).
 
-\begin{figure}[tbp]
+\begin{figure}[t]
 \centering
 \isofig{figures/vram_footprint.png}
-\caption{Symmetric 10-layer QSA VRAM at $B = 16$: linear-scale 256K pool breakdown into main KV/workspace vs.\ Stage-1 indexer cache against a 1-GPU 96\,GiB KV budget ($\approx 28.2\text{ GiB}$; left), and Indexer-Only scaling across 8K--256K showing $3.88\times$ (\texttt{2+2b}) and $2.61\times$ (\texttt{2+4b}) compression (right).}
+\caption{Symmetric 10-layer QSA VRAM at $B = 16$: 256K pool breakdown against a 1-GPU 96\,GiB KV budget ($\approx 28.2\text{ GiB}$, left) and indexer-only memory across 8K--256K showing $3.88\times$ (\texttt{2+2b}) and $2.61\times$ (\texttt{2+4b}) compression (right).}
 \label{fig:vram_footprint}
 \end{figure}
 
-\subsection{Retrieval Accuracy, Online Append, and Prefill TTFT}
-\label{sec:niah_prefill}
+\subsection{Live 40-Layer Accuracy and Retrieval}
+\label{sec:accuracy}
 
-\paragraph{Free-running 40-layer NIAH and RULER retrieval.}
-Table~\ref{tab:niah_ruler} reports end-to-end per-method greedy generation across 68 scored items (44 trials) on 32K--256K GovReport haystacks drawn in reverse order from the tail of the test split to guarantee zero overlap: Single-Needle NIAH (12 items), Multi-Value 4-Needle NIAH (8 trials $\times$ 4 needles = 32 items), and multi-hop RULER Variable Tracking \citep{hsieh2024ruler} (24 items; 6 per length, where a single flip shifts overall accuracy by $1.5\pp$). Every IsoIndex preset achieves 100\% (44/44) on NIAH-S and NIAH-MV. On RULER-VT, IsoAcc scores 24/24 (68/68 total, 100.0\%), matching \texttt{QSA FP8} and \texttt{QSA NVFP4}, while IsoFast (1 miss at 32K), IsoBal (1 miss at 256K), and native \texttt{QSA BF16} (1 miss at 256K) each score 23/24 (67/68 total, 98.5\%). Forensic replay from a shared \texttt{QSA NVFP4} prefill recovers the single 32K IsoFast miss (1/1) with zero candidate overflow and monotonic 10-layer recall (Appendix~\ref{app:protocol}), pointing to greedy multi-hop sensitivity---comparable to native \texttt{QSA BF16}'s single miss at 256K---rather than indexing error.
+Table~\ref{tab:live_accuracy} and Figure~\ref{fig:kl_divergence} evaluate live 40-layer decoding across 33 non-overlapping unseen GovReport spans from 8K to 256K ($n = 6,6,6,5,5,5$ spans; 63 scored transitions/span, 2,079 total; per-length breakdown in Appendix Table~\ref{tab:live_accuracy_full}; baseline \texttt{QSA BF16} PPL dips to $3.01$ at 64K vs.\ $6.45$ at 32K and $8.15$ at 256K because spans are disjoint). With BF16 main KV, IsoIndex matches \texttt{QSA FP8} ($10.4$--$11.5$ vs.\ $10.5 \times 10^{-3}\text{ nats/tok}$ pooled KL; $\sim 96\%$ Top-1). Paired with NVFP4 main KV, all three presets are statistically indistinguishable from native \texttt{QSA NVFP4} (paired $\Delta\mathrm{KL} \le +0.59 \times 10^{-3}$, $|t| \le 0.65$; $\Delta\mathrm{PPL} \in [-0.04, -0.02]$). Per-span MoE variance is noticeable at 128K ($n = 5$, where NVFP4-paired tiers sit $+2.9$ to $+7.2 \times 10^{-3}$ above \texttt{QSA NVFP4}\kern-0.06em), whereas direct GPU Stage-1 fidelity across all lengths (96 queries/split, Table~\ref{tab:selection_fidelity}) is strictly monotonic ($\text{IsoFast} < \text{IsoBal} < \text{IsoAcc}$), with $99.3\%$--$99.8\%$ \texttt{Certain} precision at $z = 1.0$ ($99.9\%$--$100.0\%$ at $z = 1.5$) and $0.0\%$ shared-memory radix overflow for IsoFast/IsoBal.
 
-\begin{table}[tbp]
+On free-running 40-layer retrieval over disjoint reverse-GovReport haystacks at 32K--256K (Table~\ref{tab:niah_ruler}, 68 items across 44 trials), every IsoIndex preset scores \textbf{100\%} on Single-Needle (12/12) and 4-Needle Multi-Value NIAH (32/32). On multi-hop RULER Variable Tracking (24 items), IsoAcc scores 24/24 (68/68 total), while IsoFast (1 miss at 32K), IsoBal (1 miss at 256K), and native \texttt{QSA BF16} (1 miss at 256K) each score 23/24 (67/68, 98.5\%). Forensic replay from a shared \texttt{QSA NVFP4} prefill recovers the 32K IsoFast miss (1/1) with zero overflow and monotonic 10-layer recall, indicating greedy multi-hop sensitivity rather than an indexing miss.
+
+\begin{table}[t]
 \centering
-\caption{Free-running 40-layer NIAH and RULER retrieval accuracy across 32K--256K (68 scored items across 44 trials: 12 NIAH-S, 8 NIAH-MV $\times$ 4 needles, 24 RULER-VT; end-to-end per-method prefill and greedy decode).}
+\caption{Live 40-layer GovReport LM accuracy pooled across 8K--256K ($n = 33$ unseen spans, 2,079 transitions; reference \texttt{QSA BF16} PPL is $5.88$ pooled, $8.15$ at 256K). Paired $\Delta\mathrm{KL}$ and $t$-stat compare span-by-span against \texttt{QSA NVFP4}.}
+\label{tab:live_accuracy}
+\input{tables/table_live_accuracy.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\isofig{figures/kl_divergence.png}
+\caption{Live 40-layer GovReport KL divergence vs.\ \texttt{QSA BF16} across 8K--256K (mean $\pm$ SE). Left: IsoIndex + BF16 main KV vs.\ \texttt{QSA FP8}. Right: IsoIndex + NVFP4 main KV closely tracks native \texttt{QSA NVFP4}.}
+\label{fig:kl_divergence}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Free-running 40-layer NIAH and RULER-VT accuracy across 32K--256K (68 scored items across 44 trials: 12 NIAH-S, 8 NIAH-MV $\times$ 4 needles, 24 RULER-VT; independent per-method prefill and greedy decode).}
 \label{tab:niah_ruler}
 \input{tables/table_niah_ruler.tex}
 \end{table}
 
-\paragraph{Online decode append and 40-layer prefill TTFT.}
-During continuous-batching decode ($r = 4$), 1 of every 4 tokens closes and packs a key group while the other 3 append to the raw key ring (staggered online append; full breakdown in Appendix Table~\ref{tab:decode_append}). On staggered append, IsoIndex beats \texttt{b12x} BF16 at $B = 1$ ($2.7$--$2.8$ vs.\ $3.2\,\mu\text{s}$ cold; $1.9$ vs.\ $2.6\,\mu\text{s}$ warm) and matches \texttt{b12x} warm at $B \in \{8, 16\}$ ($3.6$--$3.8\,\mu\text{s}$), while cold closing-group transform loads ($+0.5$--$1.0\,\mu\text{s}$) are hidden in full decode by the fused commit-and-prep kernel.
+\subsection{Ablations and High-Head-Count Roofline}
+\label{sec:ablations}
 
-On 40-layer unseen GovReport prefill ($z = 1.0$; full 8K--256K breakdown including \texttt{QSA BF16}, \texttt{QSA FP8}, tensor-core \texttt{QSA FP8-TC}, and \texttt{QSA NVFP4} in Appendix Table~\ref{tab:prefill_ttft}), IsoIndex achieves parity with \texttt{QSA NVFP4}. Under the default $128\text{ MiB}$ scratch cap, it uses slightly less peak VRAM across 64K--256K ($67.7$ vs.\ $67.8\text{ GiB}$ at 256K) while staying within $+0.3\%$ of 256K TTFT ($24.36$--$24.37$ vs.\ $24.30\text{ s}$), amortized within 53--63 stock (or 284--342 unsorted) decode tokens. Raising the scratch cap to $400\text{ MiB}$ trims 256K TTFT to $-0.4\%$--$-0.5\%$ below \texttt{QSA NVFP4} ($24.19$--$24.20$ vs.\ $24.30\text{ s}$) for $+0.2\text{ GiB}$ of transient peak VRAM. Isolated 10-layer \texttt{Pack+Write} takes $6.2$--$6.4\text{ ms}$ at 256K ($<0.03\%$ of TTFT), slightly below \texttt{b12x} ($7.0$--$7.2\text{ ms}$) due to flat contiguous prefill writes.
+Table~\ref{tab:ablation_gauge} and Figure~\ref{fig:ablation_all} isolate each component in exact FP32 simulation on 64K eval streams and 256K unseen GovReport (full calibration, $z$-Pareto, and offline-vs.-online tables in Appendix Tables~\ref{tab:ablation_bs}--\ref{tab:ablation_calibration}):
+\begin{itemize}
+  \item \textbf{Centering and covariance balancing:} Adding \texttt{FWHT-128} (\texttt{A1}) restores unit $e_2$ calibration ($1.07 \to 0.99$), validating the zero-storage $e_2 = 0.3428\,s_2$ law. Stacking NoPE centering (\texttt{A2}), diagonal scaling (\texttt{A3}), and full $64\times 64$ covariance balancing (\texttt{A4}) monotonically cuts error and survivors at every step. Relative to plain Hadamard (\texttt{A1}) on 256K GovReport, full balancing cuts the NoPE distortion product $3.0\times$ and Pass-1 RMSE by \textbf{37.1\%} ($0.692 \to 0.435$), shrinks survivors \textbf{1.79$\times$} ($4.97\% \to 2.78\%$), and lifts $\mathrm{Recall@512}$ by $+1.4\pp$ (\texttt{2+4b}) and $+3.4\pp$ (\texttt{2+2b}).
+  \item \textbf{Cross-head variance vs.\ mean/kink corrections:} On 4-head Qwen4 QSA, cross-head covariance is the main screening lever: because QSA heads are mildly anti-correlated, assuming independent heads overestimates $\sigma_S$ ($z\text{-Std} = 0.928$--$0.945$) and inflates survivors by $13\%$--$15\%$ ($3.14\%$ vs.\ $2.78\%$ at 256K). By contrast, rectified-Gaussian mean debiasing and the diagonal kink term $\beta_h^2$ shift QSA recall by $\le 0.03\pp$ and survivors by $\le 0.08\pp$, while cutting negative score bias $2.0\times$--$4.4\times$ ($-0.048 \to -0.011$ at 256K) and tightening kink-band ($|t_h|<1$) $z$-Std from $1.035$ to $1.009$.
+  \item \textbf{Zero-calibration online \texttt{Chunk-0} fitting:} Figure~\ref{fig:ablation_all} (right) shows that offline calibration is optional: fitting the balancing transform on-the-fly from the first 8K tokens of the target GovReport document matches 64K offline MultiHop-RAG within $0.04\pp$ $\mathrm{Recall@512}$ ($97.37\%$ vs.\ $97.41\%$, lower BF16-KV RL2 $0.0062$ vs.\ $0.0066$), taking just \textbf{43 ms} on GPU ($0.18\%$ of 256K TTFT).
+\end{itemize}
 
-% ============================================================================
-\section{Diagnostics and Ablations on Qwen4}
-\label{sec:diagnostics}
-% ============================================================================
-
-To isolate each algorithmic component in exact FP32 continuous-threshold simulation, Tables~\ref{tab:ablation_gauge}, \ref{tab:ablation_calibration}, and Appendix Tables~\ref{tab:ablation_bs}--\ref{tab:ablation_z_pareto} evaluate 64K MultiHop-RAG+GovReport evaluation streams and 256K unseen GovReport. Direct GPU kernel selection fidelity across 8K--256K appears in Appendix Table~\ref{tab:selection_fidelity} (96 queries/split, giving $2.8\%$ uniform and $3.0\%$ GovReport survivors at 256K for IsoBal vs.\ $2.8\%$ in FP32 simulation, as conservative FP16 histogram bin edges slightly widen $[L_g, U_g]$ and lift recall from $97.4\%$ to $97.5\%$). Across every split, GPU selection fidelity is strictly monotonic ($\text{IsoFast} < \text{IsoBal} < \text{IsoAcc}$), \texttt{Certain} precision stays at $99.3\%$--$99.8\%$ ($z = 1.0$) and $99.9\%$--$100.0\%$ ($z = 1.5$), and IsoFast/IsoBal stay entirely within the 4,096-candidate shared-memory fast path ($0.0\%$ overflow).
-
-\paragraph{Ablation A: Covariance-balancing waterfall.}
-In Table~\ref{tab:ablation_gauge} and Figure~\ref{fig:ablation_gauge_bs} (left), unrotated keys (\texttt{A0}) underestimate residual spread ($e_2\text{ Ratio} = 1.07$), yielding overly narrow intervals on 64K Eval ($17.0\%$ survivors) at lower recall. Adding \texttt{FWHT-128} (\texttt{A1}) immediately restores unit $e_2$ calibration ($0.99$), validating coordinate Gaussianization and the zero-storage $e_2 = 0.3428\,s_2$ law; from \texttt{A1} through \texttt{A4}, every balancing stage monotonically lowers Pass-1 RMSE, reduces survivors, and raises recall on both 64K and 256K. Relative to DeepSeek-V3.2's uncentered plain Hadamard (\texttt{A1}) on 256K GovReport, the full centered balancing transform (\texttt{A4}) lowers the NoPE distortion product $\mathcal{P}_{\text{NoPE}}$ by $3.0\times$ ($7{,}978 \to 2{,}675$) and Pass-1 score RMSE by 37.1\% ($0.692 \to 0.435$), cuts survivors from $5.0\%$ to $2.8\%$ ($1.8\times$ less Pass-2 work), and raises $\mathrm{Recall@512}$ by $+1.4\pp$ on \texttt{2+4b} and $+3.4\pp$ on \texttt{2+2b} (outperforming diagonal per-channel scaling \texttt{A3} by removing off-diagonal NoPE anisotropy).
-
-\begin{table}[tbp]
+\begin{table}[t]
 \centering
-\caption{Ablation~A: Covariance-balancing waterfall (\texttt{A0}--\texttt{A4}) at $z = 1.0$ on 64K Eval and 256K unseen GovReport, pairing \texttt{2+2b} and \texttt{2+4b} side-by-side since both share identical Pass-1 behavior. \texttt{A3 +Diag.\ Scale} applies diagonal per-channel $Q/K$ scaling without off-diagonal NoPE mixing; $e_2$ Ratio is empirical residual RMS divided by $0.3428\,s_2$; $\mathcal{P}_{\text{NoPE}}$ and $\mathcal{P}_{\text{Full}}$ report the Section~\ref{sec:gauge} distortion products.}
+\caption{Covariance-balancing ablation (\texttt{A0}--\texttt{A4}, $z = 1.0$) on 64K Eval and 256K unseen GovReport, pairing \texttt{2+2b} and \texttt{2+4b} (identical Pass~1). $e_2$ Ratio is empirical residual RMS divided by $0.3428\,s_2$.}
 \label{tab:ablation_gauge}
 \input{tables/table_ablation_gauge.tex}
 \end{table}
 
-\paragraph{Ablation B: Rectified-Gaussian calibration.}
-Figure~\ref{fig:ablation_gauge_bs} (right) and Appendix Tables~\ref{tab:ablation_bs}--\ref{tab:ablation_z_pareto} isolate expectation debiasing (\texttt{B0} pairs naive $\mathrm{ReLU}(\hat{\mu}_h)$ with the full Gram+Kink variance), cross-head Gram covariance (\texttt{B1} omits off-diagonal Gram and kink terms), the diagonal kink-excess term (\texttt{B2}), and the complete $z \in \{0.50 \dots 2.00\}$ Pareto frontier (reporting both overall $\mathrm{Recall@512}$ and \texttt{Sharp-10 Rec.\kern-1.5pt}, recall on the top 10\% sharpest queries ranked by top-512 mean / overall mean score). On 4-head Qwen4 QSA, \textbf{cross-head covariance} is the primary practical driver of screening efficiency: because Qwen4 heads are mildly anti-correlated, ignoring cross-head covariance (\texttt{B1}) overestimates $\sigma_S$ ($z\text{-Std} = 0.93$--$0.95 < 1$) and inflates survivors by $13\%$--$15\%$. By contrast, expectation debiasing and the diagonal kink term (\texttt{B0}/\texttt{B2} vs.\ \texttt{B3}) shift QSA $\mathrm{Recall@512}$ by $\le 0.03\pp$ and survivors by $\le 0.08\pp$; their primary role is statistical calibration---cutting negative bias $2.0\times$ on 64K and $4.4\times$ on 256K GovReport ($-0.048 \to -0.011$) and correcting kink-band under-dispersion ($|t_h| < 1$, $\sim 47\%$ of groups) from $z\text{-Std} = 1.03$ (\texttt{B2}) to $1.01$ (\texttt{B3})---which becomes essential as head count scales to 64-head DSA.
-
-\begin{figure}[tbp]
+\begin{figure}[t]
 \centering
-\isofig{figures/ablation_gauge_and_bs.png}
-\caption{Component ablations on 256K unseen GovReport (\texttt{2+4b}, $z = 1.0$): covariance-balancing waterfall cutting Pass-1 RMSE 37.1\% and survivors $1.79\times$ vs.\ plain Hadamard (left), and rectified-Gaussian calibration restoring unit $z\text{-Std}$ inside the kink band while cutting mean score bias $4.4\times$ (right; full 64K and 256K numbers in Appendix Table~\ref{tab:ablation_bs}).}
-\label{fig:ablation_gauge_bs}
+\isofig[0.92\textwidth]{figures/ablation_gauge_and_bs.png}
+\caption{256K unseen GovReport ablations (\texttt{2+4b}, $z = 1.0$): centering and covariance balancing cut Pass-1 RMSE 37.1\% and survivors $1.79\times$ vs.\ plain Hadamard (left), while zero-calibration online \texttt{Chunk-0} fitting (43 ms) matches 64K offline MultiHop-RAG (right).}
+\label{fig:ablation_all}
 \end{figure}
 
-\paragraph{Ablation C: Offline calibration vs.\ zero-calibration online \texttt{Chunk-0}.}
-Table~\ref{tab:ablation_calibration} tests whether offline calibration is needed at all by comparing MultiHop-RAG balancing transforms (4K--64K tokens) against zero-calibration online causal transforms fit on-the-fly from the first 4K or 8K tokens of the target GovReport document itself. Online causal \texttt{Chunk-0 8K} matches 64K offline MultiHop-RAG within $0.04\pp$ $\mathrm{Recall@512}$ ($97.4\%$ vs.\ $97.4\%$) at lower \texttt{RL2 (BF16 Main KV)} ($0.0062$ vs.\ $0.0066$), while 10-layer GPU eigendecomposition takes only $\sim 43\text{ ms}$ ($0.18\%$ of 256K prefill TTFT).
-
-\begin{table}[tbp]
-\centering
-\caption{Ablation~C: Offline MultiHop-RAG calibration vs.\ zero-calibration online causal \texttt{Chunk-0} fitting on 256K GovReport (\texttt{2+4b}, $z = 1.0$). \texttt{K-Only} sets $\Sigma_Q = I$ to whiten keys from Chunk-0 keys alone without query statistics. Ten-layer GPU fitting takes $43.58\text{ ms}$ (4K) or $43.38\text{ ms}$ (8K), equal to $0.18\%$ of 256K prefill TTFT.}
-\label{tab:ablation_calibration}
-\input{tables/table_ablation_calibration.tex}
-\end{table}
+\paragraph{Roofline note: scaling to 64-head signed DSA.}
+Because 671B DeepSeek-V3.2 exceeds single-GPU memory, we also test our 64-head signed-weight DSA kernel on \textbf{synthetic controlled-geometry inputs} ($H_I \in \{4, 16, 32, 64\}$, $r = 1$, $K = 2{,}048$, signed weights; using a zero-overhead $R = 32$ tensor-core sketch of the factored variance norm \eqref{eq:rect_var} for $H_I \ge 32$, Appendix~\ref{app:impl}; full figure and tables in Appendix~\ref{app:dsa}). Algorithmically, centering and covariance balancing matter even more at 64 heads---lifting $\mathrm{Recall@2048}$ by \textbf{+17.1\pp} ($75.3\% \to 92.4\%$) and cutting survivors \textbf{3.3$\times$} ($38.2\% \to 11.5\%$) vs.\ plain Hadamard---while cross-head covariance fixes positive-correlation variance miscalibration ($z$-Std grows to $3.22$--$5.46$ at $H_I = 64$ under independent variance---$1.35$--$5.46$ across $H_I = 4\dots 64$---and drops to $1.02$--$1.04$ across all $H_I = 4\dots 64$ with cross-head covariance). Hardware-wise, however, raising $H_I$ by $16\times$ shifts Pass~1 across workstation SM120's roofline: Qwen4 QSA ($H_I = 4$) has only $30.1\text{ FLOPs/B}$ arithmetic intensity (deeply memory-bound $\Rightarrow 2.3\times$ over FP8), whereas 64-head DSA reaches $481.9 + 120.5 = 602.4\text{ TC FLOPs/B}$ plus $28.2\text{ FP32 ALU ops/B}$ (vs.\ $124.1\text{ FLOPs/B}$ for raw FP8 at $1.35\text{ TB/s}$). On workstation SM120 across 9 shapes (64K--256K, $B \in \{1,8,16\}$), our optimized IsoIndex-DSA \texttt{2+2b} kernel therefore runs at \textbf{0.74$\times$--0.96$\times$} raw FP8 scorer speed ($427.0$ vs.\ $409.4\,\mu\text{s}$ at 256K $B = 16$, within $4.3\%$; full Stage~1 $459.8\,\mu\text{s}$, $0.89\times$ vs.\ raw FP8 scorer) while cutting indexer VRAM \textbf{2.0$\times$} ($66$ vs.\ $132\text{ B/tok/L}$) and Pass-1 traffic \textbf{3.9$\times$} ($34\text{ B/tok/L}$). Datacenter Blackwell SM100's higher tensor-core ops-per-byte plus packed FP16/BF16 ALU evaluation of \eqref{eq:rect_mean}--\eqref{eq:rect_var} should push 64-head DSA cleanly past $1\times$ FP8 speed.
 
 % ============================================================================
-\FloatBarrier
-\section{Synthetic 64-Head DeepSeek-V3.2 DSA Generalization and Roofline}
-\label{sec:dsa}
+\section{Related Work, Limitations, and Conclusion}
+\label{sec:closing}
 % ============================================================================
 
-Because full 671B DeepSeek-V3.2 inference exceeds single-GPU workstation memory, we validate IsoIndex's 64-head signed-weight DSA extension on \textbf{synthetic controlled-geometry inputs} (not pretrained weights) matching the exact DeepSeek-V3.2 DSA operator ($H_I \in \{4, 16, 32, 64\}$, $d_I = 128$, $d_{\text{rot}} = 64$, LayerNorm(128) keys, $r = 1$, $K = 2{,}048$, positive or signed head weights). Kernel specializations---including signed log-linear histograms, a zero-overhead $R = 32$ Fast Johnson--Lindenstrauss Transform (FJLT) tensor-core sketch of the factored variance norm for $H_I \ge 32$, and software-pipelined SM120 Pass-1/Filter/TopK kernels---are detailed in Appendix~\ref{app:impl}, and full numerical tables appear in Appendix Tables~\ref{tab:dsa_head_scaling}--\ref{tab:dsa_latency}.
+\paragraph{Related work.}
+Dense KV quantization handles outliers via grouping (KIVI, \citealp{liu2024kivi}; KVQuant, \citealp{hooper2024kvquant}) or orthogonal rotations (QuaRot, \citealp{ashkboos2024quarot}; SpinQuant, \citealp{liu2025spinquant}; QJL, \citealp{zandieh2025qjl}; TurboQuant, \citealp{zandieh2026turboquant}; Block-GTQ, \citealp{liang2026blockgtq}), while IsoCast \citep{fiumano2026isocast} pairs online $Q/K$ scaling, nested 2+2-bit keys, and local tier routing for dense softmax attention. Native sparse attention---led by DeepSeek NSA/DSA \citep{yuan2025nsa,deepseek2025v32} and Qwen4 QSA---trains a dedicated ReLU indexer alongside fast IO kernels like FlashAttention-2 \citep{dao2024flashattention2} and FlashInfer \citep{ye2025flashinfer} (complementing training-free dense filters like Quest, \citealp{tang2024quest}, and Multipole, \citealp{hooper2025multipole}). Concurrent 2026 indexer accelerations are orthogonal or complementary: cross-layer index reuse (IndexCache, \citealp{bai2026indexcache}) skips layers and composes multiplicatively with IsoIndex; head pruning/routing (MISA, \citealp{zhou2026misa}; ResMiSA, \citealp{zhou2026resmisa}) trims query-head FLOPs on 64-head DSA without reducing $O(L)$ key bandwidth; and cluster-mean pooling (HISA, \citealp{xu2026hisa}; AttentionIndex, \citealp{park2026attentionindex}; MappedAttention, \citealp{ye2026mappedattention}) risks cancelling needles inside averaged blocks ($\mathrm{ReLU}(\langle q_h, \bar{k}_c\rangle) \le \frac{1}{|c|}\sum_{i\in c}\mathrm{ReLU}(\langle q_h, k_i\rangle)$) and forces refining whole clusters, whereas IsoIndex scores every individual key group at 2 bits.
 
-Across $H_I \in \{4, 16, 32, 64\}$ (Figure~\ref{fig:dsa_validation} left, Table~\ref{tab:dsa_head_scaling}), the GPU kernel (using the $R = 32$ FJLT sketch for $H_I \ge 32$) maintains $92.1\%$--$92.5\%$ $\mathrm{Recall@2048}$ at $10.8\%$--$17.1\%$ survivors while diagnostic exact 128D Gram+Kink variance holds $z\text{-Std} = 1.02$--$1.04$ (slightly above $1.0$ because Proposition~\ref{prop:bachelier-stein} omits positive $n \ge 2$ cross-head Hermite terms under strong positive correlation). Because our synthetic DSA queries share a common latent component across heads while signed weights carry a positive mean ($\approx 75\%$ positive, $\approx 25\%$ negative, mimicking DeepSeek-V3.2's learned head weights), cross-head covariance $\sum_{i \neq j} w_i w_j \Phi_i \Phi_j G_{ij} > 0$ grows strongly with $H_I$, causing independent-head variance to underestimate dispersion ($z\text{-Std} = 1.35$--$5.46 > 1$, including $3.22$ at \texttt{H64 signed})---the exact opposite sign of Qwen4 QSA in Section~\ref{sec:diagnostics} ($z\text{-Std} = 0.93$--$0.95 < 1$). Capturing full cross-head covariance restores unit calibration in both regimes, and rectified-Gaussian debiasing reduces negative bias $1.5\times$--$5.0\times$ across \texttt{H4}, \texttt{H16}, and \texttt{H64} (details on the 8-query \texttt{H32} draw in Table~\ref{tab:dsa_head_scaling}). On 64-head signed DSA (Table~\ref{tab:dsa_gauge_64h}), IsoIndex's centered balancing transform lifts $\mathrm{Recall@2048}$ by $+17.1\pp$ ($75.3\% \to 92.4\%$) and cuts survivors $3.3\times$ ($38.2\% \to 11.5\%$) relative to DeepSeek-V3.2's uncentered plain Hadamard.
+\paragraph{Limitations.}
+(1) \emph{Short single-request floor:} At 8K--32K $B = 1$, six-kernel launch overhead leaves unsorted \texttt{b12x} slightly faster (crossover at 64K $B = 1$, and $\ge 512\text{K}$ active tokens vs.\ \texttt{CuFP8}); implementing a dedicated 1-pass 4-bit kernel for short contexts and 64-head DSA remains useful future work.
+(2) \emph{Prefill scratch:} Beating \texttt{QSA NVFP4} TTFT at 256K ($-0.4\%$ to $-0.5\%$) uses a $400\text{ MiB}$ transient prefill scratch buffer ($+0.15$--$0.17\text{ GiB}$ peak VRAM despite lower persistent pool memory).
+(3) \emph{Kernel feature scope:} Our CuTeDSL kernels target 1D RoPE, 1-token/request decode, unsorted top-512 ties, and single-GPU execution, whereas stock \texttt{b12x} also supports deterministic tie-breaking, M-RoPE, speculative verification, and distributed context parallelism.
+(4) \emph{Evaluation scope:} Pretrained timings measure 10/40 QSA layers on Qwen4-35B-A3B (with 2-doc replication onto 16 shuffled page sets at 128K/256K $B = 16$) rather than full 40-layer TPOT; 128K LM uses $n = 5$ spans; and 64-head DSA uses synthetic inputs (evaluating diagnostic $z$-Std in exact 128D FP32 rather than on the $R = 32$ sketch) on workstation SM120.
 
-\begin{figure}[tbp]
-\centering
-\isofig{figures/dsa_64h_validation.png}
-\caption{Synthetic 64-head DSA validation: diagnostic exact 128D head-scaling variance calibration across $H_I \in \{4, 16, 32, 64\}$ on a log head-count axis (left; GPU kernel uses the $R = 32$ FJLT sketch for $H_I \ge 32$) and 9-point workstation SM120 decode latency comparing raw FP8 DSA scorer against IsoIndex-DSA \texttt{2+2b} scorer-only and full Stage~1, annotated with FP8 / Iso speed ratios ($\uparrow$, right). Full tables in Appendix Tables~\ref{tab:dsa_head_scaling}--\ref{tab:dsa_latency}.}
-\label{fig:dsa_validation}
-\end{figure}
-
-\paragraph{SM120 roofline boundary.}
-Figure~\ref{fig:dsa_validation} (right) and Appendix Table~\ref{tab:dsa_latency} map the hardware roofline separating QSA from 64-head DSA on workstation SM120. At $H_I = 4$ (QSA), Pass-1 forward logit MMA intensity is only $2 \cdot 4 \cdot 128 / 34 = 30.1\text{ FLOPs/B}$, deep in the memory-bandwidth-bound regime where cutting bytes yields $2.3\times$ scorer-only speedup over FP8. Raising $H_I$ by $16\times$ elevates Pass-1 forward logit MMA intensity to $481.9\text{ FLOPs/B}$, plus $+120.5\text{ FLOPs/B}$ for the $R = 32$ sketch ($602.4\text{ TC FLOPs/B}$ total) and $28.2\text{ FP32 ALU ops/B}$ for 64 rectified-Gaussian evaluations---placing 64-head DSA at workstation SM120's compute ridge point, whereas the raw FP8 scorer sits at $124.1\text{ FLOPs/B}$ with zero variance pass ($1.34\text{ TB/s}$ realized). On workstation SM120, our optimized IsoIndex-DSA \texttt{2+2b} pipeline (Appendix~\ref{app:impl}) reaches $0.75\times$--$0.96\times$ raw FP8 scorer speed across all 9 shapes: at 256K $B = 16$, scorer-only latency is $429.1\,\mu\text{s}$ vs.\ $412.9\,\mu\text{s}$ for FP8 ($0.96\times$, within $3.9\%$ of raw FP8), and full Stage~1 completes in $451.9\,\mu\text{s}$ ($0.91\times$, $1.23\text{ TB/s}$ FP8-equivalent). Thus on workstation SM120, IsoIndex-DSA delivers $2.0\times$ FP8 VRAM compression ($66.0$ vs.\ $132.0\text{ B/tok/layer}$) and $3.9\times$ Pass-1 traffic reduction ($34.0\text{ B/tok/layer}$) at near-parity latency; on datacenter Blackwell SM100, higher FP8 tensor-core ops-per-byte paired with packed FP16/BF16 ALU evaluation of the rectified-Gaussian polynomial should push 64-head DSA cleanly past $1\times$ FP8 speed.
-
-% ============================================================================
-\FloatBarrier
-\section{Related Work}
-\label{sec:related}
-% ============================================================================
-
-\paragraph{Dense KV-cache quantization and rotation.}
-Sub-8-bit KV compression mitigates outliers via axis-specific grouping, as in KIVI \citep{liu2024kivi} and KVQuant \citep{hooper2024kvquant}, or via orthogonal transforms that Gaussianize coordinates prior to quantization, including QuaRot \citep{ashkboos2024quarot}, SpinQuant \citep{liu2025spinquant}, QJL \citep{zandieh2025qjl}, TurboQuant \citep{zandieh2026turboquant}, and Block-GTQ \citep{liang2026blockgtq}. IsoCast \citep{fiumano2026isocast} combines dual-gauge rotation, nested 2+2-bit quantization, Esscher logit debiasing, and local cell-level stopping for dense softmax attention. IsoIndex adapts this coarse-to-fine paradigm to native ReLU-indexed sparse attention, replacing Esscher tilting over dense value caches with a full $64 \times 64$ Bures--Wasserstein NoPE transform, zero-storage FP8-snapped bit-planes, and rectified-Gaussian order-statistic screening while delegating Stage-2 gather to any native main KV format.
-
-\paragraph{Native sparse attention.}
-IO-aware kernels such as FlashAttention-2 \citep{dao2024flashattention2} and FlashInfer \citep{ye2025flashinfer} accelerate dense and paged attention, while training-free page filters like Quest \citep{tang2024quest} and Multipole Attention \citep{hooper2025multipole} approximate dense attention with bounding boxes or centroids. Native sparse architectures instead train a dedicated single-KV-head ReLU indexer end-to-end, led by DeepSeek NSA \citep{yuan2025nsa}, DeepSeek-V3.2 DSA \citep{deepseek2025v32}, Qwen4 QSA, GLM-5, and Kimi K3.1. Compressing and screening the Stage-1 indexer without altering the trained scoring operator is strictly orthogonal to main KV compression.
-
-\paragraph{Concurrent 2026 sparse-indexer accelerations.}
-Recent work accelerates native sparse indexers in complementary ways. Cross-layer reuse methods such as IndexCache \citep{bai2026indexcache} (deployed as IndexShare in GLM-5.2) skip Stage-1 indexing on selected layers by reusing adjacent layers' top-$K$ indices; IsoIndex accelerates each indexed layer independently and composes multiplicatively with cross-layer skipping. Head-routing methods such as MISA \citep{zhou2026misa} and ResMiSA \citep{zhou2026resmisa} prune or route subsets of index query heads to lower FLOPs on high-head-count DSA, leaving $O(L)$ key-cache memory bandwidth untouched. Finally, hierarchical and cluster-mean pooling methods such as HISA \citep{xu2026hisa}, AttentionIndex \citep{park2026attentionindex}, and MappedAttention \citep{ye2026mappedattention} screen blocks via pooled key centroids. Under ReLU scoring, however, averaging keys inside a cluster lets opposing tokens cancel an isolated needle (by Jensen's inequality, $\mathrm{ReLU}(\langle q_h, \bar{k}_c\rangle) \le \frac{1}{|c|}\sum_{i\in c}\mathrm{ReLU}(\langle q_h, k_i\rangle)$), and refining a hit forces reading every other token in that cluster. IsoIndex avoids both by scoring every individual key group at 2-bit resolution and refining only exact boundary-ambiguous groups.
-
-% ============================================================================
-\section{Limitations}
-\label{sec:limitations}
-% ============================================================================
-
-At short single-request contexts where total indexer traffic does not amortize a six-kernel launch sequence (8K--32K $B = 1$), unsorted \texttt{b12x} remains slightly faster than IsoIndex, with IsoFast/IsoBal crossing over at 64K $B = 1$ and isolated scorer-only parity against \texttt{CuFP8} occurring at $\ge 512\text{K}$ active tokens. While Section~\ref{sec:decode} analytically contrasts IsoIndex against a single-pass rotated 4-bit indexer ($\sim 1.8\times$ higher memory traffic at 256K $B = 16$), implementing and benchmarking a dedicated 1-pass 4-bit kernel across short contexts and DSA remains useful future work.
-
-During chunked prefill, the default $128\text{ MiB}$ scratch cap keeps peak allocated VRAM below \texttt{QSA NVFP4} across 64K--256K at $+0.3\%$ 256K TTFT; beating \texttt{QSA NVFP4} prefill at 256K from token~0 requires raising transient scratch to $400\text{ MiB}$ ($+0.15$--$0.17\text{ GiB}$ peak VRAM).
-
-Our CuTeDSL kernels target 1D scalar RoPE, 1-token/request decode, unsorted top-512 tie handling (omitting \texttt{stabilize\_\allowbreak topk}), and single-GPU execution without distributed context parallelism (DCP), whereas stock \texttt{b12x.\allowbreak attention.\allowbreak qsa.\allowbreak run} also supports deterministic tie-breaking, 3-axis multimodal RoPE (M-RoPE), speculative verification, and DCP.
-
-Finally, all pretrained results evaluate \texttt{Qwen4-35B-A3B}, measuring 10/40 QSA-layer decode (with 2-document replication onto 16 shuffled page sets at 128K/256K $B = 16$) rather than full 40-layer decode time per output token (TPOT) including the 30 Gated DeltaNet and MoE layers. Live 128K evaluation uses $n = 5$ spans, and our NIAH/RULER suite spans 68 total items (24 RULER-VT). Our 64-head signed DSA study uses synthetic inputs rather than pretrained DeepSeek-V3.2 weights, evaluates diagnostic $z\text{-Std}$ in exact 128D FP32 rather than on the $R = 32$ FJLT sketch, and sits near workstation SM120's compute ridge ($0.75\times$--$0.96\times$ raw FP8 scorer speed). Full 40-layer decode TPOT, direct FJLT-sketched $z\text{-Std}$, and pretrained DeepSeek-V3.2 evaluation on datacenter SM100 (with packed FP16/BF16 rectified-Gaussian ALU) remain follow-on work.
-
-% ============================================================================
-\section{Conclusion}
-\label{sec:conclusion}
-% ============================================================================
-
-IsoIndex breaks the $O(L)$ Stage-1 indexer bandwidth wall of native ReLU-indexed sparse attention without training, eviction, or cluster-mean pooling. By centering and covariance-balancing keys before Hadamard rotation, Pass-1 quantization error becomes isotropic Gaussian---enabling an FP8-snapped 2-bit scan with closed-form rectified-Gaussian bounds that prunes $\sim 97\%$ of 256K key groups before conditional refinement. On Qwen4-35B-A3B (Blackwell SM120), this cuts indexer VRAM up to $3.9\times$, surpasses the physical 100\%-GDDR7 FP8 bandwidth floor at 256K $B = 16$ ($3.3\times$ faster than unsorted BF16 and $2.3\times$ scorer-only over FP8), and preserves live 40-layer language-modeling, retrieval, and prefill performance. Extending the same formulation to synthetic 64-head signed DSA lifts recall by $+17.1\pp$ over plain Hadamard and reaches within $3.9\%$ of raw FP8 scorer speed at $2\times$ smaller VRAM, mapping out where sub-4-bit indexing transitions from memory-bound QSA to compute-limited high-head-count DSA.
+\paragraph{Conclusion.}
+IsoIndex breaks the $O(L)$ Stage-1 indexer bandwidth wall of native sparse attention without training, eviction, or cluster-mean pooling. Centering and balancing $Q/K$ covariances before \texttt{FWHT-128} turns 2-bit quantization error into predictable Gaussian noise, enabling an FP8-snapped 2-bit scan with closed-form score intervals that skips $\sim 97\%$ of 256K keys before refinement. On Qwen4-35B-A3B (Blackwell SM120), IsoIndex cuts indexer VRAM up to $3.9\times$, beats the physical 100\%-GDDR7 FP8 floor at 256K $B = 16$ ($3.3\times$ over unsorted BF16; $2.3\times$ scorer-only over FP8), and matches native NVFP4 accuracy, retrieval, and prefill speed---while our synthetic 64-head DSA roofline pins down exactly where 2-bit indexing transitions from memory-bound QSA to compute-bound high-head-count DSA.
 
 \clearpage
 \renewcommand{\bibsection}{\section*{\refname}\markboth{\refname}{\refname}}
-\setlength{\bibsep}{4pt}
-{\small\linespread{1.08}\selectfont\raggedright
+\setlength{\bibsep}{2.2pt}
+{\footnotesize\linespread{1.04}\selectfont\raggedright
 \bibliographystyle{plainnat}
 \bibliography{references}
 }
@@ -609,113 +523,58 @@ IsoIndex breaks the $O(L)$ Stage-1 indexer bandwidth wall of native ReLU-indexed
 \renewcommand{\sectionmark}[1]{\markboth{Appendix \thesection\enspace #1}{Appendix \thesection\enspace #1}}
 % ============================================================================
 
-\section{Formal Propositions, Implementation Details, and Codebook Constants}
+\section{Mathematical Derivations, Codebooks, and SM120 Kernel Details}
 \label{app:math}
 
-\subsection{Formal Propositions and Proofs}
-\label{app:proofs}
+\subsection{Mathematical Derivations}
+\label{app:derivations}
 
-\paragraph{Regularized moments and inter-block optimality.}
-From empirical NoPE second moments $\hat{\Sigma}_Q = \frac{1}{N_Q}\sum q_{\text{nope}} q_{\text{nope}}^\top$ and $\hat{\Sigma}_K = \frac{1}{N_K}\sum \bar{k}_{\text{nope}} \bar{k}_{\text{nope}}^\top$, Section~\ref{sec:gauge} forms trace-regularized covariances $\Sigma_{(\cdot)} = \hat{\Sigma}_{(\cdot)} + \lambda_{(\cdot)} I_{64}$ with $\lambda_{(\cdot)} = 10^{-4}\operatorname{tr}(\hat{\Sigma}_{(\cdot)})/64$. Under joint 128D normalization ($s_2^2 = \|\tilde{k}_g\|_2^2/128$), the full trace product is $\mathcal{P}_{\text{Full}} = (E_{Q,\text{rot}} + E_{Q,\text{nope}})(E_{K,\text{rot}} + E_{K,\text{nope}})$, where $E_{Q,\text{rot}} = \sum_{j=0}^{31} 2 g_{q,\text{rope},j}^2 p_{Q,j}$, $E_{K,\text{rot}} = \sum_{j=0}^{31} 2 g_{k,\text{rope},j}^2 p_{K,j}$, $E_{Q,\text{nope}} = \operatorname{tr}(G_{Q,\text{nope}}\Sigma_Q G_{Q,\text{nope}}^\top)$, and $E_{K,\text{nope}} = \operatorname{tr}(G_{K,\text{nope}}\Sigma_K G_{K,\text{nope}}^\top)$. After per-block balancing ($E_{Q,\text{rot}} = E_{K,\text{rot}} \equiv E_{\text{rot}}$ and $E_{Q,\text{nope}} = E_{K,\text{nope}} \equiv E_{\text{nope}}$), any relative inter-block rescaling that multiplies RoPE keys by $\gamma > 0$ and RoPE queries by $\gamma^{-1}$ yields $\mathcal{P}_{\text{Full}}(\gamma) = E_{\text{rot}}^2 + E_{\text{nope}}^2 + (\gamma^2 + \gamma^{-2}) E_{\text{rot}} E_{\text{nope}}$, uniquely minimized at $\gamma^\star = 1$ by AM--GM.
-
-\begin{proposition}[Bures--Wasserstein Covariance-Balancing Optimality]
-\label{prop:bures}
-Let $\Sigma_Q, \Sigma_K \in \mathbb{S}_{++}^{d}$ (symmetric positive-definite $d \times d$ matrices) and $\mathcal{G} = \{(G_Q, G_K) \in GL(d)^2 : G_Q^\top G_K = I_d\}$ (invertible pairs preserving inner products). Define the matrix geometric mean $M^\star = \Sigma_K^{-1} \# \Sigma_Q = \Sigma_K^{-1/2}(\Sigma_K^{1/2}\Sigma_Q\Sigma_K^{1/2})^{1/2}\Sigma_K^{-1/2} \in \mathbb{S}_{++}^{d}$, with $G_K^\star = (M^\star)^{1/2}$ and $G_Q^\star = (M^\star)^{-1/2}$. Then $(G_Q^\star, G_K^\star)$ are symmetric positive-definite matrices minimizing both $\mathcal{P}(G_Q, G_K) = \operatorname{tr}(G_Q\Sigma_Q G_Q^\top)\operatorname{tr}(G_K\Sigma_K G_K^\top)$ and $\mathcal{J}(G_Q, G_K) = \operatorname{tr}(G_Q\Sigma_Q G_Q^\top) + \operatorname{tr}(G_K\Sigma_K G_K^\top)$ over $\mathcal{G}$, achieving exact covariance balance $G_Q^\star\Sigma_Q G_Q^\star = G_K^\star\Sigma_K G_K^\star$ and the nuclear-norm lower bound $\mathcal{P}(G_Q^\star, G_K^\star) = \|\Sigma_Q^{1/2}\Sigma_K^{1/2}\|_*^2$.
-\end{proposition}
-
-\begin{proof}
-For any $(G_Q, G_K) \in \mathcal{G}$, write $G_Q = G_K^{-\top}$ and define $A = G_K \Sigma_K^{1/2}$ and $B = G_K^{-\top} \Sigma_Q^{1/2}$. Then $A^\top B = \Sigma_K^{1/2} G_K^\top G_K^{-\top} \Sigma_Q^{1/2} = \Sigma_K^{1/2}\Sigma_Q^{1/2}$. By the Cauchy--Schwarz inequality for the Frobenius inner product and the nuclear-norm variational characterization (von Neumann trace inequality),
+\paragraph{Optimality of NoPE covariance balancing and unit inter-block scaling (Section~\ref{sec:balance}).}
+Let $\Sigma_Q, \Sigma_K \succ 0$ be $d\times d$ symmetric positive-definite second moments and let $G_Q, G_K \in \mathbb{R}^{d\times d}$ be any invertible pair preserving inner products ($G_Q^\top G_K = I_d$, so $G_Q = G_K^{-\top}$). Setting $A = G_K \Sigma_K^{1/2}$ and $B = G_K^{-\top}\Sigma_Q^{1/2}$, we have $A^\top B = \Sigma_K^{1/2}\Sigma_Q^{1/2}$. By the nuclear-norm Cauchy--Schwarz inequality $\|A^\top B\|_* \le \|A\|_F \|B\|_F$,
 \begin{equation*}
-  \left\|\Sigma_K^{1/2}\Sigma_Q^{1/2}\right\|_*
-  = \|A^\top B\|_*
-  \le \|A\|_F\,\|B\|_F
-  = \sqrt{\operatorname{tr}(G_K \Sigma_K G_K^\top)\,\operatorname{tr}(G_Q \Sigma_Q G_Q^\top)},
+  \mathcal{P}(G_Q, G_K) = \operatorname{tr}(G_Q \Sigma_Q G_Q^\top)\operatorname{tr}(G_K \Sigma_K G_K^\top) = \|B\|_F^2 \|A\|_F^2 \ge \left\|\Sigma_K^{1/2}\Sigma_Q^{1/2}\right\|_*^2,
 \end{equation*}
-giving $\mathcal{P}(G_Q, G_K) \ge \|\Sigma_Q^{1/2}\Sigma_K^{1/2}\|_*^2$ and, by AM--GM, $\mathcal{J}(G_Q, G_K) = \|A\|_F^2 + \|B\|_F^2 \ge 2\|A\|_F\|B\|_F \ge 2\|\Sigma_Q^{1/2}\Sigma_K^{1/2}\|_*$. Next, verify that $M^\star \in \mathbb{S}_{++}^{d}$ satisfies the algebraic Riccati equation $M^\star \Sigma_K M^\star = \Sigma_Q$:
+and by AM--GM, $\operatorname{tr}(G_Q \Sigma_Q G_Q^\top) + \operatorname{tr}(G_K \Sigma_K G_K^\top) \ge 2\|\Sigma_K^{1/2}\Sigma_Q^{1/2}\|_*$. For $M^\star = \Sigma_K^{-1/2}(\Sigma_K^{1/2}\Sigma_Q\Sigma_K^{1/2})^{1/2}\Sigma_K^{-1/2} \succ 0$, direct multiplication checks $M^\star \Sigma_K M^\star = \Sigma_Q$. Setting $G_K^\star = (M^\star)^{1/2}$ and $G_Q^\star = (M^\star)^{-1/2}$ satisfies $G_Q^\star G_K^\star = I_d$, gives $G_K^\star \Sigma_K G_K^\star = G_Q^\star \Sigma_Q G_Q^\star$, and attains equality in both bounds since $\operatorname{tr}(G_K^\star \Sigma_K G_K^\star) = \operatorname{tr}(M^\star \Sigma_K) = \operatorname{tr}((\Sigma_K^{1/2}\Sigma_Q\Sigma_K^{1/2})^{1/2}) = \|\Sigma_K^{1/2}\Sigma_Q^{1/2}\|_*$.
+
+For the joint 128D product $\mathcal{P}_{\text{Full}} = (E_{Q,\text{rot}} + E_{Q,\text{nope}})(E_{K,\text{rot}} + E_{K,\text{nope}})$---where $E_{Q,\text{rot}} = \sum_{j=0}^{31} 2 g_{q,\text{rope},j}^2 p_{Q,j}$, $E_{K,\text{rot}} = \sum_{j=0}^{31} 2 g_{k,\text{rope},j}^2 p_{K,j}$, $E_{Q,\text{nope}} = \operatorname{tr}(G_{Q,\text{nope}}\Sigma_Q G_{Q,\text{nope}}^\top)$, and $E_{K,\text{nope}} = \operatorname{tr}(G_{K,\text{nope}}\Sigma_K G_{K,\text{nope}}^\top)$---once each block is balanced ($E_{Q,\text{rot}} = E_{K,\text{rot}} \equiv E_{\text{rot}}$ and $E_{Q,\text{nope}} = E_{K,\text{nope}} \equiv E_{\text{nope}}$), any relative rescaling multiplying RoPE keys by $\gamma > 0$ and queries by $\gamma^{-1}$ yields $\mathcal{P}_{\text{Full}}(\gamma) = E_{\text{rot}}^2 + E_{\text{nope}}^2 + (\gamma^2 + \gamma^{-2})E_{\text{rot}}E_{\text{nope}}$, uniquely minimized at $\gamma^\star = 1$ by AM--GM.
+
+\paragraph{Rectified-Gaussian mean, kink excess, and cross-head variance (Section~\ref{sec:screen}).}
+Write $X_h = \hat{\mu}_h + \sigma_h Z$ with $Z \sim \mathcal{N}(0, 1)$ and $t_h = \hat{\mu}_h/\sigma_h$. Integrating over $Z > -t_h$ gives
 \begin{equation*}
-  M^\star \Sigma_K M^\star
-  = \Sigma_K^{-1/2}\!\left(\Sigma_K^{1/2}\Sigma_Q\Sigma_K^{1/2}\right)^{1/2}\!\Sigma_K^{-1/2}\Sigma_K\Sigma_K^{-1/2}\!\left(\Sigma_K^{1/2}\Sigma_Q\Sigma_K^{1/2}\right)^{1/2}\!\Sigma_K^{-1/2}
-  = \Sigma_Q.
+  m_h = \int_{-t_h}^\infty (\hat{\mu}_h + \sigma_h z)\phi(z)\,dz = \hat{\mu}_h \Phi(t_h) + \sigma_h \phi(t_h),
 \end{equation*}
-Since $M^\star \in \mathbb{S}_{++}^d$, its principal square root $G_K^\star = (M^\star)^{1/2}$ and inverse square root $G_Q^\star = (M^\star)^{-1/2}$ are symmetric positive definite with $G_Q^\star G_K^\star = I_d$. Multiplying $M^\star \Sigma_K M^\star = \Sigma_Q$ on both sides by $(M^\star)^{-1/2}$ gives $G_K^\star \Sigma_K G_K^\star = G_Q^\star \Sigma_Q G_Q^\star$, and taking traces yields $\operatorname{tr}(G_K^\star \Sigma_K G_K^\star) = \operatorname{tr}(M^\star \Sigma_K) = \operatorname{tr}\!\left((\Sigma_K^{1/2}\Sigma_Q\Sigma_K^{1/2})^{1/2}\right) = \|\Sigma_Q^{1/2}\Sigma_K^{1/2}\|_* = \operatorname{tr}(G_Q^\star \Sigma_Q G_Q^\star)$, attaining equality in both bounds.
-\end{proof}
+and linearity gives \eqref{eq:rect_mean}. Integrating by parts with $\int_{-t}^\infty z^2 \phi(z)\,dz = \Phi(t) - t\phi(t)$ yields $\mathbb{E}[\mathrm{ReLU}(X_h)^2] = (\hat{\mu}_h^2 + \sigma_h^2)\Phi(t_h) + \hat{\mu}_h\sigma_h\phi(t_h)$, so per-head variance is $v_h = \mathbb{E}[\mathrm{ReLU}(X_h)^2] - m_h^2$. The best linear predictor of $f(Z) = \mathrm{ReLU}(\hat{\mu}_h + \sigma_h Z)$ from $Z$ has slope $\operatorname{Cov}(f(Z), Z) = \mathbb{E}[f'(Z)] = \sigma_h \Phi(t_h)$ (Gaussian integration by parts), so the orthogonal residual variance satisfies $\beta_h^2 = v_h - (\sigma_h\Phi(t_h))^2 = \operatorname{Var}(f(Z) - \sigma_h\Phi(t_h)Z) \ge 0$, peaking at $t_h = 0$ where $\beta_h^2 / \sigma_h^2 = \frac{1}{4} - \frac{1}{2\pi} \approx 0.090845$. Across all $H_I$ heads, the linear projection $S^{(1)} = \mu_S + \sum_h w_h\Phi(t_h)(X_h - \hat{\mu}_h)$ has exact variance $e_2^2 (\Phi \odot w)^\top G (\Phi \odot w) = e_2^2 \|\sum_h (w_h\Phi(t_h))\tilde{q}_{t,h}\|_2^2$; adding the exact per-head non-linear remainder $\sum_h w_h^2 \beta_h^2 \ge 0$ (omitting only higher-order cross-head non-linear terms) produces \eqref{eq:rect_var}.
 
-\begin{proposition}[Kink-Corrected Rectified-Gaussian Moments]
-\label{prop:bachelier-stein}
-Let $X \sim \mathcal{N}(\hat{\mu}, e_2^2 G)$ with $G = \tilde{Q}\tilde{Q}^\top$, $t_h = \hat{\mu}_h / \sigma_h$, and $S = \sum_{h=1}^{H_I} w_h\,\mathrm{ReLU}(X_h)$, where $\phi, \Phi$ denote the standard normal PDF and CDF. Then:
-\begin{enumerate}
-  \item \emph{(Rectified-Gaussian expectation; \citealp{bachelier1900theorie})} $\mu_S = \mathbb{E}[S] = \sum_{h=1}^{H_I} w_h m_h$, where $m_h = \hat{\mu}_h \Phi(t_h) + \sigma_h \phi(t_h)$ per head.
-  \item \emph{(Diagonal kink excess)} Per-head variance $v_h = (\hat{\mu}_h^2 + \sigma_h^2)\Phi(t_h) + \hat{\mu}_h\sigma_h\phi(t_h) - m_h^2$ obeys $\beta_h^2 \equiv v_h - (\sigma_h\Phi(t_h))^2 \ge 0$, peaking at $t_h = 0$ ($\frac{1}{4} - \frac{1}{2\pi} \approx 0.090845\,\sigma_h^2$).
-  \item \emph{(Kink-corrected cross-head variance; \citealp{stein1981estimation})} Combining first-order Stein cross-head covariance with the exact diagonal kink excess gives the positive semi-definite score variance
-  \begin{equation*}
-    \sigma_S^2
-    = e_2^2 (\Phi \odot w)^\top G (\Phi \odot w) + \sum_{h=1}^{H_I} w_h^2 \beta_h^2
-    = e_2^2 \left\|\sum_{h=1}^{H_I} (w_h \Phi(t_h))\,\tilde{q}_{t,h}\right\|_2^2 + \sum_{h=1}^{H_I} w_h^2 \beta_h^2.
-  \end{equation*}
-\end{enumerate}
-\end{proposition}
-
-\begin{proof}
-Write $X_h = \hat{\mu}_h + \sigma_h Z$ with $Z \sim \mathcal{N}(0, 1)$. Integrating over $Z > -t_h$ gives
-\begin{equation*}
-  m_h = \int_{-t_h}^{\infty} (\hat{\mu}_h + \sigma_h z)\phi(z)\,dz
-  = \hat{\mu}_h \Phi(t_h) + \sigma_h [-\phi(z)]_{-t_h}^{\infty}
-  = \hat{\mu}_h \Phi(t_h) + \sigma_h \phi(t_h),
-\end{equation*}
-and linearity yields $\mu_S = \sum_h w_h m_h$. Integration by parts with $\int_{-t}^{\infty} z^2\phi(z)\,dz = \Phi(t) - t\phi(t)$ gives $\mathbb{E}[\mathrm{ReLU}(X_h)^2] = (\hat{\mu}_h^2 + \sigma_h^2)\Phi(t_h) + \hat{\mu}_h \sigma_h \phi(t_h)$; subtracting $m_h^2$ yields $v_h$. Expanding $f(Z) = \mathrm{ReLU}(\hat{\mu}_h + \sigma_h Z) = \sum_{n=0}^{\infty} a_n \psi_n(Z)$ in the orthonormal probabilists' Hermite basis $\psi_n(z) = \operatorname{He}_n(z)/\sqrt{n!}$ gives $\operatorname{Var}(f(Z)) = \sum_{n=1}^{\infty} a_n^2 \ge a_1^2 = (\mathbb{E}[f'(Z)])^2 = (\sigma_h \Phi(t_h))^2$, proving $\beta_h^2 = v_h - (\sigma_h\Phi(t_h))^2 = \sum_{n=2}^{\infty} a_n^2 \ge 0$. At $t_h = 0$, $\beta_h^2/\sigma_h^2 = (\frac{1}{2} - \frac{1}{2\pi}) - \frac{1}{4} = \frac{1}{4} - \frac{1}{2\pi} \approx 0.09084506$ (and $g(t) = \beta_h^2/\sigma_h^2$ is even and strictly decreasing for $t > 0$ by log-concavity of the Gaussian hazard ratio).
-
-Finally, the first-order Hermite projection $S^{(1)} = \mu_S + \sum_h w_h \Phi(t_h)(X_h - \hat{\mu}_h)$ has exact variance $\operatorname{Var}(S^{(1)}) = e_2^2 (\Phi \odot w)^\top G (\Phi \odot w) = e_2^2 \|(\Phi \odot w)^\top \tilde{Q}\|_2^2$. Adding the exact higher-order diagonal Hermite remainder $\sum_h w_h^2 \beta_h^2 \ge 0$ (omitting only higher-order $n \ge 2$ cross-head Hermite terms) produces $\sigma_S^2 \ge 0$.
-\end{proof}
-
-\subsection{SM120 Kernel Architecture, Lane Swizzling, and IEEE-754 Histogram}
+\subsection{Codebook Constants and SM120 Implementation Details}
 \label{app:impl}
 
-\paragraph{MMA-lane pre-swizzling.}
-To drive \texttt{mma.sync.\allowbreak aligned.\allowbreak m16n8k32.\allowbreak row.col.\allowbreak f32.e4m3.\allowbreak e4m3.f32} with zero runtime transposes, write-time packing maps each warp lane $\in \{0, \dots, 31\}$ to 4 contiguous coordinates starting at
-\begin{equation}
-  d_{\text{base}}(\text{lane}) = (\text{lane} \mathbin{\&} 3) \cdot 32 + ((\text{lane} \gg 4) \mathbin{\&} 1) \cdot 16 + ((\text{lane} \gg 2) \mathbin{\&} 3) \cdot 4,
-\end{equation}
-packing 1 byte of \texttt{msb\_u8} ($32\text{ B/group}$) and 1 or 2 bytes of \texttt{lsb\_u8} ($32$ or $64\text{ B/group}$) per lane so Pass~1 unpacks four 2-bit codes into four FP8 bytes with three bit-ops and one \texttt{prmt.b32} instruction (\texttt{0x4234B4C2}). Enforcing bitwise symmetry $G_{Q,\text{nope}} = G_{Q,\text{nope}}^\top$ and $G_{K,\text{nope}} = G_{K,\text{nope}}^\top$ permits coalesced 128-bit \texttt{v4} loads of the 16\,KiB transform matrices into shared memory (SMEM).
-
-\paragraph{IEEE-754 log-linear histogram constants.}
-Unsigned QSA uses $1024$ bins with base \texttt{0x3C800000} ($2^{-6} = 0.015625$) and right shift~$17$ (64 bins/octave; bin~0 covers $[0, 0.015625)$, bins $1 \dots 1022$ cover $[0.015625, 1008.0)$ with $1.5625\%$ max relative width, and bin~1023 absorbs $[1008.0, +\infty)$ with conservative upper edge $10^{30}$). Because 6 mantissa bits are strictly coarser than FP16's 10 mantissa bits, every finite bin boundary is exact in FP16. Bin-0 counts accumulate in warp registers and fold via warp-butterfly reduction once per cooperative thread array (CTA) to prevent SMEM atomic contention. Signed DSA uses the same base (\texttt{0x3C800000}) with right shift~$18$ (bins $0 \dots 511$ negative, $512 \dots 1023$ non-negative, 32 bins/octave across $\pm[0.015625, 992.0)$, retaining 5 mantissa bits, also FP16-exact).
-
-\paragraph{Six-kernel decode and tiled prefill schedule.}
-Online decode runs six pure-CuTeDSL kernels: (1) a horizontally fused commit-and-prep kernel ($B + \lceil B/4 \rceil$ CTAs) overlapping query preparation (RMSNorm, RoPE, NoPE bias $b_h$, symmetric SMEM balancing GEMV, \texttt{FWHT-128}, FP8 query quantization, $4 \times 4$ Gram) with online raw-ring commit and closing-group packing; (2) a 2-bit FP8 tensor-core Pass-1 kernel streaming MSB planes at $6\cdot\text{SM}/B$ occupancy via non-caching loads, evaluating rectified-Gaussian bounds, writing FP16 $[L_g, U_g]$ scratch, and histogramming $(L_g, U_g)$; (3) a single-wave 256-thread vectorized reverse-scan threshold kernel for $(\tau_L, \tau_U)$; (4) a $2\times$-unrolled warp-uniform L2 triage filter with warp-coalesced atomics, emitting \texttt{Certain} groups directly with priority $10^6 + L_g$; (5) a Pass-2 LUT refinement kernel scoring survivors at 8 lanes/survivor via 128-bit SMEM query loads and non-caching LSB loads; and (6) an exact 4-pass 8-bit MSB radix Top-512 kernel (overlapped SMEM caching for $N \le 4{,}096$ with global fallback for $N > 4{,}096$) fused with group-to-token expansion. Chunked prefill replaces Pass~1 with a 4-query-per-load tiled kernel over a single-wave $2\cdot\text{SM} = 376$-CTA grid, vectorized L2 filtering, and wave-aligned query blocking under an 8M-group ($128\text{ MiB}$) or 25M-group ($400\text{ MiB}$) 4-buffer scratch cap.
-
-\paragraph{64-head signed DSA kernel specializations and SM120 optimizations.}
-Extending IsoIndex to 64-head signed-weight DSA ($H_I \in \{4, 16, 32, 64\}$, $r = 1$, $K = 2{,}048$) uses four algorithmic adaptations: folding $|w_{t,h}|$ into $\tilde{q}_{t,h}$ and $b_{t,h}$ while propagating discrete signs $\operatorname{sgn}(w_{t,h})$; the symmetric 1024-bin signed FP16-exact histogram plus sign-flip radix Top-2048; exact FP32 signed Gram variance for $H_I \le 16$ and a zero-overhead $R = 32$ FP8/FP16-accum FJLT tensor-core sketch of the factored variance norm for $H_I \ge 32$ (reusing the first 32 coordinates of $H_{128} D_{\text{rad}}$ scaled by $2$); and full-rate SM120 FP16-accum FP8 MMA paired with a branchless 15-op zero-SFU rectified-Gaussian polynomial. On SM120, the optimized DSA pipeline further fuses 128-bit global/SMEM loads during query prep, runs an 8-warp (256-thread) Pass-1 kernel with zero-bank-conflict 128-bit SMEM query/sketch buffers and software-pipelined MMA-to-rectified-Gaussian overlap across head tiles, aggregates filter writes via 2-level CTA-local atomics, and caches up to 23,552 ordered-bit candidates in 92\,KiB SMEM with 512-thread vectorized loads for radix Top-2048 expansion.
-
-\subsection{Exact FP8-Snapped Codebook, Nested LUT, and SFU Constants}
-\label{app:codebooks}
-
-With coarse quantization boundary $t^\star = 0.981599$ (exact float64 $0.98159882$), query scale $\alpha_2 = 1.6553$ (optimal $1.65536903$), and residual ratio $e_2 / s_2 = 0.3428$ (exact $0.34275635$), the 32-bit FP8 E4M3FN register palette \texttt{0x4234B4C2} maps 2-bit codes $\{0, 1, 2, 3\}$ to hex bytes $\{\texttt{0xC2}, \texttt{0xB4}, \texttt{0x34}, \texttt{0x42}\} = \{-2.50, -0.75, +0.75, +2.50\}$, giving effective centroids $\{\pm 0.453090, \pm 1.510300\}$ vs.\ exact float64 $\mathcal{N}(0, 1)$ Lloyd--Max $\{\pm 0.452780, \pm 1.510418\}$ ($\mathrm{MSE}_{2,\text{fp8}} = 0.11748192$ vs.\ $0.11748185$, a $+6.9 \times 10^{-8}$ difference). Conditional Lloyd--Max inside the 4 coarse bins produces a 16-entry LUT for \texttt{2+2b} ($\mathrm{MSE} = 0.00973437$, $20.12\text{ dB}$) and a 64-entry LUT for \texttt{2+4b} ($\mathrm{MSE} = 0.00084263$, $30.74\text{ dB}$).
-
-\paragraph{Hardware SFU \texttt{fast\_phi\_Phi} approximation.}
-Clamping $t \in [-6, 6]$, Pass~1 evaluates \citep{bowling2009logistic}:
-\begin{align}
+\paragraph{FP8-snapped 2-bit palette, nested LUTs, and SFU approximation.}
+With coarse threshold $t^\star = 0.981599$ (exact $0.98159882$), query scale $\alpha_2 = 1.6553$ (optimal $1.65536903$), and $e_2/s_2 = 0.3428$ (exact $0.34275635$), the 32-bit FP8 E4M3FN register palette \texttt{0x4234B4C2} maps 2-bit codes $\{0,1,2,3\}$ to $\{\texttt{0xC2}, \texttt{0xB4}, \texttt{0x34}, \texttt{0x42}\} = \{-2.50, -0.75, +0.75, +2.50\}$, giving effective centroids $\{\pm 0.453090, \pm 1.510300\}$ vs.\ exact $\mathcal{N}(0,1)$ Lloyd--Max $\{\pm 0.452780, \pm 1.510418\}$ ($\mathrm{MSE} = 0.11748192$ vs.\ $0.11748185$, $+6.9\times 10^{-8}$). Conditional Lloyd--Max inside the 4 coarse bins produces a 16-entry LUT for \texttt{2+2b} ($\mathrm{MSE} = 0.00973437$, $20.12\text{ dB}$) and a 64-entry LUT for \texttt{2+4b} ($\mathrm{MSE} = 0.00084263$, $30.74\text{ dB}$). Clamping $t \in [-6, 6]$, Pass~1 evaluates $\phi, \Phi$ via a cubic-logistic hardware SFU approximation (cf.\ \citealp{bowling2009logistic}; max $|\Delta\Phi| = 1.79\times 10^{-4}$):
+\begin{align*}
   \phi(t) &\approx 0.39894228 \cdot \operatorname{ex2.approx.ftz}(-0.72134752\, t^2), \\
-  \Phi(t) &\approx \operatorname{rcp.approx.ftz}\!\left(1 + \operatorname{ex2.approx.ftz}\!\left(-1.44269504\, t (1.59576912 + 0.0713548\, t^2)\right)\right),
-\end{align}
-where $0.39894228 \approx 1/\sqrt{2\pi}$, $0.72134752 \approx 1/(2\ln 2)$, and $1.44269504 \approx 1/\ln 2$ (max $|\Delta \Phi| = 1.79 \times 10^{-4}$).
+  \Phi(t) &\approx \operatorname{rcp.approx.ftz}\!\left(1 + \operatorname{ex2.approx.ftz}\!\left(-1.44269504\, t (1.59576912 + 0.0713548\, t^2)\right)\right).
+\end{align*}
 
-% ============================================================================
-\clearpage
-\section{Experimental Protocol and Extended Results}
-\label{app:extended}
-% ============================================================================
+\paragraph{MMA lane pre-swizzling and IEEE-754 histogram.}
+To feed FP8 tensor-core MMA (\texttt{mma.sync.\allowbreak aligned.\allowbreak m16n8k32.\allowbreak row.col.\allowbreak f32.e4m3.\allowbreak e4m3.f32}) with zero runtime transposes, write-time packing assigns warp lane $\ell \in \{0,\dots,31\}$ four contiguous coordinates starting at
+\begin{equation*}
+  d_{\text{base}}(\ell) = (\ell \mathbin{\&} 3)\cdot 32 + ((\ell \gg 4)\mathbin{\&} 1)\cdot 16 + ((\ell \gg 2)\mathbin{\&} 3)\cdot 4,
+\end{equation*}
+packing 1 byte of \texttt{msb\_u8} and 1 or 2 bytes of \texttt{lsb\_u8} per lane so Pass~1 unpacks four 2-bit codes in two shift-and-mask steps (8 bit-ops) plus one \texttt{prmt.b32} (\texttt{0x4234B4C2}). Enforcing bitwise symmetry $G_{Q,\text{nope}} = G_{Q,\text{nope}}^\top$ and $G_{K,\text{nope}} = G_{K,\text{nope}}^\top$ enables 128-bit coalesced SMEM loads. Unsigned QSA maps floats into 1024 log-linear bins via base \texttt{0x3C800000} ($2^{-6} = 0.015625$) and right shift~$17$ (64 bins/octave; bin~0 covers $[0, 0.015625)$, bins $1\dots 1022$ cover $[0.015625, 1008.0)$ at $1.5625\%$ max relative width, and bin~1023 covers $[1008.0, +\infty)$ with conservative upper edge $10^{30}$). Because 6 mantissa bits $<$ FP16's 10 bits, all finite bin edges are exact in FP16; bin~0 counts accumulate in warp registers and reduce once per CTA to avoid SMEM atomic contention. Signed DSA uses the same base with right shift~$18$ (bins $0\dots 511$ negative, $512\dots 1023$ non-negative, 32 bins/octave across $\pm[0.015625, 992.0)$, 5 mantissa bits, also FP16-exact).
 
-\subsection{Hardware Telemetry, Corpus Splits, and Protocol}
+\paragraph{Six-kernel QSA decode, tiled prefill, and 64-head signed DSA schedule.}
+Online QSA decode executes six pure-CuTeDSL kernels: (1) a horizontally fused commit-and-prep kernel ($B + \lceil B/4 \rceil$ CTAs) overlapping query preparation (RMSNorm, RoPE, NoPE bias $b_h$, symmetric SMEM balancing GEMV, \texttt{FWHT-128}, FP8 query quantization, $4\times 4$ Gram) with 3-token raw-ring commit and closing-group packing; (2) a 2-bit FP8 tensor-core Pass-1 kernel streaming MSB planes at $6\cdot\text{SM}/B$ occupancy via non-caching loads, writing FP16 $[L_g, U_g]$ scratch, and histogramming $(L_g, U_g)$; (3) a single-wave 256-thread vectorized reverse-scan threshold kernel for $(\tau_L, \tau_U)$; (4) a $2\times$-unrolled warp-uniform L2 filter with warp-coalesced atomics emitting \texttt{Certain} groups with priority $10^6 + L_g$; (5) a Pass-2 LUT refine kernel scoring survivors at 8 lanes/survivor via 128-bit SMEM query loads and 64-bit read-only (\texttt{2+4b}) or 32-bit streaming (\texttt{2+2b}) LSB loads; and (6) an exact 4-pass 8-bit MSB radix Top-512 kernel (SMEM caching for $N \le 4{,}096$ with global fallback) fused with group-to-token expansion. Chunked prefill tiles 4 queries per key load over a $2\cdot\text{SM} = 376$-CTA wave under a $400\text{ MiB}$ ($26.2\text{M}$-group) scratch cap. Extending to 64-head signed-weight DSA folds $|w_{t,h}|$ into $\tilde{q}_{t,h}$ and $b_{t,h}$ while propagating $\operatorname{sgn}(w_{t,h})$, uses the signed 1024-bin histogram and sign-flip radix Top-2048, evaluates exact FP32 signed Gram variance for $H_I \le 16$ and an $R = 32$ FP8/FP16-accum tensor-core sketch of the factored variance norm for $H_I \ge 32$ (reusing the first 32 coordinates of $H_{128}D_{\text{rad}}$ scaled by $2$), pairs full-rate FP16-accum FP8 MMA with a branchless 15-op zero-SFU polynomial in an 8-warp (256-thread) software-pipelined Pass-1 kernel with zero-bank-conflict 128-bit SMEM buffers, aggregates filter writes via 2-level CTA-local atomics, and caches up to 23,552 candidates in 92\,KiB SMEM with 512-thread vectorized loads.
+
+\section{Experimental Protocol and Extended Qwen4 Results}
 \label{app:protocol}
 
-\paragraph{Hardware, clock-locking, and interleaving.}
-All timed experiments ran on one NVIDIA RTX PRO 6000 Blackwell Workstation Edition GPU (SM120, 188 SMs, 128\,MiB L2, $1{,}792\text{ GB/s}$ GDDR7 at 13,365\,MHz, 95.6\,GiB usable ECC VRAM, 400\,W TDP) locked to 2200\,MHz after a 30\,s BF16 GEMM thermal pre-soak. Across all timed runs, median GPU clocks held at $2137$--$2197\text{ MHz}$ with peak temperatures below $70^\circ\text{C}$ and no thermal throttling.
+\subsection{Hardware Telemetry, Interleaving, and Corpus Provenance}
 
-Paged decode timings report the 10\% trimmed mean over 40 interleaved iterations across 17 CUDA graphs per layer (covering all \texttt{b12x} stock/unsorted Stage-1 and E2E baselines plus all IsoIndex tiers; $0.064\,\mu\text{s}$ resolution, preceded by a $256\text{ MiB}$ L2 flush), averaged over 6 evenly spaced QSA layers ($3, 11, 19, 27, 35, 39$). At 128K and 256K $B = 16$, where host-captured evaluation streams contain 2 distinct documents, those 2 documents are replicated onto 16 physically distinct shuffled page sets with query positions offset by 257 tokens so every batch slot reads independent GDDR7 pages. Stage-2 \texttt{attention\_splits} (controlling split-$K$ KV-tile parallelism) is tuned independently per main KV format on Layer~3, and IsoIndex reuses \texttt{b12x} NVFP4's exact locked splits. On the isolated 32K IsoFast RULER-VT miss (Section~\ref{sec:niah_prefill}), forensic inspection confirms zero shared-memory radix overflow ($\max N = 2{,}194 \le 4{,}096$), strictly monotonic 10-layer recall ($93.46\% < 97.86\% < 98.14\%$), and 1/1 recovery when replayed from a shared \texttt{QSA NVFP4} prefill. Table~\ref{tab:corpus_provenance} details the strictly disjoint corpus splits.
+All timed experiments run on one NVIDIA RTX PRO 6000 Blackwell Workstation GPU (SM120, 188 SMs, 128\,MiB L2, $1{,}792\text{ GB/s}$ GDDR7 at 13,365\,MHz, 95.6\,GiB ECC VRAM, 400\,W TDP) locked to 2200\,MHz after a 30\,s BF16 GEMM thermal pre-soak (median clocks held 2137--2197\,MHz, $<70^\circ\text{C}$). Paged decode reports the 10\% trimmed mean of 40 interleaved iterations across 17 CUDA graphs per layer ($0.064\,\mu\text{s}$ resolution, $256\text{ MiB}$ L2 flush before each replay), averaged over 6 evenly spaced QSA layers ($3, 11, 19, 27, 35, 39$). Because QSA pools every $r = 4$ tokens into one key group, online decode keeps a 3-token raw key ring to buffer trailing tokens until a group closes. We measure Stage-1 fidelity via exact $\mathrm{Recall@512}$ and $\mathrm{ScoreCapture\%} = (\sum_{g \in \hat{\mathcal{S}}} S_t(k_g)) / (\sum_{g \in \mathcal{S}^\star} S_t(k_g))$, Stage-2 output error via $\mathrm{RL2} = \|O - O_{\text{ref}}\|_2 / \|O_{\text{ref}}\|_2$ against exact BF16 Stage-1 $+$ BF16 Stage-2 attention, and score-interval calibration via $z\text{-Std}$, the sample SD of $(S - \hat{S})/\hat{\sigma}_S$ (target $1.0$). At 128K/256K $B = 16$, where host-captured streams contain 2 documents, those documents replicate onto 16 distinct shuffled page sets with 257-token query offsets so every batch slot reads independent GDDR7 pages. Stage-2 \texttt{attention\_splits} is tuned per main KV format on Layer~3, and IsoIndex reuses \texttt{b12x} NVFP4's exact locked splits. On the single 32K IsoFast RULER-VT miss, forensic inspection confirms zero SMEM radix overflow ($\max N = 2{,}194 \le 4{,}096$), monotonic 10-layer recall ($93.46\% < 97.87\% < 98.14\%$), and 1/1 recovery from a shared \texttt{QSA NVFP4} prefill. Table~\ref{tab:corpus_provenance} lists the strictly disjoint corpus splits.
 
 \begin{table}[!htbp]
 \centering
-\caption{Strictly disjoint corpus provenance across all evaluation experiments.}
+\caption{Strictly disjoint corpus splits across all Qwen4-35B-A3B experiments.}
 \label{tab:corpus_provenance}
 {%
 \sffamily
@@ -724,18 +583,18 @@ Paged decode timings report the 10\% trimmed mean over 40 interleaved iterations
 \setlength{\aboverulesep}{0pt}
 \setlength{\belowrulesep}{0pt}
 \setlength{\extrarowheight}{2pt}
-\renewcommand{\arraystretch}{1.16}
+\renewcommand{\arraystretch}{1.14}
 \begin{tabularx}{\textwidth}{lLLL}
 \arrayrulecolor{ink}\toprule[0.9pt]
 \rowcolor{cardbg}
-\rule{0pt}{10pt}\textbf{Benchmark} & \textbf{Token Range / Source} & \textbf{Corpus Composition} & \textbf{Role} \\[2pt]
+\rule{0pt}{10pt}\textbf{Benchmark} & \textbf{Token Range / Source} & \textbf{Composition} & \textbf{Role} \\[2pt]
 \arrayrulecolor{rulelight}\midrule[0.5pt]
 Transform Calibration & $[0, 65{,}536)$ (64K tokens) & 100\% MultiHop-RAG & Fit 10-layer balancing transforms ($332.5\text{ KiB}$) \\
 Uniform \& Ragged Streams & $[100{,}000, \approx 1{,}476{,}256)$ (28 docs) & MultiHop-RAG + GovReport & Paged decode, scorer-only, \& 64K ablations \\
 Cross-Domain Decode & Separate GovReport 128K/256K capture & 100\% GovReport & Cross-domain decode, RL2, \& 256K ablations \\
 40L Prefill TTFT & $[1{,}600{,}000, 1{,}862{,}144)$ (262,144 tokens) & 100\% GovReport & Full 40L E2E TTFT, Pack+Write, Peak VRAM \\
-40L Live LM Accuracy & $[2{,}500{,}000, 5{,}139{,}936)$ (2.64M tok; 33 spans) & 100\% GovReport & End-to-end per-method 40L prefill + 63-tok decode \\
-40L NIAH \& RULER & Tail of GovReport test split (reverse doc order) & 100\% GovReport & 68-item (44-trial) free-running retrieval \\
+40L Live LM Accuracy & $[2{,}500{,}000, 5{,}139{,}936)$ (2.64M tok; 33 spans) & 100\% GovReport & Independent per-method 40L prefill + 63-tok decode \\
+40L NIAH \& RULER & Tail of GovReport test split (reverse order) & 100\% GovReport & 68-item (44-trial) free-running retrieval \\
 \arrayrulecolor{ink}\bottomrule[0.9pt]
 \arrayrulecolor{black}
 \end{tabularx}%
@@ -743,12 +602,30 @@ Cross-Domain Decode & Separate GovReport 128K/256K capture & 100\% GovReport & C
 \end{table}
 
 \clearpage
-\subsection{Extended Accuracy, Decode, Scorer-Only, Bandwidth, Fidelity, and VRAM Tables}
-\label{app:extended_decode}
+\subsection{Supplementary Latency, Throughput, and Fidelity Figures}
+
+\begin{figure}[!htbp]
+\centering
+\isofig{figures/batch_1_latency.png}\\[8pt]
+\isofig{figures/batch_8_latency.png}
+\caption{Qwen4-35B-A3B online decode latency at $B = 1$ (top) and $B = 8$ (bottom) across 8K--256K (2200\,MHz, 6-layer mean), complementing $B = 16$ in Figure~\ref{fig:batch16_latency}.}
+\label{fig:batch18_latency}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\isofig{figures/survivor_rate_and_bw.png}\\[8pt]
+\isofig{figures/indexer_fidelity.png}
+\caption{Top: Pass-2 survivor rate decay across 8K--256K and BF16-equivalent Stage-1 bandwidth against Blackwell's $1{,}792\text{ GB/s}$ GDDR7 peak. Bottom: Stage-1 selection fidelity and Stage-2 output RL2 with BF16 vs.\ NVFP4 main KV ($B = 16$, 6-layer mean).}
+\label{fig:survivor_bw}
+\end{figure}
+
+\clearpage
+\subsection{Complete Qwen4 Evaluation Tables}
 
 \begin{table}[!htbp]
 \centering
-\caption{Complete 8K--256K per-length live 40-layer GovReport language modeling accuracy ($n = 33$ unseen spans, 2,079 scored transitions; end-to-end per-method prefill and 63-token live decode). Standard errors use unbiased sample SD; paired $\Delta\mathrm{KL} \pm \mathrm{SE}$ is computed span-by-span against \texttt{QSA NVFP4}.}
+\caption{Complete 8K--256K per-length live 40-layer GovReport language modeling accuracy ($n = 33$ unseen spans, 2,079 scored transitions; independent per-method prefill and 63-token live decode). Paired $\Delta\mathrm{KL} \pm \mathrm{SE}$ compares span-by-span against \texttt{QSA NVFP4}.}
 \label{tab:live_accuracy_full}
 \input{tables/table_live_accuracy_full.tex}
 \end{table}
@@ -769,21 +646,21 @@ Cross-Domain Decode & Separate GovReport 128K/256K capture & 100\% GovReport & C
 
 \begin{table}[!htbp]
 \centering
-\caption{Cross-domain unseen GovReport QSA-layer online decode latency ($\mu\text{s/layer}$) at 128K and 256K ($B \in \{1, 8, 16\}$, 2200\,MHz), using MultiHop-RAG balancing transforms without re-fitting. Columns follow Table~\ref{tab:paged_decode}.}
+\caption{Cross-domain unseen GovReport QSA-layer online decode latency ($\mu\text{s/layer}$) at 128K and 256K ($B \in \{1, 8, 16\}$, 2200\,MHz), using MultiHop-RAG balancing transforms without refitting. Columns follow Table~\ref{tab:paged_decode}.}
 \label{tab:cross_domain_govreport}
 \input{tables/table_cross_domain_govreport.tex}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
-\caption{Realized GDDR7 bandwidth and BF16-equivalent Stage-1 bandwidth (GB/s) across long-context uniform and unseen GovReport decode shapes at 2200\,MHz. Actual IsoIndex bandwidth accounts for Pass-1 $8.50\text{ B/tok}$ streaming plus full survivor group reloads of $16.50 / 24.50\text{ B/tok}$ during Pass~2. $^*$Isolated Triton BF16 scorer kernel only.}
+\caption{Realized GDDR7 bandwidth and BF16-equivalent Stage-1 bandwidth (GB/s) across long-context uniform and unseen GovReport decode shapes at 2200\,MHz. Actual IsoIndex bandwidth accounts for Pass-1 $8.50\text{ B/tok}$ streaming plus full survivor reloads ($16.50 / 24.50\text{ B/tok}$) during Pass~2. $^*$Isolated Triton BF16 scorer kernel only.}
 \label{tab:effective_bw}
 \input{tables/table_effective_bw.tex}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
-\caption{Decode selection fidelity ($\mathrm{Recall@512}$, $\mathrm{ScoreCapture\%}$) and BF16-main-KV vs.\ NVFP4-main-KV Stage-2 attention output relative L2 error (RL2, 6-layer mean).}
+\caption{Decode selection fidelity ($\mathrm{Recall@512}$, $\mathrm{ScoreCapture\%}$) and BF16-main-KV vs.\ NVFP4-main-KV Stage-2 attention output relative $L_2$ error (RL2, 6-layer mean) across $B = 16$ uniform/GovReport shapes and \texttt{Ragged $B{=}8$}.}
 \label{tab:indexer_fidelity}
 \input{tables/table_indexer_fidelity.tex}
 \end{table}
@@ -797,50 +674,62 @@ Cross-Domain Decode & Separate GovReport 128K/256K capture & 100\% GovReport & C
 
 \begin{table}[!htbp]
 \centering
-\caption{Direct GPU CuTeDSL Stage-1 selection fidelity across 8K--256K eval and 128K--256K unseen GovReport (96 queries per split). \texttt{Certain Budget} is $|\texttt{Certain}|/B_g$; \texttt{Max Cand $N$} is the maximum candidate count $N = |\texttt{Certain}| + |\texttt{Survivor}|$ per query; $N > 4{,}096$ is the share of queries entering the global-memory radix fallback.}
+\caption{Direct GPU CuTeDSL Stage-1 selection fidelity across 8K--256K eval and 128K--256K unseen GovReport (96 queries/split). \texttt{Certain Budget} is $|\texttt{Certain}|/B_g$; \texttt{Max Cand $N$} is max $N = |\texttt{Certain}| + |\texttt{Survivor}|$ per query; $N > 4{,}096$ is the share entering the global-memory radix fallback.}
 \label{tab:selection_fidelity}
 \input{tables/table_selection_fidelity.tex}
 \end{table}
 
-\FloatBarrier
-\subsection{Extended Ablation, Online Append, and Prefill TTFT Tables}
-\label{app:extended_prefill}
-
 \begin{table}[!htbp]
 \centering
-\caption{Ablation~B: Rectified-Gaussian mean and variance calibration (\texttt{B0}--\texttt{B3}) on 64K Eval and 256K GovReport (\texttt{2+4b}, $z = 1.0$). \texttt{B0} pairs naive $\mathrm{ReLU}(\hat{\mu}_h)$ with the full Gram+Kink variance to isolate mean debiasing; \texttt{B1} omits off-diagonal Gram and kink terms; \texttt{B2} omits kink excess. $z\text{-Std}$ Kink restricts standardized residuals $(S - \hat{S})/\hat{\sigma}_S$ to groups with $|t_h| < 1$ on at least one head (46.6\% of 64K and 47.2\% of 256K groups); \texttt{Sharp-10 Rec.} reports $\mathrm{Recall@512}$ on the top 10\% sharpest queries.}
-\label{tab:ablation_bs}
-\input{tables/table_ablation_bachelier_stein.tex}
-\end{table}
-
-\begin{table}[!htbp]
-\centering
-\caption{Full rectified-Gaussian (\texttt{B3}) Pareto frontier across $z \in \{0.50, 0.75, 1.00, 1.25, 1.50, 2.00\}$ (\texttt{2+4b}) on 64K Eval and 256K GovReport. \texttt{Certain Budget} is $|\texttt{Certain}|/B_g$; \texttt{Sharp-10 Rec.} follows Table~\ref{tab:ablation_bs}.}
-\label{tab:ablation_z_pareto}
-\input{tables/table_ablation_z_pareto.tex}
-\end{table}
-
-\begin{table}[!htbp]
-\centering
-\caption{Isolated per-layer online continuous-batching decode append latency ($\mu\text{s}$, 2200\,MHz locked, 8 interleaved cold/warm replay rounds). For reference, main KV \texttt{write\_kv} cold/warm latencies are $1.79/1.28$ (BF16), $2.30/1.55$ (FP8), $2.05/1.54\,\mu\text{s}$ (NVFP4) at $B = 1$, and $2.05/1.28$, $2.56/1.79$, $2.30/1.54$--$1.55\,\mu\text{s}$ at $B \in \{8, 16\}$.}
+\caption{Isolated per-layer online continuous-batching decode append latency ($\mu\text{s}$, 2200\,MHz locked, 8 interleaved cold/warm replay rounds). For reference, main KV \texttt{write\_kv} cold/warm latencies are $1.79/1.28$ (BF16), $2.30/1.55$ (FP8), $2.05/1.54\,\mu\text{s}$ (NVFP4) at $B = 1$, and $2.05/1.28$, $2.56/1.79$, $2.30/1.54\,\mu\text{s}$ at $B \in \{8, 16\}$.}
 \label{tab:decode_append}
 \input{tables/table_decode_append.tex}
 \end{table}
 
 \begin{table}[!htbp]
 \centering
-\caption{Full 40-layer end-to-end prefill TTFT (ms), isolated \texttt{Pack+Write} latency (ms), persistent 10-layer KV+indexer pool (MiB, excluding $62.02\text{ MiB}$ fixed linear-layer state), and peak allocated VRAM (GiB) across 8K--256K at 2200\,MHz under the $128\text{ MiB}$ capped-scratch configuration (8M max batch groups, $z = 1.0$). \texttt{QSA FP8-TC} denotes \texttt{QSA FP8} with FP8 tensor-core Stage-2 forward gather. In a separate $400\text{ MiB}$-workspace companion run (25M max batch groups), 256K IsoIndex TTFT drops to $24{,}191.5\text{ ms}$ (\texttt{2+2b}, $-0.46\%$) and $24{,}196.5\text{ ms}$ (\texttt{2+4b}, $-0.44\%$) vs.\ $24{,}302.9\text{ ms}$ for the concurrent \texttt{QSA NVFP4} baseline ($67.984 / 68.003$ vs.\ $67.832\text{ GiB}$ peak VRAM).}
+\caption{Full 40-layer end-to-end prefill TTFT (ms), isolated \texttt{Pack+Write} latency (ms), persistent 10-layer KV+indexer pool (MiB, excluding $62.02\text{ MiB}$ fixed linear-layer state), and peak allocated VRAM (GiB) across 8K--256K at 2200\,MHz ($z = 1.0$, $400\text{ MiB}$ / $26.2\text{M}$-group prefill workspace). \texttt{QSA FP8-TC} denotes \texttt{QSA FP8} with FP8 tensor-core Stage-2 forward gather.}
 \label{tab:prefill_ttft}
 \input{tables/table_prefill_ttft.tex}
 \end{table}
 
 \FloatBarrier
-\subsection{Synthetic 64-Head DSA Tables}
-\label{app:dsa_tables}
+\section{Extended Ablations and Synthetic 64-Head DSA Details}
+\label{app:dsa}
 
 \begin{table}[!htbp]
 \centering
-\caption{Synthetic controlled-geometry DSA head scaling ($r = 1$, $K = 2{,}048$, $L = 65{,}536$, \texttt{2+2b}, $z = 1.0$; all 8 configs match the FP32 reference exactly). Recall and survivors are measured from the CuTeDSL GPU kernel ($R = 32$ FJLT variance sketch for $H_I \ge 32$); diagnostic \texttt{Gram+Kink $z$-Std} evaluates exact 128D FP32 variance. On \texttt{H32}, finite-sample variance across the 8-query synthetic draw (score RMSE $0.63$--$1.11$) produces a tiny positive naive bias ($+0.0006$ to $+0.0071$) that masks the small negative Jensen shift.}
+\caption{Score-interval mean and variance calibration ablation (\texttt{B0}--\texttt{B3}) on 64K Eval and 256K GovReport (\texttt{2+4b}, $z = 1.0$). \texttt{B0} pairs naive $\mathrm{ReLU}(\hat{\mu}_h)$ with the full Gram+Kink variance; \texttt{B1} omits off-diagonal Gram and kink terms; \texttt{B2} omits kink excess. $z\text{-Std}$ Kink restricts standardized residuals $(S - \hat{S})/\hat{\sigma}_S$ to groups with $|t_h| < 1$ on at least one head (46.6\% of 64K and 47.2\% of 256K groups); \texttt{Sharp-10 Rec.} reports $\mathrm{Recall@512}$ on the top 10\% sharpest queries.}
+\label{tab:ablation_bs}
+\input{tables/table_ablation_bachelier_stein.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Full score-interval (\texttt{B3}) Pareto frontier across $z \in \{0.50, 0.75, 1.00, 1.25, 1.50, 2.00\}$ (\texttt{2+4b}) on 64K Eval and 256K GovReport. \texttt{Certain Budget} is $|\texttt{Certain}|/B_g$; \texttt{Sharp-10 Rec.} follows Table~\ref{tab:ablation_bs}.}
+\label{tab:ablation_z_pareto}
+\input{tables/table_ablation_z_pareto.tex}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Offline MultiHop-RAG calibration vs.\ zero-calibration online causal \texttt{Chunk-0} fitting on 256K GovReport (\texttt{2+4b}, $z = 1.0$). \texttt{K-Only} sets $\Sigma_Q = I$ to whiten keys from Chunk-0 keys alone. Ten-layer GPU fitting takes $43.58\text{ ms}$ (4K) or $43.38\text{ ms}$ (8K), equal to $0.18\%$ of 256K prefill TTFT.}
+\label{tab:ablation_calibration}
+\input{tables/table_ablation_calibration.tex}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\isofig{figures/dsa_64h_validation.png}
+\caption{Synthetic controlled-geometry 64-head DSA validation: diagnostic exact 128D head-scaling variance calibration across $H_I \in \{4, 16, 32, 64\}$ (left; GPU kernel uses the $R = 32$ sketch for $H_I \ge 32$) and 9-point workstation SM120 decode latency comparing raw FP8 DSA scorer against IsoIndex-DSA \texttt{2+2b} scorer-only and full Stage~1, annotated with FP8 / Iso speed ratios ($\uparrow$, right).}
+\label{fig:dsa_validation}
+\end{figure}
+
+The synthetic DSA benchmark in Figure~\ref{fig:dsa_validation} and Tables~\ref{tab:dsa_head_scaling}--\ref{tab:dsa_latency} matches the DeepSeek-V3.2 operator ($d_I = 128$, $d_{\text{rot}} = 64$, LayerNorm(128) keys, $r = 1$, $K = 2{,}048$), generating queries with a shared latent component across heads and signed weights that are $\approx 75\%$ positive / $\approx 25\%$ negative (mimicking learned head weights). Across $H_I \in \{4, 16, 32, 64\}$, the GPU kernel maintains $92.1\%$--$92.5\%$ $\mathrm{Recall@2048}$ at $10.8\%$--$17.1\%$ survivors, while diagnostic exact 128D variance holds $z\text{-Std} = 1.02$--$1.04$ (slightly above $1.0$ because Eq.~\eqref{eq:rect_var} omits positive higher-order cross-head non-linear terms under strong positive correlation), and rectified-Gaussian debiasing cuts negative bias $1.5\times$--$5.0\times$ across \texttt{H4}, \texttt{H16}, and \texttt{H64}.
+
+\begin{table}[!htbp]
+\centering
+\caption{Synthetic controlled-geometry DSA head scaling ($r = 1$, $K = 2{,}048$, $L = 65{,}536$, \texttt{2+2b}, $z = 1.0$). Recall and survivors are measured from the CuTeDSL GPU kernel ($R = 32$ variance sketch for $H_I \ge 32$); diagnostic \texttt{Gram+Kink $z$-Std} evaluates exact 128D FP32 variance. On \texttt{H32}, finite-sample variance across the 8-query draw (score RMSE $0.63$--$1.11$) produces a tiny positive naive bias ($+0.0006$ to $+0.0071$) masking the small negative Jensen shift.}
 \label{tab:dsa_head_scaling}
 \input{tables/table_dsa_head_scaling.tex}
 \end{table}
@@ -858,19 +747,5 @@ Cross-Domain Decode & Separate GovReport 128K/256K capture & 100\% GovReport & C
 \label{tab:dsa_latency}
 \input{tables/table_dsa_latency.tex}
 \end{table}
-
-\clearpage
-\subsection{Supplementary Figure}
-\label{app:figures}
-
-Figure~\ref{fig:survivor_bw} plots Pass-1 survivor-rate decay, BF16-equivalent Stage-1 bandwidth against Blackwell's $1{,}792\text{ GB/s}$ GDDR7 peak, and Stage-1 selection fidelity vs.\ Stage-2 \texttt{RL2 (BF16 Main KV)} and \texttt{RL2 (NVFP4 Main KV)} across 8K--256K.
-
-\begin{figure}[!htbp]
-\centering
-\isofig{figures/survivor_rate_and_bw.png}\\[8pt]
-\isofig{figures/indexer_fidelity.png}
-\caption{Top: Pass-1 survivor rate decay across 8K--256K and BF16-equivalent Stage-1 bandwidth against Blackwell's $1{,}792\text{ GB/s}$ GDDR7 peak. Bottom: Stage-1 selection fidelity and Stage-2 \texttt{RL2 (BF16 Main KV)} vs.\ \texttt{RL2 (NVFP4 Main KV)} ($B = 16$, 6-layer mean).}
-\label{fig:survivor_bw}
-\end{figure}
 
 \end{document}

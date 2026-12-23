@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software or reference the findings, please cite the accompanying paper."
-title: "IsoIndex: Isotropic Bit-Plane Indexing for Sparse Attention"
+title: "IsoIndex: Two-Pass 2-Bit Indexing for Sparse Attention"
 type: software
 authors:
   - family-names: Fiumano
@@ -18,10 +18,10 @@ keywords:
   - long-context
   - deep-learning
 abstract: >-
-  Manuscript and companion materials for "IsoIndex: Isotropic Bit-Plane Indexing for Sparse Attention."
+  Manuscript and companion materials for "IsoIndex: Two-Pass 2-Bit Indexing for Sparse Attention."
 preferred-citation:
   type: article
-  title: "IsoIndex: Isotropic Bit-Plane Indexing for Sparse Attention"
+  title: "IsoIndex: Two-Pass 2-Bit Indexing for Sparse Attention"
   authors:
     - family-names: Fiumano
       given-names: Antonio

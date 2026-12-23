@@ -206,7 +206,7 @@ def save_method_pipeline_chart() -> Path:
     ax1.set_xlim(0, 11.4)
     ax1.set_ylim(-0.08, 6.2)
     ax1.axis("off")
-    ax1.set_title("Nested Bit-Plane Codec & 6-Kernel SM120 Decode Pipeline", fontsize=12.0, fontweight="bold", color=COLORS["dark"], pad=6)
+    ax1.set_title("Nested Bit-Plane Storage & 6-Kernel SM120 Decode Pipeline", fontsize=12.0, fontweight="bold", color=COLORS["dark"], pad=6)
 
     def _box(ax, x, y, w, h, title, body, fc, ec, title_col=COLORS["dark"], lw=1.25, tfs=9.4, bfs=8.2):
         patch = FancyBboxPatch(
@@ -235,7 +235,7 @@ def save_method_pipeline_chart() -> Path:
     # Top row label
     ax1.text(0.10, 5.92, "WRITE PATH (PER KEY GROUP g)", fontsize=8.6, fontweight="bold", color="#64748B")
     _box(ax1, 0.10, 4.45, 1.85, 1.25, "Index Key $k_g$", "64 RoPE + 64 NoPE\n64 B/tok (BF16)", "#F4F2ED", "#CBD5E1")
-    _box(ax1, 2.30, 4.45, 2.65, 1.25, "Balance + FWHT-128", "Center $\\mu_K$, balance $G_{K,\\mathrm{nope}}$,\n2D-RoPE $g_k$, $H_{128}D_{\\mathrm{rad}}$", "#EFF6FF", COLORS["iso_bal"], title_col=COLORS["iso_acc"])
+    _box(ax1, 2.30, 4.45, 2.65, 1.25, "Center, Balance & FWHT-128", "Subtract $\\mu_K$, balance $Q/K$,\nRoPE scale $g_k$, $H_{128}D_{\\mathrm{rad}}$", "#EFF6FF", COLORS["iso_bal"], title_col=COLORS["iso_acc"])
     _arrow(ax1, 1.95, 5.08, 2.30, 5.08)
 
     # Nested bit-plane storage boxes: Conditional LSB on TOP, Pass-1 MSB on BOTTOM (zero crossing arrows!)
@@ -252,13 +252,13 @@ def save_method_pipeline_chart() -> Path:
 
     # 6-kernel decode pipeline (2 rows of 3, extra mid-gap for Certain bypass + 3->4 elbow)
     _box(ax1, 0.10, 1.98, 2.85, 1.04, "1. Commit + Query Prep", "Append ring + query bias $b_h$,\nbalancing transform, FWHT, Gram", "#F4F2ED", "#94A3B8")
-    _box(ax1, 3.35, 1.98, 3.00, 1.04, "2. Pass 1 (2-Bit FP8 MMA)", "Register unpack, rectified-Gaussian\n$[L_g, U_g]$ + 1024-bin hist.", "#EFF6FF", COLORS["iso_bal"], title_col=COLORS["iso_acc"], lw=1.55)
+    _box(ax1, 3.35, 1.98, 3.00, 1.04, "2. Pass 1 (2-Bit FP8 MMA)", "Register unpack, score interval\n$[L_g, U_g]$ + 1024-bin hist.", "#EFF6FF", COLORS["iso_bal"], title_col=COLORS["iso_acc"], lw=1.55)
     _box(ax1, 6.75, 1.98, 2.81, 1.04, "3. Histogram Thresholds", "Single-wave reverse scan\n$\\rightarrow$ cutoff band $(\\tau_L, \\tau_U)$", "#F4F2ED", "#94A3B8")
 
     _arrow(ax1, 2.95, 2.50, 3.35, 2.50)
     _arrow(ax1, 6.35, 2.50, 6.75, 2.50)
 
-    _box(ax1, 0.10, 0.22, 2.85, 1.04, "4. L2 Triage Filter", "Read FP16 $[L_g,U_g]$ in L2;\nsplit Certain / Survivor / Pruned", "#F4F2ED", "#94A3B8")
+    _box(ax1, 0.10, 0.22, 2.85, 1.04, "4. L2 Interval Filter", "Read FP16 $[L_g,U_g]$ in L2;\nsplit Certain / Survivor / Pruned", "#F4F2ED", "#94A3B8")
     _box(ax1, 3.35, 0.22, 3.00, 1.04, "5. Pass-2 LUT Refine", "Exact 2+2b / 2+4b score on\n2.8%–3.0% survivors (256K)", "#FFF7ED", COLORS["nvfp4"], title_col="#C2410C", lw=1.55)
     _box(ax1, 6.75, 0.22, 2.81, 1.04, "6. Top-512 + Expand", "Radix select top-512 groups $\\rightarrow$\n2,048 tokens to Stage-2 GQA", "#F0FDF4", COLORS["teal"], title_col=COLORS["teal"], lw=1.45)
 
@@ -287,7 +287,7 @@ def save_method_pipeline_chart() -> Path:
     ax1.plot([9.56, 10.45, 10.45, 4.85, 4.85], [5.47, 5.47, 0.02, 0.02, 0.22],
              color=COLORS["nvfp4"], linewidth=1.5, linestyle="--", zorder=6)
     _arrow(ax1, 4.85, 0.06, 4.85, 0.22, col=COLORS["nvfp4"], lw=1.5)
-    ax1.text(10.45, 3.00, "≤3% survivors (256K)\n(reload full group:\n16.5 / 24.5 B/tok)", fontsize=7.6, fontweight="bold",
+    ax1.text(10.45, 3.00, "~3% survivors (256K,\nz=1.0; reload full grp:\n16.5 / 24.5 B/tok)", fontsize=7.6, fontweight="bold",
              color="#C2410C", ha="center", va="center",
              bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#FDBA74", lw=0.85), zorder=7)
 
@@ -298,7 +298,7 @@ def save_method_pipeline_chart() -> Path:
 def save_bachelier_triage_chart() -> Path:
     fig, ax2 = plt.subplots(1, 1, figsize=(9.4, 4.6), dpi=DPI)
 
-    ax2.set_title("Two-Sided Rectified-Gaussian Screening Triage", fontsize=12.0, fontweight="bold", color=COLORS["dark"], pad=8)
+    ax2.set_title("Two-Pass Score-Interval Screening", fontsize=12.0, fontweight="bold", color=COLORS["dark"], pad=8)
 
     tau_l, tau_u = 3.85, 5.65
     groups = [
@@ -368,7 +368,7 @@ def save_bachelier_triage_chart() -> Path:
 
     ax2.set_xlim(0.25, 11.75)
     ax2.set_ylim(-0.75, 11.05)
-    ax2.set_xlabel("Rectified Index Score  $S_t(k_g)$  (higher score $\\rightarrow$, IEEE-754 log-linear bins)", fontsize=10.0, fontweight="bold", color="#1E293B")
+    ax2.set_xlabel("Index Score  $S_t(k_g)$  (higher $\\rightarrow$, 1024-bin log-linear histogram)", fontsize=10.0, fontweight="bold", color="#1E293B")
     ax2.set_ylabel("Candidate Key Groups (sorted)", fontsize=10.2, fontweight="bold", color="#1E293B")
     ax2.set_yticks([])
     ax2.set_xticks([])
@@ -534,7 +534,7 @@ def save_stage2_charts(s2: dict[str, Any], only_kl: bool = False) -> list[Path]:
 #                 Indexer Fidelity, Survivor Rate & BW, VRAM, Decode Append
 # ============================================================================
 
-def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str) -> list[Path]:
+def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str, batches: tuple[int, ...] = (1, 8, 16)) -> list[Path]:
     uni = s3["uniform"]
     out = []
 
@@ -555,12 +555,12 @@ def save_stage3_latency_charts(s3: dict[str, Any], clock_label: str) -> list[Pat
     ]
 
     ylim_cfg = {
-        1: ((5.0, 240.0), [5, 10, 20, 50, 100, 200], (20.0, 240.0), [20, 30, 50, 100, 200]),
-        8: ((8.0, 380.0), [10, 20, 50, 100, 200, 350], (35.0, 380.0), [40, 60, 100, 200, 350]),
-        16: ((10.0, 520.0), [10, 20, 50, 100, 200, 400], (50.0, 520.0), [50, 100, 200, 400]),
+        1: ((15.0, 200.0), [15, 20, 30, 50, 100, 200], (20.0, 240.0), [20, 30, 50, 100, 200]),
+        8: ((20.0, 310.0), [20, 30, 50, 100, 200, 300], (35.0, 380.0), [40, 60, 100, 200, 350]),
+        16: ((22.0, 430.0), [25, 50, 100, 200, 400], (50.0, 520.0), [50, 100, 200, 400]),
     }
 
-    for batch in (1, 8, 16):
+    for batch in batches:
         s1_ylim, s1_ticks, e2e_ylim, e2e_ticks = ylim_cfg[batch]
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.5), dpi=DPI)
 
@@ -993,13 +993,15 @@ def save_prefill_ttft_chart(s1: dict[str, Any], s1_fast: dict[str, Any] | None =
     rows = s1["rows"]
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.2), dpi=DPI)
 
+    cap_lbl = " (8M cap)" if s1_fast is not None else ""
+    cap_short = " (8M)" if s1_fast is not None else ""
     m_specs = [
         ("qsa_bf16", "QSA BF16", "BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
         ("qsa_fp8", "QSA FP8", "FP8", COLORS["fp8"], MARKERS["fp8"], "-"),
         ("qsa_fp8_tc", "QSA FP8-TC", "FP8-TC", COLORS["fp8_tc"], MARKERS["fp8_tc"], ":"),
         ("qsa_nvfp4", "QSA NVFP4 (ref = 0%)", "NVFP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
-        ("isoindex_2p2_nvfp4", "IsoIndex 2+2b (8M cap)", "2+2b (8M)", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
-        ("isoindex_2p4_nvfp4", "IsoIndex 2+4b (8M cap)", "2+4b (8M)", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
+        ("isoindex_2p2_nvfp4", f"IsoIndex 2+2b{cap_lbl}", f"2+2b{cap_short}", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
+        ("isoindex_2p4_nvfp4", f"IsoIndex 2+4b{cap_lbl}", f"2+4b{cap_short}", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
     ]
 
     # Left panel: Relative TTFT delta (%) vs QSA NVFP4 (includes both 2+2b and 2+4b 25M fast-prefill)
@@ -1315,47 +1317,47 @@ def save_ablation_gauge_and_bs_chart(s6: dict[str, Any]) -> Path:
     h_l2, l_l2 = ax1r.get_legend_handles_labels()
     ax1.legend(h_l1 + h_l2, l_l1 + l_l2, loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.1)
 
-    # Right panel: Dot-and-lollipop deviation plot centered on ideal z-Std = 1.000 across B0..B3
-    b256 = s6["ablation_b_bachelier_stein"]["256K_gov"]
-    v_order = [
-        ("B0_naive_relu", "B0\nNaive\nReLU"),
-        ("B1_indep_var", "B1\nIndep.\nVar."),
-        ("B2_gram_nokink", "B2\nGram\nNo-Kink"),
-        ("B3_full_bs", "B3\nFull\nRect.-Gauss."),
+    # Right panel: Offline MultiHop-RAG vs. Zero-Calibration Online Chunk-0 on 256K GovReport
+    ab_c = s6["ablation_c_calibration_and_chunk0"]["modes"]
+    c_order = [
+        ("offline_mhr_4k", "Offline\nMHR 4K", COLORS["iso_bal"]),
+        ("offline_mhr_16k", "Offline\nMHR 16K", COLORS["iso_bal"]),
+        ("offline_mhr_64k", "Offline\nMHR 64K\n(Default)", COLORS["iso_acc"]),
+        ("online_gov_chunk0_4k", "Online\nChunk-0\n4K", COLORS["teal"]),
+        ("online_gov_chunk0_8k", "Online\nChunk-0\n8K", COLORS["teal"]),
+        ("online_gov_chunk0_4k_k_only", "Online\nChunk-0\n4K (K-Only)", "#94A3B8"),
     ]
-    xb_v = np.arange(len(v_order), dtype=float)
-    z_all = [b256[vk]["z_std_all"] for vk, _ in v_order]
-    z_knk = [b256[vk]["z_std_kink"] for vk, _ in v_order]
-    biases = [b256[vk]["mean_bias"] for vk, _ in v_order]
+    xc = np.arange(len(c_order), dtype=float)
+    recs = [ab_c[k]["recall_512"] for k, _, _ in c_order]
+    c_survs = [ab_c[k]["surv_pct"] for k, _, _ in c_order]
+    c_cols = [col for _, _, col in c_order]
 
-    ax2.axhline(1.0, color=COLORS["red"], linestyle="--", linewidth=1.6, zorder=2, label="Ideal Unit Calibration ($z$-Std = 1.000)")
-    dx_l = 0.14
-    for i, (za, zk) in enumerate(zip(z_all, z_knk)):
-        ax2.plot([xb_v[i] - dx_l, xb_v[i] - dx_l], [1.0, za], color="#60A5FA", linewidth=2.6, zorder=3)
-        ax2.plot([xb_v[i] + dx_l, xb_v[i] + dx_l], [1.0, zk], color=COLORS["iso_bal"], linewidth=2.6, zorder=3)
-        va_a, dy_a = ("bottom", 0.004) if za >= 1.0 else ("top", -0.004)
-        va_k, dy_k = ("bottom", 0.004) if zk >= 1.0 else ("top", -0.004)
-        ax2.text(xb_v[i] - dx_l, za + dy_a, f"{za:.3f}", ha="center", va=va_a, fontsize=8.9, fontweight="bold", color=COLORS["iso_acc"])
-        ax2.text(xb_v[i] + dx_l, zk + dy_k, f"{zk:.3f}", ha="center", va=va_k, fontsize=8.9, fontweight="bold", color=COLORS["dark"])
-
-    ax2.scatter(xb_v - dx_l, z_all, s=78, color="#60A5FA", edgecolor=COLORS["iso_acc"], linewidth=1.1, marker="o",
-                label="All Groups ($z$-Std)", zorder=5)
-    ax2.scatter(xb_v + dx_l, z_knk, s=82, color=COLORS["iso_bal"], edgecolor="white", linewidth=0.9, marker="D",
-                label="Kink Band $|t_h|<1$ ($z$-Std)", zorder=6)
-    ax2.text(0.03, 0.05, f"Mean score bias:  B0 {biases[0]:+.3f}  →  B1–B3 {biases[3]:+.3f}  ({abs(biases[0]/biases[3]):.1f}×↓)",
-             transform=ax2.transAxes, ha="left", va="bottom", fontsize=8.9, fontweight="bold", color=COLORS["teal"],
-             bbox=dict(boxstyle="round,pad=0.25", facecolor="#F0FDF4", edgecolor="#99F6E4", lw=0.85), zorder=7)
-
-    ax2.set_title("Rectified-Gaussian Calibration on 256K GovReport (2+4b, z = 1.0)", fontsize=10.6, fontweight="bold", pad=8)
-    ax2.set_xticks(xb_v)
-    ax2.set_xticklabels([lb for _, lb in v_order], fontsize=9.3)
-    ax2.set_xlim(-0.55, 3.55)
-    ax2.set_ylabel("Standardized Residual $z$-Std (target = 1.000)")
-    ax2.set_ylim(0.920, 1.076)
+    ax2.bar(xc, recs, width=0.48, color=c_cols, alpha=0.88, label="Recall@512 (%, ↑)", zorder=3)
+    ax2.set_ylabel("Exact Recall@512 (%, ↑)", color=COLORS["iso_acc"])
+    ax2.tick_params(axis="y", colors=COLORS["iso_acc"])
+    ax2.set_ylim(95.5, 99.6)
+    ax2.set_xticks(xc)
+    ax2.set_xticklabels([lb for _, lb, _ in c_order], fontsize=8.8)
+    ax2.set_title("Offline vs. Zero-Cal Online Fitting on 256K GovReport (2+4b)\n(Online Chunk-0 GPU fit: 43 ms = 0.18% of 256K TTFT)", fontsize=9.9, fontweight="bold", pad=6)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.85)
     ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.0)
+
+    ax2r = ax2.twinx()
+    ax2r.plot(xc, c_survs, color=COLORS["nvfp4"], marker="o", linewidth=2.3, markersize=6.8,
+              markeredgecolor="white", label="Pass-1 Survivor Rate (%, ↓)", zorder=6)
+    ax2r.set_ylabel("Pass-1 Survivor Rate (%, ↓)", color=COLORS["nvfp4"])
+    ax2r.tick_params(axis="y", colors=COLORS["nvfp4"])
+    ax2r.set_ylim(0.0, 4.9)
+    ax2r.spines["top"].set_visible(False)
+
+    for i, (rc, sv) in enumerate(zip(recs, c_survs)):
+        ax2.text(i, rc - 0.16, f"{rc:.2f}%", ha="center", va="top", fontsize=8.2, fontweight="bold", color="white", zorder=5)
+        ax2r.text(i, sv + 0.14, f"{sv:.2f}%", ha="center", va="bottom", fontsize=8.3, fontweight="bold", color=COLORS["nvfp4"],
+                  bbox=dict(boxstyle="round,pad=0.11", facecolor="white", edgecolor="none", alpha=0.88), zorder=7)
+
+    h_r1, l_r1 = ax2.get_legend_handles_labels()
+    h_r2, l_r2 = ax2r.get_legend_handles_labels()
+    ax2.legend(h_r1 + h_r2, l_r1 + l_r2, loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.6)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99], w_pad=2.0)
     return _save_fig(fig, "ablation_gauge_and_bs.png")
@@ -1552,8 +1554,7 @@ def main() -> None:
     generated.append(save_bachelier_triage_chart())
     s2_paths = save_stage2_charts(s2, only_kl=not args.all_figures)
     generated.extend(s2_paths)
-    if args.all_figures:
-        generated.extend(save_stage3_latency_charts(s3, clk_lbl))
+    generated.extend(save_stage3_latency_charts(s3, clk_lbl, batches=(1, 8, 16)))
     generated.append(save_speedup_and_generalization_chart(s3, clk_lbl))
     generated.append(save_indexer_fidelity_chart(s3))
     generated.append(save_survivor_and_bw_chart(s3))

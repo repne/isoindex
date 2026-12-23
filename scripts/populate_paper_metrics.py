@@ -853,7 +853,7 @@ def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
     ab_a = s6["ablation_a_gauge_waterfall"]
     header = (
         r"\textbf{Context} & \textbf{Balancing Stage} & \textbf{\isohead{Pass-1\\RMSE}} & "
-        r"\textbf{\isohead{$e_2$\\Ratio}} & \textbf{\isohead{$\mathcal{P}_{\text{NoPE}}$}} & \textbf{\isohead{$\mathcal{P}_{\text{Full}}$}} & "
+        r"\textbf{\isohead{$e_2$\\Ratio}} & "
         r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Recall@512 (\%)\\(2+2b / 2+4b)}} & "
         r"\textbf{\isohead{RL2 (BF16 KV)\\(2+2b / 2+4b)}}"
     )
@@ -862,7 +862,7 @@ def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
         ("A1_hadamard_only", "A1 +FWHT-128 (DeepSeek)", False),
         ("A2_plus_centering", "A2 +NoPE Center", False),
         ("A3_plus_diag_cs", "A3 +Diag. Scale", False),
-        ("A4_full_bures", "A4 +Full Balance (IsoIndex)", True),
+        ("A4_full_bures", "A4 +Full Cov. Balance (IsoIndex)", True),
     ]
     rows = []
     for c_idx, (ck, clbl) in enumerate((("64K", "64K Eval"), ("256K_gov", "256K Gov"))):
@@ -876,11 +876,11 @@ def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
             prefix = r"\rowcolor{rowwash}" if bold else ""
             rows.append(
                 f"{prefix}{c_txt} & {s_txt} & {d4['rmse_p1']:.3f} & {d4['e2_ratio']:.3f} & "
-                f"{d4['tr_nope']:,.1f} & {d4['tr_full']:,.1f} & {d4['surv_pct']:.2f} & "
+                f"{d4['surv_pct']:.2f} & "
                 f"{d2['recall_512']:.2f} / \\textbf{{{d4['recall_512']:.2f}}} & "
                 f"{d2['rl2_bf16']:.4f} / \\textbf{{{d4['rl2_bf16']:.4f}}} \\\\"
             )
-    return _tex_wrap("llYYYYYcc", header, rows, fontsize=r"\scriptsize", tabcolsep="2.0pt")
+    return _tex_wrap("llYYYcc", header, rows, fontsize=r"\scriptsize", tabcolsep="2.4pt")
 
 
 def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
