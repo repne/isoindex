@@ -1283,7 +1283,7 @@ def save_ablation_gauge_and_bs_chart(s6: dict[str, Any]) -> Path:
     # Left panel: Dual-Gauge Waterfall A0..A4 (RMSE bars + Survivor % line)
     a256 = s6["ablation_a_gauge_waterfall"]["256K_gov"]["2p4b"]
     keys = ["A0_identity", "A1_hadamard_only", "A2_plus_centering", "A3_plus_diag_cs", "A4_full_bures"]
-    xlbls = ["A0\nIdentity", "A1\n+FWHT-128\n(DS-V3.2)", "A2\n+NoPE\nCenter", "A3\n+Diag.\nScale", "A4\n+Full\nBures"]
+    xlbls = ["A0\nIdentity", "A1\n+FWHT-128\n(DeepSeek)", "A2\n+NoPE\nCenter", "A3\n+Diag.\nScale", "A4\n+Full\nBalance"]
     rmses = [a256[k]["rmse_p1"] for k in keys]
     survs = [a256[k]["surv_pct"] for k in keys]
     xw = np.arange(len(keys), dtype=float)
