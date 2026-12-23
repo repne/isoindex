@@ -270,18 +270,51 @@ def tex_table_live_accuracy(s2: dict[str, Any]) -> str:
                         v_s = "0.00" if abs(round(dppl, 2)) == 0.0 else f"{dppl:+.2f}"
                         vals.append(f"${v_s}$")
                 if has_pooled:
+                    all_kl = [float(x) for L in lengths for x in by_l[str(L)][mk]["kl_per_span"]]
+                    all_t1 = [float(x) for L in lengths for x in by_l[str(L)][mk]["top1_per_span"]]
                     pe = pooled[mk]
                     pref = pooled["qsa_bf16"]
                     if metric == "kl":
-                        vals.append(rf"\textbf{{${float(pe['kl'])*1e3:.2f} \pm {float(pe['kl_se'])*1e3:.2f}$}}")
+                        kl_m = float(np.mean(all_kl)) * 1e3
+                        kl_se = (_sample_sd(all_kl) / math.sqrt(len(all_kl))) * 1e3
+                        vals.append(rf"\textbf{{${kl_m:.2f} \pm {kl_se:.2f}$}}")
                     elif metric == "top1":
-                        vals.append(rf"\textbf{{${float(pe['top1'])*100:.1f} \pm {float(pe['top1_se'])*100:.1f}$}}")
+                        t1_m = float(np.mean(all_t1)) * 100.0
+                        t1_se = (_sample_sd(all_t1) / math.sqrt(len(all_t1))) * 100.0
+                        vals.append(rf"\textbf{{${t1_m:.1f} \pm {t1_se:.1f}$}}")
                     else:
                         dppl = float(pe["ppl"]) - float(pref["ppl"])
                         v_s = "0.00" if abs(round(dppl, 2)) == 0.0 else f"{dppl:+.2f}"
                         vals.append(rf"\textbf{{${v_s}$}}")
                 prefix = r"\rowcolor{rowwash}" if mk in ("iso_bal_bf16", "iso_bal_nvfp4") else ""
                 rows.append(prefix + lbl + " & " + " & ".join(vals) + r" \\")
+
+    rows.append(r"\arrayrulecolor{rulelight}\midrule[0.5pt]")
+    rows.append(
+        rf"\rowcolor{{cardbg}}\multicolumn{{{ncols}}}{{l}}{{\textbf{{\textcolor{{ink}}{{Paired $\Delta$KL vs.\ QSA NVFP4 ($\times 10^{{-3}}$ nats/tok, mean $\pm$ SE, $\rightarrow 0$)}}}}}} \\"
+    )
+    for mk, mlbl, bold in STAGE2_ISO_NVFP4:
+        lbl = rf"\textbf{{{mlbl}}}" if bold else mlbl
+        vals = []
+        for L in lengths:
+            entry = by_l[str(L)][mk]
+            nv = by_l[str(L)]["qsa_nvfp4"]
+            diffs = [float(a) - float(b) for a, b in zip(entry["kl_per_span"], nv["kl_per_span"])]
+            dm = float(np.mean(diffs)) * 1e3
+            dse = (_sample_sd(diffs) / math.sqrt(len(diffs))) * 1e3
+            vals.append(f"${dm:+.2f} \\pm {dse:.2f}$")
+        if has_pooled:
+            all_diffs = [
+                float(a) - float(b)
+                for L in lengths
+                for a, b in zip(by_l[str(L)][mk]["kl_per_span"], by_l[str(L)]["qsa_nvfp4"]["kl_per_span"])
+            ]
+            dm = float(np.mean(all_diffs)) * 1e3
+            dse = (_sample_sd(all_diffs) / math.sqrt(len(all_diffs))) * 1e3
+            vals.append(rf"\textbf{{${dm:+.2f} \pm {dse:.2f}$}}")
+        prefix = r"\rowcolor{rowwash}" if mk == "iso_bal_nvfp4" else ""
+        rows.append(prefix + lbl + " & " + " & ".join(vals) + r" \\")
+
     return _tex_wrap("l" + "Y" * len(hdr_cols), header, rows, fontsize=r"\fontsize{6.6}{8.0}\selectfont", tabcolsep="1.8pt")
 
 
@@ -289,7 +322,7 @@ def tex_table_live_accuracy(s2: dict[str, Any]) -> str:
 # Stage 3: Paged Decode, Cross-Domain, Fidelity, Bandwidth, VRAM, Append
 # ============================================================================
 
-def _decode_row_tex(key: str, r: dict[str, Any], highlight: bool = False) -> str:
+def _decode_row_tex_compact(key: str, r: dict[str, Any], highlight: bool = False) -> str:
     sp_s1_st = _check_finite(r["b12x_nvfp4_s1"] / r["iso_bal_s1"], f"sp_s1_st:{key}")
     sp_s1_un = _check_finite(r["b12x_unsorted_s1"] / r["iso_bal_s1"], f"sp_s1_un:{key}")
     sp_e2e_st = _check_finite(r["b12x_nvfp4_full"] / r["iso_bal_full"], f"sp_e2e_st:{key}")
@@ -300,7 +333,23 @@ def _decode_row_tex(key: str, r: dict[str, Any], highlight: bool = False) -> str
     return (
         f"{prefix}{_cfg_tex_label(key)} & {r['b12x_bf16_full']:.1f} & {r['b12x_nvfp4_full']:.1f} & "
         f"{r['b12x_nvfp4_unsorted_full']:.1f} & {r['b12x_nvfp4_s1']:.1f} & {r['b12x_unsorted_s1']:.1f} & "
-        f"{r['b12x_score_fp8_kernel_only']:.1f} & "
+        f"\\textbf{{{r['iso_bal_s1']:.1f}}} & \\textbf{{{r['iso_bal_full']:.1f}}} & "
+        f"{sp_s1_st:.2f} / {s1_un_s} & {sp_e2e_st:.2f} / {e2e_un_s} & "
+        f"{r['iso_bal_surv']:.1f} / {r['iso_acc_surv']:.1f} \\\\"
+    )
+
+
+def _decode_row_tex_full(key: str, r: dict[str, Any], highlight: bool = False) -> str:
+    sp_s1_st = _check_finite(r["b12x_nvfp4_s1"] / r["iso_bal_s1"], f"sp_s1_st:{key}")
+    sp_s1_un = _check_finite(r["b12x_unsorted_s1"] / r["iso_bal_s1"], f"sp_s1_un:{key}")
+    sp_e2e_st = _check_finite(r["b12x_nvfp4_full"] / r["iso_bal_full"], f"sp_e2e_st:{key}")
+    sp_e2e_un = _check_finite(r["b12x_nvfp4_unsorted_full"] / r["iso_bal_full"], f"sp_e2e_un:{key}")
+    prefix = r"\rowcolor{rowwash}" if highlight else ""
+    s1_un_s = rf"\textbf{{\textcolor{{accentwarmdark}}{{{sp_s1_un:.2f}}}}}" if round(sp_s1_un, 2) > 1.0 else f"{sp_s1_un:.2f}"
+    e2e_un_s = rf"\textbf{{\textcolor{{accentwarmdark}}{{{sp_e2e_un:.2f}}}}}" if round(sp_e2e_un, 2) > 1.0 else f"{sp_e2e_un:.2f}"
+    return (
+        f"{prefix}{_cfg_tex_label(key)} & {r['b12x_bf16_full']:.1f} & {r['b12x_nvfp4_full']:.1f} & "
+        f"{r['b12x_nvfp4_unsorted_full']:.1f} & {r['b12x_nvfp4_s1']:.1f} & {r['b12x_unsorted_s1']:.1f} & "
         f"{r['iso_fast_s1']:.1f} & \\textbf{{{r['iso_bal_s1']:.1f}}} & {r['iso_acc_s1']:.1f} & "
         f"{r['iso_fast_full']:.1f} & \\textbf{{{r['iso_bal_full']:.1f}}} & {r['iso_acc_full']:.1f} & "
         f"{sp_s1_st:.2f}/{s1_un_s} & {sp_e2e_st:.2f}/{e2e_un_s} & "
@@ -308,17 +357,48 @@ def _decode_row_tex(key: str, r: dict[str, Any], highlight: bool = False) -> str
     )
 
 
-def _tex_decode_table_common(items: list[tuple[str, dict[str, Any], bool]], sep_every_3: bool = True) -> str:
+def _tex_decode_table_compact(items: list[tuple[str, dict[str, Any], bool]], sep_every_3: bool = True) -> str:
     super_header = (
-        r"& \multicolumn{6}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & "
+        r"& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & "
+        r"\multicolumn{2}{c}{\textbf{IsoBal ($\mu$s/L)}} & "
+        r"\multicolumn{2}{c}{\textbf{IsoBal Speedup ($\times$)}} & "
+    )
+    super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}"
+    header = (
+        r"\textbf{Config} & \textbf{BF16} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
+        r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
+        r"\textbf{S1} & \textbf{E2E} & "
+        r"\textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{E2E\\St / Un}} & \textbf{\isohead{Surv\%\\B / A}}"
+    )
+    rows = []
+    for idx, (key, r, hl) in enumerate(items):
+        if key == "ragged_b8":
+            rows.append(r"\arrayrulecolor{rulelight}\midrule[0.5pt]")
+        elif sep_every_3 and idx > 0 and idx % 3 == 0:
+            rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
+        rows.append(_decode_row_tex_compact(key, r, highlight=hl))
+    return _tex_wrap(
+        "lYYYYYYYccc",
+        header,
+        rows,
+        fontsize=r"\scriptsize",
+        tabcolsep="2.3pt",
+        super_header=super_header,
+        super_cmidrule=super_cmidrule,
+    )
+
+
+def _tex_decode_table_full(items: list[tuple[str, dict[str, Any], bool]], sep_every_3: bool = True) -> str:
+    super_header = (
+        r"& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & "
         r"\multicolumn{3}{c}{\textbf{IsoIndex S1 ($\mu$s/L)}} & "
         r"\multicolumn{3}{c}{\textbf{IsoIndex E2E ($\mu$s/L)}} & "
         r"\multicolumn{2}{c}{\textbf{Bal Speedup ($\times$)}} & "
     )
-    super_cmidrule = r"\cmidrule(lr){2-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}\cmidrule(lr){14-15}"
+    super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}"
     header = (
         r"\textbf{Config} & \textbf{BF16} & \textbf{FP4} & \textbf{\isohead{Uns.\\FP4}} & "
-        r"\textbf{\isohead{FP4\\S1}} & \textbf{\isohead{Uns.\\S1}} & \textbf{\isohead{CuFP8$^*$}} & "
+        r"\textbf{\isohead{FP4\\S1}} & \textbf{\isohead{Uns.\\S1}} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
         r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\B/A}}"
@@ -329,27 +409,39 @@ def _tex_decode_table_common(items: list[tuple[str, dict[str, Any], bool]], sep_
             rows.append(r"\arrayrulecolor{rulelight}\midrule[0.5pt]")
         elif sep_every_3 and idx > 0 and idx % 3 == 0:
             rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
-        rows.append(_decode_row_tex(key, r, highlight=hl))
+        rows.append(_decode_row_tex_full(key, r, highlight=hl))
     return _tex_wrap(
-        "l" + "Y" * 12 + "ccc",
+        "l" + "Y" * 11 + "ccc",
         header,
         rows,
-        fontsize=r"\fontsize{6.2}{7.6}\selectfont",
-        tabcolsep="1.0pt",
+        fontsize=r"\fontsize{6.6}{8.0}\selectfont",
+        tabcolsep="1.3pt",
         super_header=super_header,
         super_cmidrule=super_cmidrule,
     )
 
 
 def tex_table_paged_decode(s3: dict[str, Any]) -> str:
+    main_keys = [
+        "L8K_B1", "L8K_B8", "L8K_B16",
+        "L64K_B1", "L64K_B8", "L64K_B16",
+        "L128K_B1", "L128K_B8", "L128K_B16",
+        "L256K_B1", "L256K_B8", "L256K_B16",
+    ]
+    items = [(k, s3["uniform"][k], k.startswith("L256K_")) for k in main_keys]
+    items.append(("ragged_b8", s3["ragged_b8"], True))
+    return _tex_decode_table_compact(items, sep_every_3=True)
+
+
+def tex_table_paged_decode_full(s3: dict[str, Any]) -> str:
     items = [(k, r, k.startswith("L256K_")) for k, r in s3["uniform"].items()]
     items.append(("ragged_b8", s3["ragged_b8"], True))
-    return _tex_decode_table_common(items, sep_every_3=True)
+    return _tex_decode_table_full(items, sep_every_3=True)
 
 
 def tex_table_cross_domain_govreport(s3: dict[str, Any]) -> str:
     items = [(k, r, k == "Gov_L256K_B16") for k, r in s3["cross_domain_govreport"].items()]
-    return _tex_decode_table_common(items, sep_every_3=True)
+    return _tex_decode_table_compact(items, sep_every_3=True)
 
 
 def tex_table_indexer_fidelity(s3: dict[str, Any]) -> str:
@@ -435,7 +527,7 @@ def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
         ("L256K_B16", s3["uniform"]["L256K_B16"], True),
     ]
     super_header = (
-        r"& & \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}Total 10-Layer QSA VRAM (MiB)}} & & "
+        r"& & \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}Total 10-Layer QSA VRAM (GiB)}} & & "
         r"\multicolumn{2}{c}{\textbf{Indexer-Only 10L}}"
     )
     super_cmidrule = r"\cmidrule(lr){3-7}\cmidrule(lr){9-10}"
@@ -456,9 +548,9 @@ def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
         ired_24 = idx["b12x_bf16"] / idx["iso_2p4"]
         prefix = r"\rowcolor{rowwash}" if hl else ""
         rows.append(
-            f"{prefix}{_cfg_tex_label(key)} & {v['tot_tokens']:,} & {v['b12x_bf16_10L_mib']:,.1f} & "
-            f"{v['b12x_fp8_10L_mib']:,.1f} & {v['b12x_nvfp4_10L_mib']:,.1f} & "
-            f"\\textbf{{{v['iso_fast_nvfp4_10L_mib']:,.1f}}} & \\textbf{{{v['iso_bal_acc_nvfp4_10L_mib']:,.1f}}} & "
+            f"{prefix}{_cfg_tex_label(key)} & {v['tot_tokens']:,} & {v['b12x_bf16_10L_mib']/1024.0:.2f} & "
+            f"{v['b12x_fp8_10L_mib']/1024.0:.2f} & {v['b12x_nvfp4_10L_mib']/1024.0:.2f} & "
+            f"\\textbf{{{v['iso_fast_nvfp4_10L_mib']/1024.0:.2f}}} & \\textbf{{{v['iso_bal_acc_nvfp4_10L_mib']/1024.0:.2f}}} & "
             f"{red_f:.2f}$\\times$/{red_b:.2f}$\\times$ & "
             f"{idx['b12x_bf16']:,.1f}/{idx['iso_2p2']:,.1f}/{idx['iso_2p4']:,.1f} & "
             f"\\textbf{{{ired_22:.2f}$\\times$/{ired_24:.2f}$\\times$}} \\\\"
@@ -749,6 +841,32 @@ def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
     return _tex_wrap("llYYYYYYYYY", header, rows, fontsize=r"\fontsize{6.5}{7.9}\selectfont", tabcolsep="1.6pt")
 
 
+def tex_table_ablation_z_pareto(s6: dict[str, Any]) -> str:
+    ab_b = s6["ablation_b_bachelier_stein"]
+    header = (
+        r"\textbf{Context} & \textbf{$z$} & \textbf{\isohead{Surv\\(\%)}} & "
+        r"\textbf{\isohead{Recall@512\\(\%)}} & \textbf{\isohead{Sharp-10\\Rec. (\%)}} & "
+        r"\textbf{\isohead{Cred.-In\\Budget (\%)}} & \textbf{\isohead{Cred.-In\\Prec. (\%)}}"
+    )
+    z_order = ["0.5", "0.75", "1.0", "1.25", "1.5", "2.0"]
+    rows = []
+    for c_idx, (ck, clbl) in enumerate((("64K", "64K Eval"), ("256K_gov", "256K Gov"))):
+        if c_idx > 0:
+            rows.append(r"\arrayrulecolor{rulelight}\midrule[0.5pt]")
+        per_z = ab_b[ck]["B3_full_bs"]["per_z"]
+        for z_idx, zk in enumerate(z_order):
+            d = per_z[zk]
+            c_txt = rf"\textbf{{{clbl}}}" if z_idx == 0 else ""
+            hl = zk in ("1.0", "1.5")
+            z_lbl = rf"\textbf{{{float(zk):.2f}}}" if hl else f"{float(zk):.2f}"
+            prefix = r"\rowcolor{rowwash}" if hl else ""
+            rows.append(
+                f"{prefix}{c_txt} & {z_lbl} & {d['surv_pct']:.2f} & {d['recall_512']:.2f} & "
+                f"{d['sharp10_recall_512']:.2f} & {d['cert_pct_of_budget']:.2f} & {d['cert_precision_pct']:.2f} \\\\"
+            )
+    return _tex_wrap("lcYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.4pt")
+
+
 def tex_table_ablation_calibration(s6: dict[str, Any]) -> str:
     ab_c = s6["ablation_c_calibration_and_chunk0"]["modes"]
     header = (
@@ -835,12 +953,14 @@ def tex_table_dsa_latency(s7: dict[str, Any]) -> str:
         if idx > 0 and idx % 3 == 0:
             rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
         d = grid[k]
+        r_sc = _check_finite(d["fp8_dsa_scorer_only_us"] / d["iso_dsa_2p2_scorer_only_us"], f"dsa_r_sc:{k}")
+        r_s1 = _check_finite(d["fp8_dsa_scorer_only_us"] / d["iso_dsa_2p2_full_s1_us"], f"dsa_r_s1:{k}")
         prefix = r"\rowcolor{rowwash}" if k == "DSA64_L256K_B16" else ""
         rows.append(
-            f"{prefix}{_cfg_tex_label(k)} & {d['surv_pct']:.2f} & {d['fp8_dsa_scorer_only_us']:.1f} & "
-            f"{d['fp8_realized_bw_tbs']:.3f} & {d['iso_dsa_2p2_scorer_only_us']:.1f} & "
-            f"{d['speedup_scorer_vs_fp8_scorer']:.2f}$\\times$ & {d['iso_dsa_2p2_full_s1_us']:.1f} & "
-            f"{d['speedup_full_s1_vs_fp8_scorer']:.2f}$\\times$ \\\\"
+            f"{prefix}{_cfg_tex_label(k)} & {d['surv_pct']:.2f} & {d['fp8_dsa_scorer_only_us']:.2f} & "
+            f"{d['fp8_realized_bw_tbs']:.3f} & {d['iso_dsa_2p2_scorer_only_us']:.2f} & "
+            f"{r_sc:.2f}$\\times$ & {d['iso_dsa_2p2_full_s1_us']:.2f} & "
+            f"{r_s1:.2f}$\\times$ \\\\"
         )
     return _tex_wrap("lYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
 
@@ -849,6 +969,7 @@ def build_all_tex_tables(data: dict[str, Any]) -> dict[str, str]:
     tabs = {
         "live_accuracy": tex_table_live_accuracy(data["s2"]),
         "paged_decode": tex_table_paged_decode(data["s3"]),
+        "paged_decode_full": tex_table_paged_decode_full(data["s3"]),
         "cross_domain_govreport": tex_table_cross_domain_govreport(data["s3"]),
         "indexer_fidelity": tex_table_indexer_fidelity(data["s3"]),
         "effective_bw": tex_table_effective_bw(data["s3"]),
@@ -865,6 +986,7 @@ def build_all_tex_tables(data: dict[str, Any]) -> dict[str, str]:
     if data["s6"] is not None:
         tabs["ablation_gauge"] = tex_table_ablation_gauge(data["s6"])
         tabs["ablation_bachelier_stein"] = tex_table_ablation_bachelier_stein(data["s6"])
+        tabs["ablation_z_pareto"] = tex_table_ablation_z_pareto(data["s6"])
         tabs["ablation_calibration"] = tex_table_ablation_calibration(data["s6"])
     if data["s7"] is not None:
         tabs["dsa_head_scaling"] = tex_table_dsa_head_scaling(data["s7"])
