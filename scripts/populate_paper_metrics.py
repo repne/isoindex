@@ -322,6 +322,63 @@ def tex_table_live_accuracy(s2: dict[str, Any]) -> str:
     return _tex_wrap("l" + "Y" * len(hdr_cols), header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
 
 
+def tex_table_live_accuracy_compact(s2: dict[str, Any]) -> str:
+    by_l = s2["by_length"]
+    pooled = s2["pooled_all_spans"]
+    lengths = [int(k) for k in sorted(by_l.keys(), key=int)]
+    header = (
+        r"\textbf{Method} & \textbf{\isohead{Pooled KL\\($\times 10^{-3}$, $\downarrow$)}} & "
+        r"\textbf{\isohead{256K KL\\($\times 10^{-3}$, $\downarrow$)}} & "
+        r"\textbf{\isohead{Pooled Top-1\\(\%, $\uparrow$)}} & "
+        r"\textbf{\isohead{Pooled\\$\Delta$PPL}} & "
+        r"\textbf{\isohead{Paired $\Delta$KL vs.\ NVFP4\\($\times 10^{-3}$, $\rightarrow 0$)}} & "
+        r"\textbf{\isohead{Paired\\$t$-stat}}"
+    )
+    groups = [
+        ("Native QSA baselines (BF16 Stage-1 indexer)", STAGE2_BASELINES, False),
+        ("IsoIndex + BF16 main KV", STAGE2_ISO_BF16, False),
+        ("IsoIndex + NVFP4 main KV", STAGE2_ISO_NVFP4, True),
+    ]
+    rows = []
+    for g_idx, (g_lbl, grp, show_paired) in enumerate(groups):
+        if g_idx > 0:
+            rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
+        rows.append(rf"\multicolumn{{7}}{{l}}{{\textit{{\textcolor{{muted}}{{{g_lbl}}}}}}} \\")
+        for mk, mlbl, bold in grp:
+            lbl = rf"\textbf{{{mlbl}}}" if bold else mlbl
+            all_kl = [float(x) for L in lengths for x in by_l[str(L)][mk]["kl_per_span"]]
+            all_t1 = [float(x) for L in lengths for x in by_l[str(L)][mk]["top1_per_span"]]
+            kl_m = float(np.mean(all_kl)) * 1e3
+            kl_se = (_sample_sd(all_kl) / math.sqrt(len(all_kl))) * 1e3
+            e256 = by_l["262144"][mk]
+            kl256_m = float(e256["kl"]) * 1e3
+            kl256_se = (_sample_sd(e256["kl_per_span"]) / math.sqrt(len(e256["kl_per_span"]))) * 1e3
+            t1_m = float(np.mean(all_t1)) * 100.0
+            t1_se = (_sample_sd(all_t1) / math.sqrt(len(all_t1))) * 100.0
+            dppl = float(pooled[mk]["ppl"]) - float(pooled["qsa_bf16"]["ppl"])
+            dppl_s = "0.00" if abs(round(dppl, 2)) == 0.0 else f"${dppl:+.2f}$"
+            if show_paired:
+                diffs = [
+                    float(a) - float(b)
+                    for L in lengths
+                    for a, b in zip(by_l[str(L)][mk]["kl_per_span"], by_l[str(L)]["qsa_nvfp4"]["kl_per_span"])
+                ]
+                dm = float(np.mean(diffs)) * 1e3
+                dse = (_sample_sd(diffs) / math.sqrt(len(diffs))) * 1e3
+                t_val = dm / dse if dse > 0 else 0.0
+                p_s = f"${dm:+.2f} \\pm {dse:.2f}$"
+                t_s = f"${t_val:+.2f}$"
+            else:
+                p_s = "---"
+                t_s = "---"
+            prefix = r"\rowcolor{rowwash}" if mk in ("iso_bal_bf16", "iso_bal_nvfp4") else ""
+            rows.append(
+                f"{prefix}{lbl} & ${kl_m:.2f} \\pm {kl_se:.2f}$ & ${kl256_m:.2f} \\pm {kl256_se:.2f}$ & "
+                f"${t1_m:.1f} \\pm {t1_se:.1f}$ & {dppl_s} & {p_s} & {t_s} \\\\"
+            )
+    return _tex_wrap("lYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.4pt")
+
+
 # ============================================================================
 # Stage 3: Paged Decode, Cross-Domain, Fidelity, Bandwidth, VRAM, Append
 # ============================================================================
@@ -688,19 +745,7 @@ def tex_table_niah_ruler(s4: dict[str, Any]) -> str:
 # Stage 5: Scorer-Only Timing & Direct Stage-1 Selection Fidelity
 # ============================================================================
 
-def tex_table_scorer_only(s3: dict[str, Any], s5: dict[str, Any]) -> str:
-    p13 = s5["part1_3_scorer_only_timing"]
-    items = []
-    for L in CONTEXT_LENGTHS:
-        for B in (1, 8, 16):
-            k = f"L{L // 1024}K_B{B}"
-            items.append((k, L * B, p13["uniform"][k], L == 262144))
-    items.append(("ragged_b8", int(s3["ragged_b8"]["vram"]["tot_tokens"]), p13["ragged_b8"], True))
-    for k in ("Gov_L128K_B16", "Gov_L256K_B16"):
-        if k in p13["cross_domain_govreport"]:
-            toks = 16 * (131072 if "128K" in k else 262144)
-            items.append((k, toks, p13["cross_domain_govreport"][k], k == "Gov_L256K_B16"))
-
+def _tex_scorer_only_rows(items: list[tuple[str, int, dict[str, Any], bool]], sep_every_3: bool = True) -> str:
     header = (
         r"\textbf{Config} & \textbf{Tokens} & \textbf{\isohead{\texttt{b12x}\\TriBF16}} & "
         r"\textbf{\isohead{\texttt{b12x}\\CuFP8}} & \textbf{\isohead{IsoFast\\Scorer}} & "
@@ -710,9 +755,9 @@ def tex_table_scorer_only(s3: dict[str, Any], s5: dict[str, Any]) -> str:
     )
     rows = []
     for idx, (key, toks, d, hl) in enumerate(items):
-        if key in ("ragged_b8", "Gov_L128K_B16"):
+        if key in ("ragged_b8", "Gov_L128K_B16", "Gov_L256K_B16") and (idx > 0 and not items[idx - 1][0].startswith("Gov_")):
             rows.append(r"\arrayrulecolor{rulelight}\midrule[0.5pt]")
-        elif idx > 0 and idx < 18 and idx % 3 == 0:
+        elif sep_every_3 and idx > 0 and idx < 18 and idx % 3 == 0:
             rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
         sp_f_fp8 = d["b12x_score_fp8"] / d["iso_fast_scorer_only"]
         sp_b_fp8 = d["b12x_score_fp8"] / d["iso_bal_scorer_only"]
@@ -726,6 +771,38 @@ def tex_table_scorer_only(s3: dict[str, Any], s5: dict[str, Any]) -> str:
             f"{sp_f_fp8:.2f}$\\times$ & {s_bfp8} & \\textbf{{{sp_b_bf:.2f}$\\times$}} \\\\"
         )
     return _tex_wrap("lcYYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="1.8pt")
+
+
+def tex_table_scorer_only(s3: dict[str, Any], s5: dict[str, Any]) -> str:
+    p13 = s5["part1_3_scorer_only_timing"]
+    items = []
+    for L in CONTEXT_LENGTHS:
+        for B in (1, 8, 16):
+            k = f"L{L // 1024}K_B{B}"
+            items.append((k, L * B, p13["uniform"][k], L == 262144))
+    items.append(("ragged_b8", int(s3["ragged_b8"]["vram"]["tot_tokens"]), p13["ragged_b8"], True))
+    for k in ("Gov_L128K_B16", "Gov_L256K_B16"):
+        if k in p13["cross_domain_govreport"]:
+            toks = 16 * (131072 if "128K" in k else 262144)
+            items.append((k, toks, p13["cross_domain_govreport"][k], k == "Gov_L256K_B16"))
+    return _tex_scorer_only_rows(items, sep_every_3=True)
+
+
+def tex_table_scorer_only_compact(s3: dict[str, Any], s5: dict[str, Any]) -> str:
+    p13 = s5["part1_3_scorer_only_timing"]
+    milestones = [
+        ("L8K_B1", 8192, False),
+        ("L32K_B1", 32768, False),
+        ("L64K_B8", 524288, False),
+        ("L64K_B16", 1048576, False),
+        ("L128K_B16", 2097152, False),
+        ("L256K_B8", 2097152, True),
+        ("L256K_B16", 4194304, True),
+    ]
+    items = [(k, toks, p13["uniform"][k], hl) for k, toks, hl in milestones]
+    items.append(("ragged_b8", int(s3["ragged_b8"]["vram"]["tot_tokens"]), p13["ragged_b8"], False))
+    items.append(("Gov_L256K_B16", 4194304, p13["cross_domain_govreport"]["Gov_L256K_B16"], True))
+    return _tex_scorer_only_rows(items, sep_every_3=False)
 
 
 def tex_table_selection_fidelity(s5: dict[str, Any]) -> str:
@@ -775,10 +852,10 @@ def tex_table_selection_fidelity(s5: dict[str, Any]) -> str:
 def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
     ab_a = s6["ablation_a_gauge_waterfall"]
     header = (
-        r"\textbf{Context} & \textbf{Codec} & \textbf{Balancing Stage} & \textbf{\isohead{Pass-1\\RMSE}} & "
+        r"\textbf{Context} & \textbf{Balancing Stage} & \textbf{\isohead{Pass-1\\RMSE}} & "
         r"\textbf{\isohead{$e_2$\\Ratio}} & \textbf{\isohead{$\mathcal{P}_{\text{NoPE}}$}} & \textbf{\isohead{$\mathcal{P}_{\text{Full}}$}} & "
-        r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Recall\\@512 (\%)}} & \textbf{\isohead{Unique\\B/tok}} & "
-        r"\textbf{\isohead{RL2\\(BF16 KV)}}"
+        r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Recall@512 (\%)\\(2+2b / 2+4b)}} & "
+        r"\textbf{\isohead{RL2 (BF16 KV)\\(2+2b / 2+4b)}}"
     )
     stages = [
         ("A0_identity", "A0 Identity", False),
@@ -788,24 +865,22 @@ def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
         ("A4_full_bures", "A4 +Full Balance (IsoIndex)", True),
     ]
     rows = []
-    first = True
-    for ck, clbl in (("64K", "64K Eval"), ("256K_gov", "256K Gov")):
-        for cod_k, cod_lbl in (("2p4b", "2+4b"), ("2p2b", "2+2b")):
-            if not first:
-                rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
-            first = False
-            for s_idx, (sk, slbl, bold) in enumerate(stages):
-                d = ab_a[ck][cod_k][sk]
-                c_txt = rf"\textbf{{{clbl}}}" if s_idx == 0 else ""
-                cd_txt = cod_lbl if s_idx == 0 else ""
-                s_txt = rf"\textbf{{{slbl}}}" if bold else slbl
-                prefix = r"\rowcolor{rowwash}" if bold else ""
-                rows.append(
-                    f"{prefix}{c_txt} & {cd_txt} & {s_txt} & {d['rmse_p1']:.3f} & {d['e2_ratio']:.3f} & "
-                    f"{d['tr_nope']:,.1f} & {d['tr_full']:,.1f} & {d['surv_pct']:.2f} & "
-                    f"{d['recall_512']:.2f} & {d['eff_b_tok']:.2f} & {d['rl2_bf16']:.4f} \\\\"
-                )
-    return _tex_wrap("lclYYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="1.8pt")
+    for c_idx, (ck, clbl) in enumerate((("64K", "64K Eval"), ("256K_gov", "256K Gov"))):
+        if c_idx > 0:
+            rows.append(r"\arrayrulecolor{rulelight}\midrule[0.5pt]")
+        for s_idx, (sk, slbl, bold) in enumerate(stages):
+            d2 = ab_a[ck]["2p2b"][sk]
+            d4 = ab_a[ck]["2p4b"][sk]
+            c_txt = rf"\textbf{{{clbl}}}" if s_idx == 0 else ""
+            s_txt = rf"\textbf{{{slbl}}}" if bold else slbl
+            prefix = r"\rowcolor{rowwash}" if bold else ""
+            rows.append(
+                f"{prefix}{c_txt} & {s_txt} & {d4['rmse_p1']:.3f} & {d4['e2_ratio']:.3f} & "
+                f"{d4['tr_nope']:,.1f} & {d4['tr_full']:,.1f} & {d4['surv_pct']:.2f} & "
+                f"{d2['recall_512']:.2f} / \\textbf{{{d4['recall_512']:.2f}}} & "
+                f"{d2['rl2_bf16']:.4f} / \\textbf{{{d4['rl2_bf16']:.4f}}} \\\\"
+            )
+    return _tex_wrap("llYYYYYcc", header, rows, fontsize=r"\scriptsize", tabcolsep="2.0pt")
 
 
 def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
@@ -976,7 +1051,8 @@ def tex_table_dsa_latency(s7: dict[str, Any]) -> str:
 
 def build_all_tex_tables(data: dict[str, Any], include_extra: bool = False) -> dict[str, str]:
     tabs = {
-        "live_accuracy": tex_table_live_accuracy(data["s2"]),
+        "live_accuracy": tex_table_live_accuracy_compact(data["s2"]),
+        "live_accuracy_full": tex_table_live_accuracy(data["s2"]),
         "paged_decode": tex_table_paged_decode(data["s3"]),
         "paged_decode_full": tex_table_paged_decode_full(data["s3"]),
         "cross_domain_govreport": tex_table_cross_domain_govreport(data["s3"]),
@@ -990,7 +1066,8 @@ def build_all_tex_tables(data: dict[str, Any], include_extra: bool = False) -> d
     if include_extra and data["s1_fast"] is not None:
         tabs["prefill_ttft_fast25m"] = tex_table_prefill_ttft(data["s1_fast"])
     if data["s5"] is not None:
-        tabs["scorer_only"] = tex_table_scorer_only(data["s3"], data["s5"])
+        tabs["scorer_only"] = tex_table_scorer_only_compact(data["s3"], data["s5"])
+        tabs["scorer_only_full"] = tex_table_scorer_only(data["s3"], data["s5"])
         tabs["selection_fidelity"] = tex_table_selection_fidelity(data["s5"])
     if data["s6"] is not None:
         tabs["ablation_gauge"] = tex_table_ablation_gauge(data["s6"])

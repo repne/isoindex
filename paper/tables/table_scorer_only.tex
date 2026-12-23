@@ -13,32 +13,15 @@
 \rule{0pt}{10pt}\textbf{Config} & \textbf{Tokens} & \textbf{\isohead{\texttt{b12x}\\TriBF16}} & \textbf{\isohead{\texttt{b12x}\\CuFP8}} & \textbf{\isohead{IsoFast\\Scorer}} & \textbf{\isohead{IsoBal\\Scorer}} & \textbf{\isohead{IsoAcc\\Scorer}} & \textbf{\isohead{Fast vs.\\CuFP8 ($\uparrow$)}} & \textbf{\isohead{Bal vs.\\CuFP8 ($\uparrow$)}} & \textbf{\isohead{Bal vs.\\TriBF16 ($\uparrow$)}} \\[2pt]
 \arrayrulecolor{rulelight}\midrule[0.5pt]
 8K, $B{=}1$ & 8,192 & 6.1 & 8.2 & 14.2 & \textbf{14.2} & 14.2 & 0.58$\times$ & 0.58$\times$ & \textbf{0.43$\times$} \\
-8K, $B{=}8$ & 65,536 & 18.4 & 10.2 & 18.4 & \textbf{18.4} & 18.4 & 0.56$\times$ & 0.56$\times$ & \textbf{1.00$\times$} \\
-8K, $B{=}16$ & 131,072 & 20.5 & 12.0 & 20.4 & \textbf{20.4} & 20.4 & 0.59$\times$ & 0.59$\times$ & \textbf{1.00$\times$} \\
-\arrayrulecolor{rulefaint}\midrule[0.35pt]
-16K, $B{=}1$ & 16,384 & 6.3 & 8.2 & 14.3 & \textbf{14.5} & 14.8 & 0.57$\times$ & 0.57$\times$ & \textbf{0.43$\times$} \\
-16K, $B{=}8$ & 131,072 & 20.5 & 12.5 & 20.3 & \textbf{20.4} & 20.4 & 0.61$\times$ & 0.61$\times$ & \textbf{1.00$\times$} \\
-16K, $B{=}16$ & 262,144 & 24.2 & 14.7 & 22.5 & \textbf{22.5} & 24.7 & 0.65$\times$ & 0.65$\times$ & \textbf{1.07$\times$} \\
-\arrayrulecolor{rulefaint}\midrule[0.35pt]
 32K, $B{=}1$ & 32,768 & 8.0 & 8.7 & 14.8 & \textbf{14.8} & 15.7 & 0.58$\times$ & 0.58$\times$ & \textbf{0.54$\times$} \\
-32K, $B{=}8$ & 262,144 & 24.4 & 14.8 & 22.4 & \textbf{22.4} & 22.7 & 0.66$\times$ & 0.66$\times$ & \textbf{1.09$\times$} \\
-32K, $B{=}16$ & 524,288 & 30.2 & 24.3 & 26.3 & \textbf{26.2} & 28.9 & 0.93$\times$ & 0.93$\times$ & \textbf{1.15$\times$} \\
-\arrayrulecolor{rulefaint}\midrule[0.35pt]
-64K, $B{=}1$ & 65,536 & 9.0 & 10.4 & 16.3 & \textbf{16.3} & 16.3 & 0.64$\times$ & 0.64$\times$ & \textbf{0.55$\times$} \\
 64K, $B{=}8$ & 524,288 & 30.6 & 24.5 & 25.0 & \textbf{25.0} & 28.0 & 0.98$\times$ & 0.98$\times$ & \textbf{1.22$\times$} \\
 64K, $B{=}16$ & 1,048,576 & 56.7 & 38.3 & 33.1 & \textbf{33.8} & 37.4 & 1.15$\times$ & \textbf{\textcolor{accentwarmdark}{1.13$\times$}} & \textbf{1.68$\times$} \\
-\arrayrulecolor{rulefaint}\midrule[0.35pt]
-128K, $B{=}1$ & 131,072 & 13.2 & 11.9 & 16.8 & \textbf{17.5} & 17.8 & 0.71$\times$ & 0.68$\times$ & \textbf{0.75$\times$} \\
-128K, $B{=}8$ & 1,048,576 & 57.3 & 38.0 & 29.9 & \textbf{30.2} & 33.7 & 1.27$\times$ & \textbf{\textcolor{accentwarmdark}{1.26$\times$}} & \textbf{1.90$\times$} \\
 128K, $B{=}16$ & 2,097,152 & 101.4 & 66.8 & 42.8 & \textbf{43.5} & 47.6 & 1.56$\times$ & \textbf{\textcolor{accentwarmdark}{1.54$\times$}} & \textbf{2.33$\times$} \\
-\arrayrulecolor{rulefaint}\midrule[0.35pt]
-\rowcolor{rowwash}256K, $B{=}1$ & 262,144 & 19.0 & 14.3 & 19.1 & \textbf{20.0} & 20.3 & 0.75$\times$ & 0.72$\times$ & \textbf{0.95$\times$} \\
 \rowcolor{rowwash}256K, $B{=}8$ & 2,097,152 & 101.7 & 67.5 & 38.8 & \textbf{39.0} & 43.0 & 1.74$\times$ & \textbf{\textcolor{accentwarmdark}{1.73$\times$}} & \textbf{2.61$\times$} \\
 \rowcolor{rowwash}256K, $B{=}16$ & 4,194,304 & 194.8 & 133.5 & 57.5 & \textbf{58.3} & 64.8 & 2.32$\times$ & \textbf{\textcolor{accentwarmdark}{2.29$\times$}} & \textbf{3.34$\times$} \\
 \arrayrulecolor{rulelight}\midrule[0.5pt]
-\rowcolor{rowwash}\textbf{Ragged $B{=}8$} & 679,936 & 36.6 & 29.7 & 30.5 & \textbf{30.7} & 32.9 & 0.97$\times$ & 0.97$\times$ & \textbf{1.19$\times$} \\
+\textbf{Ragged $B{=}8$} & 679,936 & 36.6 & 29.7 & 30.5 & \textbf{30.7} & 32.9 & 0.97$\times$ & 0.97$\times$ & \textbf{1.19$\times$} \\
 \arrayrulecolor{rulelight}\midrule[0.5pt]
-Gov 128K, $B{=}16$ & 2,097,152 & 101.5 & 66.8 & 42.3 & \textbf{42.5} & 46.7 & 1.58$\times$ & \textbf{\textcolor{accentwarmdark}{1.57$\times$}} & \textbf{2.39$\times$} \\
 \rowcolor{rowwash}Gov 256K, $B{=}16$ & 4,194,304 & 194.9 & 133.2 & 58.5 & \textbf{59.0} & 65.7 & 2.28$\times$ & \textbf{\textcolor{accentwarmdark}{2.26$\times$}} & \textbf{3.30$\times$} \\
 \arrayrulecolor{ink}\bottomrule[0.9pt]
 \arrayrulecolor{black}

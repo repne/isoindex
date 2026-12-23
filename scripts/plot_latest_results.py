@@ -191,7 +191,7 @@ def add_right_labels(
 
 def _save_fig(fig, filename: str) -> Path:
     out_path = OUT_DIR / filename
-    fig.savefig(out_path, dpi=DPI)
+    fig.savefig(out_path, dpi=DPI, bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
     return out_path
 
@@ -441,9 +441,9 @@ def save_stage2_charts(s2: dict[str, Any], only_kl: bool = False) -> list[Path]:
         ax.set_ylim(0.0, kl_ceil)
         ax.yaxis.set_major_locator(FixedLocator(np.arange(0, kl_ceil + 1, 5)))
         ax.tick_params(axis="y", labelleft=True)
-        add_right_labels(ax, end_items, is_log=False, min_frac_gap=0.078, fontsize=8.6)
+        add_right_labels(ax, end_items, is_log=False, min_frac_gap=0.088, fontsize=9.6)
         ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.48, -0.17),
-                  ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
+                  ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.3)
 
     plt.tight_layout(rect=[0.005, 0.02, 0.995, 0.99], w_pad=2.0)
     out.append(_save_fig(fig, "kl_divergence.png"))
@@ -631,9 +631,9 @@ def save_speedup_and_generalization_chart(s3: dict[str, Any], clock_label: str) 
                                   markeredgecolor=col if mode == "stock" else "white",
                                   markeredgewidth=1.4 if mode == "stock" else 0.7, label=lbl))
     ax1.set_ylim(0.75, 4.75)
-    add_right_labels(ax1, end_items, is_log=False, min_frac_gap=0.074, fontsize=8.5)
+    add_right_labels(ax1, end_items, is_log=False, min_frac_gap=0.084, fontsize=9.5)
     ax1.legend(handles=handles, loc="upper left", ncol=2, frameon=True,
-               facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
+               facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.3)
 
     # Right panel: Grouped bars for Ragged B=8, Uniform 128K/256K B=16, GovReport 128K/256K B=16
     cats = [
@@ -660,18 +660,18 @@ def save_speedup_and_generalization_chart(s3: dict[str, Any], clock_label: str) 
         for rect in bars:
             h = rect.get_height()
             ax2.text(rect.get_x() + rect.get_width() / 2.0 + dx_t, h + dy_t, f"{h:.2f}×",
-                     ha="center", va="bottom", fontsize=7.2, fontweight="bold", color="#1E293B", zorder=6)
+                     ha="center", va="bottom", fontsize=8.1, fontweight="bold", color="#1E293B", zorder=6)
 
     ax2.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.3, zorder=2)
     ax2.set_title("Ragged Batching & Cross-Domain GovReport (IsoBal, ↑)", fontsize=11.3, fontweight="bold", pad=8)
     ax2.set_xticks(xc)
-    ax2.set_xticklabels([c[0] for c in cats], fontsize=9.2)
+    ax2.set_xticklabels([c[0] for c in cats], fontsize=9.4)
     ax2.set_ylabel("Speedup vs. b12x NVFP4 (×)")
-    ax2.set_ylim(0, 5.85)
+    ax2.set_ylim(0, 5.95)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper left", ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.2)
+    ax2.legend(loc="upper left", ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.1)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99], w_pad=1.8)
     return _save_fig(fig, "decode_speedup_and_ragged.png")
@@ -726,11 +726,11 @@ def save_indexer_fidelity_chart(s3: dict[str, Any]) -> Path:
                          markerfacecolor="white", markeredgecolor=COLORS["nvfp4"], markeredgewidth=1.7,
                          label="GovReport Recall@512 (Bal)"))
 
-    ax1.set_xlim(-0.35, 7.35)
+    ax1.set_xlim(-0.35, 7.65)
     ax1.set_ylim(91.5, 101.2)
-    add_right_labels(ax1, end_f, is_log=False, min_frac_gap=0.076, fontsize=8.3)
+    add_right_labels(ax1, end_f, is_log=False, min_frac_gap=0.086, fontsize=9.2)
     ax1.legend(handles=h1, loc="upper center", bbox_to_anchor=(0.48, -0.17),
-               ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
+               ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.0)
 
     # Right panel: Stage-2 RL2 (BF16 Main KV vs NVFP4 Main KV, log Y)
     style_axes(ax2, "Stage-2 Output RL₂ Error (log scale, ↓)", right_pad=2.45)
@@ -755,9 +755,9 @@ def save_indexer_fidelity_chart(s3: dict[str, Any]) -> Path:
                              markersize=6.0, markeredgecolor="white", label=lbl))
     set_log_yticks(ax2, [0.002, 0.003, 0.005, 0.01, 0.02, 0.05, 0.1])
     ax2.set_ylim(0.0020, 0.085)
-    add_right_labels(ax2, end_r, is_log=True, min_frac_gap=0.076, fontsize=8.4)
+    add_right_labels(ax2, end_r, is_log=True, min_frac_gap=0.086, fontsize=9.2)
     ax2.legend(handles=h2, loc="upper center", bbox_to_anchor=(0.48, -0.17),
-               ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
+               ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.0)
 
     plt.tight_layout(rect=[0.005, 0.02, 0.995, 0.99], w_pad=1.8)
     return _save_fig(fig, "indexer_fidelity.png")
@@ -812,10 +812,10 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
             (surv_bal[-1], f"Bal {surv_bal[-1]:.1f}% (Gov {g_bal[-1]:.1f}%)", COLORS["iso_bal"]),
         ],
         is_log=False,
-        min_frac_gap=0.10,
-        fontsize=8.6,
+        min_frac_gap=0.11,
+        fontsize=9.3,
     )
-    ax1.legend(loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.5)
+    ax1.legend(loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.2)
 
     # Right panel: Effective Indexing Bandwidth vs BF16-Equivalent Throughput (GB/s)
     bw_shapes = [
@@ -845,9 +845,9 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
         for rect in bars:
             h = rect.get_height()
             dx_b = -0.05 if b_idx == 2 else (0.05 if b_idx == 3 else 0.0)
-            dy_b = 185 if b_idx == 3 else 55
+            dy_b = 205 if b_idx == 3 else 55
             ax2.text(rect.get_x() + rect.get_width() / 2.0 + dx_b, h + dy_b, f"{h:,.0f}",
-                     ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#1E293B", zorder=8)
+                     ha="center", va="bottom", fontsize=8.3, fontweight="bold", color="#1E293B", zorder=8)
 
     ax2.axhline(HBM_PEAK_GBPS, color=COLORS["red"], linestyle="--", linewidth=1.7, zorder=6,
                 label=f"GDDR7 Peak ({HBM_PEAK_GBPS:,.0f} GB/s)")
@@ -855,11 +855,11 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
     ax2.set_xticks(xb)
     ax2.set_xticklabels([c[0] for c in bw_shapes], fontsize=9.6)
     ax2.set_ylabel("BF16-Equivalent Bandwidth (GB/s)")
-    ax2.set_ylim(0, 4750)
+    ax2.set_ylim(0, 4850)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
+    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.2)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99], w_pad=1.9)
     return _save_fig(fig, "survivor_rate_and_bw.png")
@@ -893,21 +893,21 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
     for i, (t, idx_g) in enumerate(zip(tots, idxs)):
         if t < kv_budget_1gpu:
             ax1.text(xb[i], 11.2, f"{t:.2f} GiB\n(idx {idx_g:.2f})", ha="center", va="center",
-                     fontsize=7.9, fontweight="bold", color="#1E293B", zorder=6)
+                     fontsize=8.6, fontweight="bold", color="#1E293B", zorder=6)
         else:
             ax1.text(xb[i], t + 1.5, f"{t:.2f} GiB\n(idx {idx_g:.2f})", ha="center", va="bottom",
-                     fontsize=7.9, fontweight="bold", color="#1E293B", zorder=6)
+                     fontsize=8.6, fontweight="bold", color="#1E293B", zorder=6)
     ax1.set_title("Total 10L QSA VRAM at 256K B=16 (Linear Scale, ↓)", fontsize=10.8, fontweight="bold", pad=8)
     ax1.set_xticks(xb)
-    ax1.set_xticklabels([s[0] for s in bar_specs], fontsize=9.0)
+    ax1.set_xticklabels([s[0] for s in bar_specs], fontsize=9.3)
     ax1.set_ylabel("Total 10-Layer QSA Pool (GiB)")
-    ax1.set_ylim(0, 96.0)
+    ax1.set_ylim(0, 98.0)
     ax1.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.85)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.3)
+    ax1.legend(loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.2)
 
-    style_axes(ax2, "Indexer-Only 10-Layer Cache VRAM (MiB, log scale)", right_pad=1.80)
+    style_axes(ax2, "Indexer-Only 10-Layer Cache VRAM (MiB, log scale)", right_pad=2.10)
     ax2.set_title("Indexer Cache Only at B=16 (3.88× / 2.61× Compression, ↓)", fontsize=10.8, fontweight="bold", pad=8)
     idx_specs = [
         ("b12x_bf16", "b12x BF16 Indexer (64.0 B/tok/layer)", "b12x BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
@@ -927,8 +927,8 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
                              markersize=6.2, markeredgecolor="white", label=lbl))
     set_log_yticks(ax2, [20, 50, 100, 200, 500, 1000, 2000, 3000])
     ax2.set_ylim(14.0, 3800.0)
-    add_right_labels(ax2, end_idx, is_log=True, min_frac_gap=0.088, fontsize=8.6)
-    ax2.legend(handles=h2, loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
+    add_right_labels(ax2, end_idx, is_log=True, min_frac_gap=0.095, fontsize=9.4)
+    ax2.legend(handles=h2, loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.2)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99], w_pad=1.9)
     return _save_fig(fig, "vram_footprint.png")
@@ -1216,10 +1216,10 @@ def save_scorer_only_chart(s3: dict[str, Any], s5: dict[str, Any]) -> Path:
 
     ax1.annotate(
         f"4.19M tok: IsoBal {y_bal[-1]:.1f} µs\n({y_fp8[-1]/y_bal[-1]:.2f}× vs. CuFP8, {y_bf[-1]/y_bal[-1]:.2f}× vs. BF16)",
-        xy=(xs[-1], y_bal[-1]), xytext=(0.45, 9.2),
-        fontsize=8.3, fontweight="bold", color=COLORS["iso_acc"],
-        arrowprops=dict(arrowstyle="->", color=COLORS["iso_bal"], lw=1.15, connectionstyle="arc3,rad=-0.18"),
-        bbox=dict(boxstyle="round,pad=0.28", facecolor="#F0F7FF", edgecolor="#93C5FD", linewidth=0.9),
+        xy=(xs[-1], y_bal[-1]), xytext=(0.35, 8.8),
+        fontsize=9.1, fontweight="bold", color=COLORS["iso_acc"],
+        arrowprops=dict(arrowstyle="->", color=COLORS["iso_bal"], lw=1.2, connectionstyle="arc3,rad=-0.18"),
+        bbox=dict(boxstyle="round,pad=0.30", facecolor="#F0F7FF", edgecolor="#93C5FD", linewidth=0.9),
     )
     ax1.set_title("Isolated Scorer Latency vs. Active Token Volume (↓)", fontsize=11.3, fontweight="bold", pad=8)
     ax1.set_xlabel("Active Indexed Tokens $B \\times L$ (log scale)")
@@ -1237,7 +1237,7 @@ def save_scorer_only_chart(s3: dict[str, Any], s5: dict[str, Any]) -> Path:
     ax1.grid(True, which="minor", linestyle=":", color="#E2E8F0", alpha=0.8)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
+    ax1.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.0)
 
     # Right panel: Scorer-only speedup bars at long-context shapes
     cats = [
@@ -1259,19 +1259,19 @@ def save_scorer_only_chart(s3: dict[str, Any], s5: dict[str, Any]) -> Path:
     for b_i, bars in enumerate((b1, b2, b3)):
         for rect in bars:
             h = rect.get_height()
-            dy = 0.20 if b_i == 0 else (0.04 if b_i == 1 else 0.06)
+            dy = 0.22 if b_i == 0 else (0.04 if b_i == 1 else 0.06)
             ax2.text(rect.get_x() + rect.get_width() / 2.0, h + dy, f"{h:.2f}×",
-                     ha="center", va="bottom", fontsize=7.5, fontweight="bold", color="#1E293B")
+                     ha="center", va="bottom", fontsize=8.4, fontweight="bold", color="#1E293B")
     ax2.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.3, zorder=2)
     ax2.set_title("Scorer-Only Speedup at Long Context (↑)", fontsize=11.3, fontweight="bold", pad=8)
     ax2.set_xticks(xc)
-    ax2.set_xticklabels([c[0] for c in cats], fontsize=9.4)
+    ax2.set_xticklabels([c[0] for c in cats], fontsize=9.6)
     ax2.set_ylabel("Isolated Scorer Speedup (×)")
-    ax2.set_ylim(0, max(sp_b_bf) * 1.18)
+    ax2.set_ylim(0, max(sp_b_bf) * 1.20)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.4)
+    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.2)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99], w_pad=1.8)
     return _save_fig(fig, "scorer_only_scaling.png")
@@ -1307,13 +1307,13 @@ def save_ablation_gauge_and_bs_chart(s6: dict[str, Any]) -> Path:
     ax1r.spines["top"].set_visible(False)
 
     for i, (r, s) in enumerate(zip(rmses, survs)):
-        ax1.text(i, r - 0.045, f"{r:.3f}", ha="center", va="top", fontsize=8.0, fontweight="bold", color="white", zorder=5)
-        ax1r.text(i, s + 0.18, f"{s:.2f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=COLORS["nvfp4"],
+        ax1.text(i, r - 0.045, f"{r:.3f}", ha="center", va="top", fontsize=8.9, fontweight="bold", color="white", zorder=5)
+        ax1r.text(i, s + 0.18, f"{s:.2f}%", ha="center", va="bottom", fontsize=8.9, fontweight="bold", color=COLORS["nvfp4"],
                   bbox=dict(boxstyle="round,pad=0.12", facecolor="white", edgecolor="none", alpha=0.85), zorder=7)
 
     h_l1, l_l1 = ax1.get_legend_handles_labels()
     h_l2, l_l2 = ax1r.get_legend_handles_labels()
-    ax1.legend(h_l1 + h_l2, l_l1 + l_l2, loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.2)
+    ax1.legend(h_l1 + h_l2, l_l1 + l_l2, loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.1)
 
     # Right panel: Dot-and-lollipop deviation plot centered on ideal z-Std = 1.000 across B0..B3
     b256 = s6["ablation_b_bachelier_stein"]["256K_gov"]
@@ -1335,27 +1335,27 @@ def save_ablation_gauge_and_bs_chart(s6: dict[str, Any]) -> Path:
         ax2.plot([xb_v[i] + dx_l, xb_v[i] + dx_l], [1.0, zk], color=COLORS["iso_bal"], linewidth=2.6, zorder=3)
         va_a, dy_a = ("bottom", 0.004) if za >= 1.0 else ("top", -0.004)
         va_k, dy_k = ("bottom", 0.004) if zk >= 1.0 else ("top", -0.004)
-        ax2.text(xb_v[i] - dx_l, za + dy_a, f"{za:.3f}", ha="center", va=va_a, fontsize=8.1, fontweight="bold", color=COLORS["iso_acc"])
-        ax2.text(xb_v[i] + dx_l, zk + dy_k, f"{zk:.3f}", ha="center", va=va_k, fontsize=8.1, fontweight="bold", color=COLORS["dark"])
+        ax2.text(xb_v[i] - dx_l, za + dy_a, f"{za:.3f}", ha="center", va=va_a, fontsize=8.9, fontweight="bold", color=COLORS["iso_acc"])
+        ax2.text(xb_v[i] + dx_l, zk + dy_k, f"{zk:.3f}", ha="center", va=va_k, fontsize=8.9, fontweight="bold", color=COLORS["dark"])
 
     ax2.scatter(xb_v - dx_l, z_all, s=78, color="#60A5FA", edgecolor=COLORS["iso_acc"], linewidth=1.1, marker="o",
                 label="All Groups ($z$-Std)", zorder=5)
     ax2.scatter(xb_v + dx_l, z_knk, s=82, color=COLORS["iso_bal"], edgecolor="white", linewidth=0.9, marker="D",
                 label="Kink Band $|t_h|<1$ ($z$-Std)", zorder=6)
-    ax2.text(0.03, 0.06, f"Mean score bias:  B0 {biases[0]:+.3f}  →  B1–B3 {biases[3]:+.3f}  ({abs(biases[0]/biases[3]):.1f}×↓)",
-             transform=ax2.transAxes, ha="left", va="bottom", fontsize=8.2, fontweight="bold", color=COLORS["teal"],
+    ax2.text(0.03, 0.05, f"Mean score bias:  B0 {biases[0]:+.3f}  →  B1–B3 {biases[3]:+.3f}  ({abs(biases[0]/biases[3]):.1f}×↓)",
+             transform=ax2.transAxes, ha="left", va="bottom", fontsize=8.9, fontweight="bold", color=COLORS["teal"],
              bbox=dict(boxstyle="round,pad=0.25", facecolor="#F0FDF4", edgecolor="#99F6E4", lw=0.85), zorder=7)
 
     ax2.set_title("Rectified-Gaussian Calibration on 256K GovReport (2+4b, z = 1.0)", fontsize=10.6, fontweight="bold", pad=8)
     ax2.set_xticks(xb_v)
-    ax2.set_xticklabels([lb for _, lb in v_order], fontsize=9.1)
+    ax2.set_xticklabels([lb for _, lb in v_order], fontsize=9.3)
     ax2.set_xlim(-0.55, 3.55)
     ax2.set_ylabel("Standardized Residual $z$-Std (target = 1.000)")
-    ax2.set_ylim(0.922, 1.072)
+    ax2.set_ylim(0.920, 1.076)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.85)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
+    ax2.legend(loc="upper right", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=9.0)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99], w_pad=2.0)
     return _save_fig(fig, "ablation_gauge_and_bs.png")
@@ -1449,24 +1449,24 @@ def save_dsa_validation_chart(s7: dict[str, Any]) -> Path:
     ax1.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.3, zorder=2)
 
     for i, (zi_s, zi_p, zs) in enumerate(zip(z_ind_s, z_ind_p, z_st_s)):
-        ax1.text(xh[i], zi_p + 0.16, f"{zi_p:.2f}", ha="center", va="bottom", fontsize=8.0, fontweight="bold", color=COLORS["nvfp4"])
+        ax1.text(xh[i], zi_p + 0.16, f"{zi_p:.2f}", ha="center", va="bottom", fontsize=8.9, fontweight="bold", color=COLORS["nvfp4"])
         if i == 0:
-            ax1.text(xh[i] - 0.13, zi_s - 0.03, f"{zi_s:.2f}", ha="right", va="center", fontsize=8.0, fontweight="bold", color=COLORS["red"])
+            ax1.text(xh[i] - 0.13, zi_s - 0.03, f"{zi_s:.2f}", ha="right", va="center", fontsize=8.9, fontweight="bold", color=COLORS["red"])
         else:
-            ax1.text(xh[i], zi_s - 0.18, f"{zi_s:.2f}", ha="center", va="top", fontsize=8.0, fontweight="bold", color=COLORS["red"])
-        ax1.text(xh[i], zs - 0.17, f"{zs:.2f}", ha="center", va="top", fontsize=8.1, fontweight="bold", color=COLORS["iso_bal"])
+            ax1.text(xh[i], zi_s - 0.18, f"{zi_s:.2f}", ha="center", va="top", fontsize=8.9, fontweight="bold", color=COLORS["red"])
+        ax1.text(xh[i], zs - 0.17, f"{zs:.2f}", ha="center", va="top", fontsize=8.9, fontweight="bold", color=COLORS["iso_bal"])
 
     ax1.set_title("Exact 128D Variance Calibration (Diagnostic; Target = 1.0)", fontsize=10.6, fontweight="bold", pad=8)
     ax1.set_xticks(xh)
     ax1.set_xticklabels([f"$H_I = {h}$" for h in heads], fontsize=9.8)
-    ax1.set_xlim(1.38, 6.35)
+    ax1.set_xlim(1.30, 6.35)
     ax1.set_xlabel("Number of Index Query Heads $H_I$ (log scale)")
     ax1.set_ylabel("Standardized Residual $z$-Std")
-    ax1.set_ylim(0.45, max(max(z_ind_s), max(z_ind_p)) * 1.18)
+    ax1.set_ylim(0.45, max(max(z_ind_s), max(z_ind_p)) * 1.22)
     ax1.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=7.9)
+    ax1.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.8)
 
     # Right panel: Complete 9-point SM120 64-head DSA latency grid (64K/128K/256K x B=1,8,16)
     cfgs = [
@@ -1492,19 +1492,19 @@ def save_dsa_validation_chart(s7: dict[str, Any]) -> Path:
         ax2.axvline(sep_x, color="#CBD5E1", linestyle=":", linewidth=1.1, zorder=2)
     for i, (f8, sc_v, s1_v) in enumerate(zip(y_fp8, y_sc, y_s1)):
         ax2.text(xd[i] + 0.14, max(f8, sc_v, s1_v) + 9, f"{f8/sc_v:.2f}×\n({f8/s1_v:.2f}×)",
-                 ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#1E293B")
-    ax2.text(0.02, 0.72, "Labels: FP8 / Iso speed ratio (↑)\nscorer-only (parentheses: full S1)",
-             transform=ax2.transAxes, ha="left", va="top", fontsize=7.6, color="#475569",
+                 ha="center", va="bottom", fontsize=7.9, fontweight="bold", color="#1E293B")
+    ax2.text(0.02, 0.70, "Labels: FP8 / Iso speed ratio (↑)\nscorer-only (parentheses: full S1)",
+             transform=ax2.transAxes, ha="left", va="top", fontsize=8.5, color="#475569",
              bbox=dict(boxstyle="round,pad=0.22", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7))
     ax2.set_title("64-Head DSA SM120 Decode Latency ($H_I=64, r=1, K=2048$, ↓)", fontsize=11.1, fontweight="bold", pad=8)
     ax2.set_xticks(xd)
-    ax2.set_xticklabels(xl, fontsize=8.4)
+    ax2.set_xticklabels(xl, fontsize=8.8)
     ax2.set_ylabel("Decode Latency (µs/layer)")
-    ax2.set_ylim(0, max(y_s1) * 1.24)
+    ax2.set_ylim(0, max(y_s1) * 1.26)
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.9)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
+    ax2.legend(loc="upper left", frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.9)
 
     plt.tight_layout(rect=[0.005, 0.01, 0.995, 0.99], w_pad=1.6)
     return _save_fig(fig, "dsa_64h_validation.png")
