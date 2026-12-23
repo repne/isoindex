@@ -349,22 +349,19 @@ def _decode_row_tex_full(key: str, r: dict[str, Any], highlight: bool = False) -
     sp_e2e_st = _check_finite(r["b12x_nvfp4_full"] / r["iso_bal_full"], f"sp_e2e_st:{key}")
     sp_e2e_un = _check_finite(r["b12x_nvfp4_unsorted_full"] / r["iso_bal_full"], f"sp_e2e_un:{key}")
     prefix = r"\rowcolor{rowwash}" if highlight else ""
-    s1_un_s = rf"\textbf{{\textcolor{{accentwarmdark}}{{{sp_s1_un:.2f}}}}}" if round(sp_s1_un, 2) > 1.0 else f"{sp_s1_un:.2f}"
-    e2e_un_s = rf"\textbf{{\textcolor{{accentwarmdark}}{{{sp_e2e_un:.2f}}}}}" if round(sp_e2e_un, 2) > 1.0 else f"{sp_e2e_un:.2f}"
     return (
         f"{prefix}{_cfg_tex_label(key)} & {r['b12x_bf16_full']:.1f} & {r['b12x_nvfp4_full']:.1f} & "
         f"{r['b12x_nvfp4_unsorted_full']:.1f} & {r['b12x_nvfp4_s1']:.1f} & {r['b12x_unsorted_s1']:.1f} & "
         f"{r['iso_fast_s1']:.1f} & \\textbf{{{r['iso_bal_s1']:.1f}}} & {r['iso_acc_s1']:.1f} & "
         f"{r['iso_fast_full']:.1f} & \\textbf{{{r['iso_bal_full']:.1f}}} & {r['iso_acc_full']:.1f} & "
-        f"{sp_s1_st:.2f}/{s1_un_s} & {sp_e2e_st:.2f}/{e2e_un_s} & "
-        f"{r['iso_bal_surv']:.1f}/{r['iso_acc_surv']:.1f} \\\\"
+        f"{r['iso_bal_surv']:.1f} / {r['iso_acc_surv']:.1f} \\\\"
     )
 
 
 def _tex_decode_table_compact(items: list[tuple[str, dict[str, Any], bool]], sep_every_3: bool = True) -> str:
     super_header = (
-        r"& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & "
-        r"\multicolumn{2}{c}{\textbf{IsoBal ($\mu$s/L)}} & "
+        r"& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/layer)}} & "
+        r"\multicolumn{2}{c}{\textbf{IsoBal ($\mu$s/layer)}} & "
         r"\multicolumn{2}{c}{\textbf{IsoBal Speedup ($\times$)}} & "
     )
     super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}"
@@ -372,7 +369,7 @@ def _tex_decode_table_compact(items: list[tuple[str, dict[str, Any], bool]], sep
         r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4 E2E\\(St)}} & \textbf{\isohead{FP4 E2E\\(Un)}} & "
         r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
         r"\textbf{S1} & \textbf{E2E} & "
-        r"\textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{E2E\\St / Un}} & \textbf{\isohead{Surv\%\\$z{=}1.0 / 1.5$}}"
+        r"\textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{vs.\ FP4 E2E\\St / Un}} & \textbf{\isohead{Surv\%\\$z{=}1.0 / 1.5$}}"
     )
     rows = []
     for idx, (key, r, hl) in enumerate(items):
@@ -386,7 +383,7 @@ def _tex_decode_table_compact(items: list[tuple[str, dict[str, Any], bool]], sep
         header,
         rows,
         fontsize=r"\scriptsize",
-        tabcolsep="2.3pt",
+        tabcolsep="2.1pt",
         super_header=super_header,
         super_cmidrule=super_cmidrule,
     )
@@ -394,18 +391,17 @@ def _tex_decode_table_compact(items: list[tuple[str, dict[str, Any], bool]], sep
 
 def _tex_decode_table_full(items: list[tuple[str, dict[str, Any], bool]], sep_every_3: bool = True) -> str:
     super_header = (
-        r"& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & "
-        r"\multicolumn{3}{c}{\textbf{IsoIndex S1 ($\mu$s/L)}} & "
-        r"\multicolumn{3}{c}{\textbf{IsoIndex E2E ($\mu$s/L)}} & "
-        r"\multicolumn{2}{c}{\textbf{Bal Speedup ($\times$)}} & "
+        r"& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/layer)}} & "
+        r"\multicolumn{3}{c}{\textbf{IsoIndex S1 ($\mu$s/layer)}} & "
+        r"\multicolumn{3}{c}{\textbf{IsoIndex E2E ($\mu$s/layer)}} & "
     )
-    super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}"
+    super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}"
     header = (
         r"\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4\\E2E (St)}} & \textbf{\isohead{FP4\\E2E (Un)}} & "
         r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
-        r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\$1.0/1.5$}}"
+        r"\textbf{\isohead{Surv\%\\$z{=}1.0 / 1.5$}}"
     )
     rows = []
     for idx, (key, r, hl) in enumerate(items):
@@ -415,11 +411,11 @@ def _tex_decode_table_full(items: list[tuple[str, dict[str, Any], bool]], sep_ev
             rows.append(r"\arrayrulecolor{rulefaint}\midrule[0.35pt]")
         rows.append(_decode_row_tex_full(key, r, highlight=hl))
     return _tex_wrap(
-        "l" + "Y" * 11 + "ccc",
+        "l" + "Y" * 11 + "c",
         header,
         rows,
-        fontsize=r"\fontsize{6.9}{8.2}\selectfont",
-        tabcolsep="1.4pt",
+        fontsize=r"\scriptsize",
+        tabcolsep="2.0pt",
         super_header=super_header,
         super_cmidrule=super_cmidrule,
     )
@@ -465,7 +461,7 @@ def tex_table_indexer_fidelity(s3: dict[str, Any]) -> str:
         r"\textbf{\isohead{Exact Recall@512 (\%)\\(Fast / Bal / Acc)}} & "
         r"\textbf{\isohead{Score Capture (\%)\\(Fast / Bal / Acc)}} & "
         r"\textbf{\isohead{RL2 (BF16 Main KV)\\(Fast / Bal / Acc)}} & "
-        r"\textbf{\isohead{RL2 (NVFP4 Main KV)\\(\texttt{b12x} FP4 / IsoB)}}"
+        r"\textbf{\isohead{RL2 (NVFP4 Main KV)\\(\texttt{b12x} FP4 / IsoBal)}}"
     )
     rows = []
     for key, r, hl in rows_spec:
@@ -494,8 +490,8 @@ def tex_table_effective_bw(s3: dict[str, Any]) -> str:
         r"\textbf{Config} & \textbf{\isohead{\texttt{b12x} St.\\S1 (GB/s)}} & "
         r"\textbf{\isohead{\texttt{b12x} Un.\\S1 (GB/s)}} & "
         r"\textbf{\isohead{\texttt{b12x} TriBF16$^*$\\(GB/s)}} & "
-        r"\textbf{\isohead{IsoF Act.\\BW (GB/s)}} & \textbf{\isohead{IsoB Act.\\BW (GB/s)}} & "
-        r"\textbf{\isohead{IsoF BF16-Eq.\\(GB/s)}} & \textbf{\isohead{IsoB BF16-Eq.\\(GB/s)}}"
+        r"\textbf{\isohead{IsoFast\\Actual (GB/s)}} & \textbf{\isohead{IsoBal\\Actual (GB/s)}} & "
+        r"\textbf{\isohead{IsoFast\\BF16-Eq. (GB/s)}} & \textbf{\isohead{IsoBal\\BF16-Eq. (GB/s)}}"
     )
     rows = []
     for key, r, hl in shapes:
@@ -535,7 +531,7 @@ def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
     super_cmidrule = r"\cmidrule(lr){3-7}\cmidrule(lr){9-10}"
     header = (
         r"\textbf{Config} & \textbf{Tokens} & \textbf{BF16} & \textbf{FP8} & \textbf{FP4} & "
-        r"\textbf{IsoFast} & \textbf{\isohead{IsoBal\\/Acc}} & \textbf{\isohead{Total vs.\ BF16\\(2+2b / 2+4b)}} & "
+        r"\textbf{\isohead{IsoFast\\(+FP4)}} & \textbf{\isohead{IsoBal/Acc\\(+FP4)}} & \textbf{\isohead{Total vs.\ BF16\\(2+2b / 2+4b)}} & "
         r"\textbf{\isohead{\texttt{b12x} / 2+2b /\\2+4b (MiB)}} & \textbf{\isohead{Indexer Red.\\(2+2b / 2+4b)}}"
     )
     rows = []
@@ -553,9 +549,9 @@ def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
             f"{prefix}{_cfg_tex_label(key)} & {v['tot_tokens']:,} & {v['b12x_bf16_10L_mib']/1024.0:.2f} & "
             f"{v['b12x_fp8_10L_mib']/1024.0:.2f} & {v['b12x_nvfp4_10L_mib']/1024.0:.2f} & "
             f"\\textbf{{{v['iso_fast_nvfp4_10L_mib']/1024.0:.2f}}} & \\textbf{{{v['iso_bal_acc_nvfp4_10L_mib']/1024.0:.2f}}} & "
-            f"{red_f:.2f}$\\times$/{red_b:.2f}$\\times$ & "
-            f"{idx['b12x_bf16']:,.1f}/{idx['iso_2p2']:,.1f}/{idx['iso_2p4']:,.1f} & "
-            f"\\textbf{{{ired_22:.2f}$\\times$/{ired_24:.2f}$\\times$}} \\\\"
+            f"{red_f:.2f} / {red_b:.2f}$\\times$ & "
+            f"{idx['b12x_bf16']:,.1f} / {idx['iso_2p2']:,.1f} / {idx['iso_2p4']:,.1f} & "
+            f"\\textbf{{{ired_22:.2f} / {ired_24:.2f}$\\times$}} \\\\"
         )
     return _tex_wrap(
         "lcYYYYYYcc",
@@ -737,7 +733,7 @@ def tex_table_selection_fidelity(s5: dict[str, Any]) -> str:
     header = (
         r"\textbf{Split / Context} & \textbf{Tier} & \textbf{\isohead{Recall@512\\(\%)}} & "
         r"\textbf{\isohead{ScoreCapture\\(\%)}} & "
-        r"\textbf{\isohead{Cred.-In\\Budget (\%)}} & \textbf{\isohead{Cred.-In\\Prec. (\%)}} & "
+        r"\textbf{\isohead{Certain\\Budget (\%)}} & \textbf{\isohead{Certain\\Prec. (\%)}} & "
         r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Max\\Cand $N$}} & \textbf{\isohead{$N{>}4096$\\(\%)}}"
     )
     tiers = [
@@ -779,17 +775,17 @@ def tex_table_selection_fidelity(s5: dict[str, Any]) -> str:
 def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
     ab_a = s6["ablation_a_gauge_waterfall"]
     header = (
-        r"\textbf{Context} & \textbf{Codec} & \textbf{Gauge Stage} & \textbf{\isohead{Pass-1\\RMSE}} & "
+        r"\textbf{Context} & \textbf{Codec} & \textbf{Balancing Stage} & \textbf{\isohead{Pass-1\\RMSE}} & "
         r"\textbf{\isohead{$e_2$\\Ratio}} & \textbf{\isohead{$\mathcal{P}_{\text{NoPE}}$}} & \textbf{\isohead{$\mathcal{P}_{\text{Full}}$}} & "
         r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Recall\\@512 (\%)}} & \textbf{\isohead{Unique\\B/tok}} & "
-        r"\textbf{\isohead{BF16\\RL2}}"
+        r"\textbf{\isohead{RL2\\(BF16 KV)}}"
     )
     stages = [
         ("A0_identity", "A0 Identity", False),
-        ("A1_hadamard_only", "A1 +FWHT-128 (DS-V3.2)", False),
+        ("A1_hadamard_only", "A1 +FWHT-128 (DeepSeek)", False),
         ("A2_plus_centering", "A2 +NoPE Center", False),
         ("A3_plus_diag_cs", "A3 +Diag. Scale", False),
-        ("A4_full_bures", "A4 +Full Bures (IsoIndex)", True),
+        ("A4_full_bures", "A4 +Full Balance (IsoIndex)", True),
     ]
     rows = []
     first = True
@@ -818,7 +814,7 @@ def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
         r"\textbf{Context} & \textbf{Variant ($z{=}1.0$)} & \textbf{\isohead{Pass-1\\RMSE}} & "
         r"\textbf{\isohead{Mean\\Bias}} & \textbf{\isohead{$z$-Std\\All}} & \textbf{\isohead{$z$-Std\\Kink}} & "
         r"\textbf{\isohead{Surv\\(\%)}} & "
-        r"\textbf{\isohead{Recall\\@512 (\%)}} & \textbf{\isohead{Sharp-10\\Rec. (\%)}} & \textbf{\isohead{Cred.-In\\Prec. (\%)}}"
+        r"\textbf{\isohead{Recall\\@512 (\%)}} & \textbf{\isohead{Sharp-10\\Rec. (\%)}} & \textbf{\isohead{Certain\\Prec. (\%)}}"
     )
     variants = [
         ("B0_naive_relu", "B0 Naive ReLU", False),
@@ -850,7 +846,7 @@ def tex_table_ablation_z_pareto(s6: dict[str, Any]) -> str:
     header = (
         r"\textbf{Context} & \textbf{$z$} & \textbf{\isohead{Surv\\(\%)}} & "
         r"\textbf{\isohead{Recall@512\\(\%)}} & \textbf{\isohead{Sharp-10\\Rec. (\%)}} & "
-        r"\textbf{\isohead{Cred.-In\\Budget (\%)}} & \textbf{\isohead{Cred.-In\\Prec. (\%)}}"
+        r"\textbf{\isohead{Certain\\Budget (\%)}} & \textbf{\isohead{Certain\\Prec. (\%)}}"
     )
     z_order = ["0.5", "0.75", "1.0", "1.25", "1.5", "2.0"]
     rows = []
@@ -932,7 +928,7 @@ def tex_table_dsa_gauge_64h(s7: dict[str, Any]) -> str:
     header = (
         r"\textbf{64-Head Signed DSA Rotation ($r{=}1, K{=}2048$)} & "
         r"\textbf{\isohead{Recall@2048\\(\%)}} & \textbf{\isohead{Survivors\\(\%)}} & "
-        r"\textbf{\isohead{Unique Read\\(B/tok/L)}}"
+        r"\textbf{\isohead{Unique Read\\(B/tok/layer)}}"
     )
     rows = []
     for gk, glbl, hl in [

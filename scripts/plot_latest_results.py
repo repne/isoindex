@@ -248,7 +248,7 @@ def save_method_pipeline_chart() -> Path:
 
     # Divider
     ax1.plot([0.10, 9.56], [3.48, 3.48], color="#E2E8F0", linewidth=1.0, linestyle="--")
-    ax1.text(0.10, 3.22, "ONLINE DECODE PATH (6 FUSED KERNELS ON BLACKWELL SM120)", fontsize=8.6, fontweight="bold", color="#64748B")
+    ax1.text(0.10, 3.23, "ONLINE DECODE PATH (6 FUSED SM120 KERNELS)", fontsize=8.3, fontweight="bold", color="#64748B")
 
     # 6-kernel decode pipeline (2 rows of 3, extra mid-gap for Certain bypass + 3->4 elbow)
     _box(ax1, 0.10, 1.98, 2.85, 1.04, "1. Commit + Query Prep", "Append ring + query bias $b_h$,\nbalancing transform, FWHT, Gram", "#F4F2ED", "#94A3B8")
@@ -259,7 +259,7 @@ def save_method_pipeline_chart() -> Path:
     _arrow(ax1, 6.35, 2.50, 6.75, 2.50)
 
     _box(ax1, 0.10, 0.22, 2.85, 1.04, "4. L2 Triage Filter", "Read FP16 $[L_g,U_g]$ in L2;\nsplit Certain / Survivor / Pruned", "#F4F2ED", "#94A3B8")
-    _box(ax1, 3.35, 0.22, 3.00, 1.04, "5. Pass-2 LUT Refine", "Exact 2+2b / 2+4b score on\n2.8%–3.0% survivors only", "#FFF7ED", COLORS["nvfp4"], title_col="#C2410C", lw=1.55)
+    _box(ax1, 3.35, 0.22, 3.00, 1.04, "5. Pass-2 LUT Refine", "Exact 2+2b / 2+4b score on\n2.8%–3.0% survivors (256K)", "#FFF7ED", COLORS["nvfp4"], title_col="#C2410C", lw=1.55)
     _box(ax1, 6.75, 0.22, 2.81, 1.04, "6. Top-512 + Expand", "Radix select top-512 groups $\\rightarrow$\n2,048 tokens to Stage-2 GQA", "#F0FDF4", COLORS["teal"], title_col=COLORS["teal"], lw=1.45)
 
     # Clean elbow connector 3 -> 4 (outer path, zero crossings)
@@ -276,10 +276,10 @@ def save_method_pipeline_chart() -> Path:
     _arrow(ax1, 2.95, 0.74, 3.35, 0.74, col=COLORS["nvfp4"])
     _arrow(ax1, 6.35, 0.74, 6.75, 0.74, col=COLORS["teal"])
 
-    # Clean non-overlapping routing from Pass-1 MSB -> Pass1
-    ax1.plot([6.10, 6.10, 4.85, 4.85], [3.88, 3.60, 3.60, 3.06], color=COLORS["iso_bal"], linewidth=1.65, zorder=6)
-    _arrow(ax1, 4.85, 3.16, 4.85, 3.02, col=COLORS["iso_bal"], lw=1.65)
-    ax1.text(6.10, 3.58, "100% groups (8.5 B/tok, 7.53×↓)", fontsize=8.0, fontweight="bold",
+    # Clean non-overlapping routing from Pass-1 MSB -> Pass1 (drops cleanly right of divider text)
+    ax1.plot([6.25, 6.25, 5.45, 5.45], [3.88, 3.60, 3.60, 3.06], color=COLORS["iso_bal"], linewidth=1.65, zorder=6)
+    _arrow(ax1, 5.45, 3.16, 5.45, 3.02, col=COLORS["iso_bal"], lw=1.65)
+    ax1.text(6.65, 3.60, "100% groups (8.5 B/tok, 7.53×↓)", fontsize=8.0, fontweight="bold",
              color=COLORS["iso_acc"], ha="center", va="center",
              bbox=dict(boxstyle="round,pad=0.17", facecolor="white", edgecolor="#93C5FD", lw=0.85), zorder=7)
 
@@ -287,7 +287,7 @@ def save_method_pipeline_chart() -> Path:
     ax1.plot([9.56, 10.45, 10.45, 4.85, 4.85], [5.47, 5.47, 0.02, 0.02, 0.22],
              color=COLORS["nvfp4"], linewidth=1.5, linestyle="--", zorder=6)
     _arrow(ax1, 4.85, 0.06, 4.85, 0.22, col=COLORS["nvfp4"], lw=1.5)
-    ax1.text(10.45, 3.00, "≤3% survivors\n(reload full group:\n16.5 / 24.5 B/tok)", fontsize=7.6, fontweight="bold",
+    ax1.text(10.45, 3.00, "≤3% survivors (256K)\n(reload full group:\n16.5 / 24.5 B/tok)", fontsize=7.6, fontweight="bold",
              color="#C2410C", ha="center", va="center",
              bbox=dict(boxstyle="round,pad=0.20", facecolor="white", edgecolor="#FDBA74", lw=0.85), zorder=7)
 
@@ -339,7 +339,7 @@ def save_bachelier_triage_chart() -> Path:
 
     # Horizontally aligned callout boxes on the right column with direct arrows to each band
     ax2.annotate(
-        "Credible-In (Certain)\n$L_g > \\tau_U$: skip Pass 2\n($\\approx 2z\\sigma$ margin; $\\leq B_g{-}1$)",
+        "Certain (Direct Admit)\n$L_g > \\tau_U$: skip Pass 2\n($\\approx 2z\\sigma$ margin; $\\leq B_g{-}1$)",
         xy=(7.55, 7.80), xytext=(8.65, 7.80),
         ha="left", va="center", fontsize=8.4, fontweight="bold", color=COLORS["iso_acc"],
         bbox=dict(boxstyle="round,pad=0.30", facecolor="#EFF6FF", edgecolor="#93C5FD", lw=0.95),
@@ -353,7 +353,7 @@ def save_bachelier_triage_chart() -> Path:
         arrowprops=dict(arrowstyle="->", color=COLORS["nvfp4"], lw=1.2, shrinkA=3, shrinkB=4), zorder=6,
     )
     ax2.annotate(
-        "Credible-Out (Pruned)\n$U_g < \\tau_L$: discard\n(~97% skipped at 256K;\nCertain $\\cup$ Surv $\\geq B_g$)",
+        "Pruned (Discarded)\n$U_g < \\tau_L$: skip Pass 2\n(~97% skipped at 256K;\nCertain $\\cup$ Surv $\\geq B_g$)",
         xy=(3.55, 1.65), xytext=(8.65, 1.00),
         ha="left", va="center", fontsize=8.4, fontweight="bold", color="#475569",
         bbox=dict(boxstyle="round,pad=0.30", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.95),
@@ -391,15 +391,15 @@ def save_stage2_charts(s2: dict[str, Any], only_kl: bool = False) -> list[Path]:
 
     bf16_specs = [
         ("qsa_fp8", "QSA FP8", "QSA FP8", COLORS["fp8"], MARKERS["fp8"], "-"),
-        ("iso_acc_bf16", "IsoIndex Acc + BF16 (2+4b, z=1.5)", "IsoAcc", COLORS["iso_acc"], MARKERS["iso_acc"], "-"),
-        ("iso_bal_bf16", "IsoIndex Bal + BF16 (2+4b, z=1.0)", "IsoBal", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
-        ("iso_fast_bf16", "IsoIndex Fast + BF16 (2+2b, z=1.0)", "IsoFast", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
+        ("iso_acc_bf16", "IsoAcc + BF16 (2+4b, z=1.5)", "IsoAcc", COLORS["iso_acc"], MARKERS["iso_acc"], "-"),
+        ("iso_bal_bf16", "IsoBal + BF16 (2+4b, z=1.0)", "IsoBal", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
+        ("iso_fast_bf16", "IsoFast + BF16 (2+2b, z=1.0)", "IsoFast", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
     ]
     nvfp4_specs = [
         ("qsa_nvfp4", "QSA NVFP4", "QSA NVFP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
-        ("iso_acc_nvfp4", "IsoIndex Acc + NVFP4 (2+4b, z=1.5)", "IsoAcc", COLORS["iso_acc"], MARKERS["iso_acc"], "-"),
-        ("iso_bal_nvfp4", "IsoIndex Bal + NVFP4 (2+4b, z=1.0)", "IsoBal", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
-        ("iso_fast_nvfp4", "IsoIndex Fast + NVFP4 (2+2b, z=1.0)", "IsoFast", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
+        ("iso_acc_nvfp4", "IsoAcc + NVFP4 (2+4b, z=1.5)", "IsoAcc", COLORS["iso_acc"], MARKERS["iso_acc"], "-"),
+        ("iso_bal_nvfp4", "IsoBal + NVFP4 (2+4b, z=1.0)", "IsoBal", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
+        ("iso_fast_nvfp4", "IsoFast + NVFP4 (2+2b, z=1.0)", "IsoFast", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
     ]
 
     # 1. KL Divergence (2-panel, Linear Y with jittered ±SE error bars and y-tick labels on BOTH panels)
@@ -410,12 +410,12 @@ def save_stage2_charts(s2: dict[str, Any], only_kl: bool = False) -> list[Path]:
         for mk, *_ in (bf16_specs + nvfp4_specs)
     )
     kl_ceil = max(32.0, np.ceil((all_kl_hi + 2.0) / 5.0) * 5.0)
-    jitters = [-0.075, -0.025, 0.025, 0.075]
+    jitters = [-0.12, -0.04, 0.04, 0.12]
     for ax, specs, title_p in [
         (ax1, bf16_specs, "BF16 Main KV (vs. QSA FP8 Main-KV Reference)"),
         (ax2, nvfp4_specs, "NVFP4 Main KV (Full Compressed Stack)"),
     ]:
-        style_axes(ax, "KL Divergence (×10⁻³ nats/tok, ↓)", right_pad=1.78)
+        style_axes(ax, "KL Divergence (×10⁻³ nats/tok, ↓)", right_pad=1.82)
         ax.set_title(title_p, fontsize=11.3, fontweight="bold", pad=8)
         end_items = []
         handles = []
@@ -423,14 +423,18 @@ def save_stage2_charts(s2: dict[str, Any], only_kl: bool = False) -> list[Path]:
             ys = np.array([float(by_l[str(L)][mk]["kl"]) * 1e3 for L in CONTEXT_LENS])
             ses = np.array([_sample_se(by_l[str(L)][mk]["kl_per_span"]) * 1e3 for L in CONTEXT_LENS])
             xj = X + jitters[s_idx]
-            lw = 2.5 if "bal" in mk else 2.0
-            ms = 6.8 if "bal" in mk else 6.0
-            ax.errorbar(
+            lw = 2.4 if "bal" in mk else 1.9
+            ms = 6.6 if "bal" in mk else 5.8
+            eb = ax.errorbar(
                 xj, ys, yerr=ses, color=col, marker=mrk, linestyle=ls, linewidth=lw,
                 markersize=ms, markeredgecolor="white", markeredgewidth=0.7,
-                elinewidth=1.15, capsize=2.6, capthick=1.0, alpha=0.92,
+                elinewidth=0.95, capsize=2.0, capthick=0.85, alpha=0.92,
                 zorder=5 if mk.startswith("iso_") else 4,
             )
+            for bar_line in eb[2]:
+                bar_line.set_alpha(0.55)
+            for cap_line in eb[1]:
+                cap_line.set_alpha(0.55)
             end_items.append((ys[-1], f"{slbl} {ys[-1]:.2f}", col))
             handles.append(plt.Line2D([0], [0], color=col, marker=mrk, linestyle=ls, linewidth=2.2,
                                       markersize=6.2, markeredgecolor="white", label=lbl))
@@ -647,9 +651,9 @@ def save_speedup_and_generalization_chart(s3: dict[str, Any], clock_label: str) 
     e2e_un = [r["b12x_nvfp4_unsorted_full"] / r["iso_bal_full"] for _, r in cats]
 
     bars_spec = [
-        (ax2.bar(xc - 1.5 * w, s1_st, w * 0.94, color="#93C5FD", edgecolor=COLORS["iso_bal"], linewidth=0.8, label="IsoBal S1× vs. Stock", zorder=4), 0.06, -0.02),
-        (ax2.bar(xc - 0.5 * w, e2e_st, w * 0.94, color=COLORS["iso_fast"], label="IsoBal E2E× vs. Stock", zorder=4), 0.24, 0.0),
-        (ax2.bar(xc + 0.5 * w, s1_un, w * 0.94, color=COLORS["iso_bal"], label="IsoBal S1× vs. Unsorted", zorder=4), 0.06, 0.02),
+        (ax2.bar(xc - 1.5 * w, s1_st, w * 0.94, color="#FDBA74", edgecolor="#EA580C", linewidth=0.8, hatch="///", label="IsoBal S1× vs. Stock", zorder=4), 0.06, -0.02),
+        (ax2.bar(xc - 0.5 * w, e2e_st, w * 0.94, color="#EA580C", edgecolor="white", linewidth=0.6, hatch="///", label="IsoBal E2E× vs. Stock", zorder=4), 0.24, 0.0),
+        (ax2.bar(xc + 0.5 * w, s1_un, w * 0.94, color=COLORS["iso_fast"], edgecolor=COLORS["iso_bal"], linewidth=0.7, label="IsoBal S1× vs. Unsorted", zorder=4), 0.06, 0.02),
         (ax2.bar(xc + 1.5 * w, e2e_un, w * 0.94, color=COLORS["iso_acc"], label="IsoBal E2E× vs. Unsorted", zorder=4), 0.06, 0.02),
     ]
     for bars, dy_t, dx_t in bars_spec:
@@ -722,22 +726,22 @@ def save_indexer_fidelity_chart(s3: dict[str, Any]) -> Path:
                          markerfacecolor="white", markeredgecolor=COLORS["nvfp4"], markeredgewidth=1.7,
                          label="GovReport Recall@512 (Bal)"))
 
-    ax1.set_xlim(-0.35, 7.25)
-    ax1.set_ylim(91.5, 100.8)
-    add_right_labels(ax1, end_f, is_log=False, min_frac_gap=0.074, fontsize=8.3)
+    ax1.set_xlim(-0.35, 7.35)
+    ax1.set_ylim(91.5, 101.2)
+    add_right_labels(ax1, end_f, is_log=False, min_frac_gap=0.076, fontsize=8.3)
     ax1.legend(handles=h1, loc="upper center", bbox_to_anchor=(0.48, -0.17),
                ncol=2, frameon=True, facecolor="#F4F2ED", edgecolor="#DDD8CE", fontsize=8.0)
 
     # Right panel: Stage-2 RL2 (BF16 Main KV vs NVFP4 Main KV, log Y)
-    style_axes(ax2, "Stage-2 Output RL₂ Error (log scale, ↓)", right_pad=1.92)
+    style_axes(ax2, "Stage-2 Output RL₂ Error (log scale, ↓)", right_pad=2.45)
     ax2.set_title("Stage-2 Output RL₂: BF16 Main KV vs. NVFP4 Main KV", fontsize=10.8, fontweight="bold", pad=8)
 
     rl2_specs = [
-        ("b12x_nvfp4_rl2_vs_qsa", "b12x NVFP4 (NVFP4 main KV)", "b12x FP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
-        ("iso_bal_rl2_vs_qsa", "IsoBal + NVFP4 (NVFP4 main KV)", "IsoB+FP4", COLORS["dark"], "s", "--"),
-        ("iso_fast_pure_bf16_rl2", "IsoFast (BF16 main KV)", "IsoF BF16", COLORS["iso_fast"], "v", "-"),
-        ("iso_bal_pure_bf16_rl2", "IsoBal (BF16 main KV)", "IsoB BF16", COLORS["iso_bal"], "P", "-"),
-        ("iso_acc_pure_bf16_rl2", "IsoAcc (BF16 main KV)", "IsoA BF16", COLORS["iso_acc"], "o", "-"),
+        ("b12x_nvfp4_rl2_vs_qsa", "b12x NVFP4 (NVFP4 main KV)", "b12x NVFP4", COLORS["nvfp4"], MARKERS["nvfp4"], "-"),
+        ("iso_bal_rl2_vs_qsa", "IsoBal + NVFP4 (NVFP4 main KV)", "IsoBal + NVFP4", COLORS["dark"], "s", "--"),
+        ("iso_fast_pure_bf16_rl2", "IsoFast (BF16 main KV)", "IsoFast (BF16)", COLORS["iso_fast"], "v", "-"),
+        ("iso_bal_pure_bf16_rl2", "IsoBal (BF16 main KV)", "IsoBal (BF16)", COLORS["iso_bal"], "P", "-"),
+        ("iso_acc_pure_bf16_rl2", "IsoAcc (BF16 main KV)", "IsoAcc (BF16)", COLORS["iso_acc"], "o", "-"),
     ]
     end_r = []
     h2 = []
@@ -790,10 +794,13 @@ def save_survivor_and_bw_chart(s3: dict[str, Any]) -> Path:
         dx_a = 0.14 if i in (1, 2) else 0.0
         ax1.text(X[i] + dx_a, va + 2.0, f"{va:.1f}%", ha="center", va="bottom", fontsize=8.3, fontweight="bold", color=COLORS["iso_acc"])
         if i == 4:
-            ax1.annotate(f"{vb:.1f}%", xy=(X[i], vb), xytext=(X[i] - 0.55, vb + 4.8),
+            ax1.annotate(f"{vb:.1f}%", xy=(X[i], vb), xytext=(X[i] - 0.68, vb + 4.8),
                          ha="center", va="bottom", fontsize=8.2, fontweight="bold", color=COLORS["iso_bal"],
                          arrowprops=dict(arrowstyle="->", color=COLORS["iso_bal"], lw=0.9, shrinkA=1, shrinkB=3))
             ax1.text(X[i] + 0.14, g_bal[0] - 2.6, f"Gov {g_bal[0]:.1f}%", ha="center", va="top", fontsize=7.8, fontweight="bold", color=COLORS["nvfp4"])
+            ax1.annotate(f"Gov {g_acc[0]:.1f}%", xy=(X[i], g_acc[0]), xytext=(X[i] + 0.42, g_acc[0] + 4.6),
+                         ha="center", va="bottom", fontsize=7.8, fontweight="bold", color=COLORS["red"],
+                         arrowprops=dict(arrowstyle="->", color=COLORS["red"], lw=0.9, shrinkA=1, shrinkB=3))
         else:
             ax1.text(X[i], vb - 2.4, f"{vb:.1f}%", ha="center", va="top", fontsize=8.3, fontweight="bold", color=COLORS["iso_bal"])
 
@@ -879,7 +886,7 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
     mains = [t - i for t, i in zip(tots, idxs)]
 
     ax1.bar(xb, mains, width=0.56, color="#CBD5E1", edgecolor="#64748B", linewidth=0.9, label="Main KV Cache + Workspace", zorder=3)
-    ax1.bar(xb, idxs, bottom=mains, width=0.56, color=[s[3] for s in bar_specs], edgecolor="#1E293B", linewidth=0.9, label="Stage-1 Indexer Cache (10L)", zorder=4)
+    ax1.bar(xb, idxs, bottom=mains, width=0.56, color=COLORS["iso_bal"], edgecolor="#1E293B", linewidth=0.9, label="Stage-1 Indexer Cache (10L)", zorder=4)
     kv_budget_1gpu = 28.2
     ax1.axhline(kv_budget_1gpu, color=COLORS["red"], linestyle="--", linewidth=1.6, zorder=5,
                 label=f"1-GPU 96 GiB KV Budget (~{kv_budget_1gpu:.1f} GiB)")
@@ -903,9 +910,9 @@ def save_vram_footprint_chart(s3: dict[str, Any]) -> Path:
     style_axes(ax2, "Indexer-Only 10-Layer Cache VRAM (MiB, log scale)", right_pad=1.80)
     ax2.set_title("Indexer Cache Only at B=16 (3.88× / 2.61× Compression, ↓)", fontsize=10.8, fontweight="bold", pad=8)
     idx_specs = [
-        ("b12x_bf16", "b12x BF16 Indexer (64.0 B/tok/L)", "b12x BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
-        ("iso_2p4", "IsoIndex 2+4b (24.5 B/tok/L)", "Iso 2+4b", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
-        ("iso_2p2", "IsoIndex 2+2b (16.5 B/tok/L)", "Iso 2+2b", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
+        ("b12x_bf16", "b12x BF16 Indexer (64.0 B/tok/layer)", "b12x BF16", COLORS["bf16"], MARKERS["bf16"], "--"),
+        ("iso_2p4", "IsoIndex 2+4b (24.5 B/tok/layer)", "Iso 2+4b", COLORS["iso_bal"], MARKERS["iso_bal"], "-"),
+        ("iso_2p2", "IsoIndex 2+2b (16.5 B/tok/layer)", "Iso 2+2b", COLORS["iso_fast"], MARKERS["iso_fast"], "-"),
     ]
     end_idx = []
     h2 = []
@@ -1437,8 +1444,8 @@ def save_dsa_validation_chart(s7: dict[str, Any]) -> Path:
 
     ax1.plot(xh, z_ind_s, color=COLORS["red"], marker="s", linestyle="-", linewidth=2.3, markersize=6.6, markeredgecolor="white", label="Indep. Variance (Signed $w$)")
     ax1.plot(xh, z_ind_p, color=COLORS["nvfp4"], marker="s", linestyle="--", linewidth=1.9, markersize=6.0, markerfacecolor="white", markeredgecolor=COLORS["nvfp4"], markeredgewidth=1.4, label="Indep. Variance (Positive $w$)")
-    ax1.plot(xh, z_st_s, color=COLORS["iso_bal"], marker="P", linestyle="-", linewidth=2.6, markersize=7.0, markeredgecolor="white", label="Exact 128D Gram+Kink (Signed / Pos. $w$, overlapping)")
-    ax1.plot(xh, z_st_p, color=COLORS["iso_acc"], marker="o", linestyle="--", linewidth=1.8, markersize=5.6, markerfacecolor="white", markeredgecolor=COLORS["iso_acc"], markeredgewidth=1.2)
+    ax1.plot(xh, z_st_s, color=COLORS["iso_bal"], marker="P", linestyle="-", linewidth=2.6, markersize=7.2, markeredgecolor="white", label="Exact 128D Gram+Kink (Signed / Pos. $w$, overlapping)")
+    ax1.plot(xh, z_st_p, color=COLORS["iso_acc"], linestyle=":", linewidth=1.6, zorder=4)
     ax1.axhline(1.0, color=COLORS["bf16"], linestyle=":", linewidth=1.3, zorder=2)
 
     for i, (zi_s, zi_p, zs) in enumerate(zip(z_ind_s, z_ind_p, z_st_s)):
@@ -1484,9 +1491,9 @@ def save_dsa_validation_chart(s7: dict[str, Any]) -> Path:
     for sep_x in (2.65, 5.95):
         ax2.axvline(sep_x, color="#CBD5E1", linestyle=":", linewidth=1.1, zorder=2)
     for i, (f8, sc_v, s1_v) in enumerate(zip(y_fp8, y_sc, y_s1)):
-        ax2.text(xd[i] + 0.14, max(f8, sc_v, s1_v) + 9, f"{sc_v/f8:.2f}×\n({s1_v/f8:.2f}×)",
+        ax2.text(xd[i] + 0.14, max(f8, sc_v, s1_v) + 9, f"{f8/sc_v:.2f}×\n({f8/s1_v:.2f}×)",
                  ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#1E293B")
-    ax2.text(0.02, 0.72, "Labels: Iso / FP8 latency ratio (↓)\nscorer-only (parentheses: full S1)",
+    ax2.text(0.02, 0.72, "Labels: FP8 / Iso speed ratio (↑)\nscorer-only (parentheses: full S1)",
              transform=ax2.transAxes, ha="left", va="top", fontsize=7.6, color="#475569",
              bbox=dict(boxstyle="round,pad=0.22", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.7))
     ax2.set_title("64-Head DSA SM120 Decode Latency ($H_I=64, r=1, K=2048$, ↓)", fontsize=11.1, fontweight="bold", pad=8)

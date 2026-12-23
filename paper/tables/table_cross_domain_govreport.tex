@@ -2,7 +2,7 @@
 {%
 \sffamily
 \scriptsize
-\setlength{\tabcolsep}{2.3pt}
+\setlength{\tabcolsep}{2.1pt}
 \setlength{\aboverulesep}{0pt}
 \setlength{\belowrulesep}{0pt}
 \setlength{\extrarowheight}{2pt}
@@ -10,10 +10,10 @@
 \begin{tabularx}{\textwidth}{lYYYYYYYccc}
 \arrayrulecolor{ink}\toprule[0.9pt]
 \rowcolor{cardbg}
-& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/L)}} & \multicolumn{2}{c}{\textbf{IsoBal ($\mu$s/L)}} & \multicolumn{2}{c}{\textbf{IsoBal Speedup ($\times$)}} &  \\
+& \multicolumn{5}{c}{\textbf{\rule{0pt}{9.5pt}\texttt{b12x} QSA ($\mu$s/layer)}} & \multicolumn{2}{c}{\textbf{IsoBal ($\mu$s/layer)}} & \multicolumn{2}{c}{\textbf{IsoBal Speedup ($\times$)}} &  \\
 \arrayrulecolor{rulelight}\cmidrule(lr){2-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
 \rowcolor{cardbg}
-\rule{0pt}{10pt}\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4 E2E\\(St)}} & \textbf{\isohead{FP4 E2E\\(Un)}} & \textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & \textbf{S1} & \textbf{E2E} & \textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{E2E\\St / Un}} & \textbf{\isohead{Surv\%\\$z{=}1.0 / 1.5$}} \\[2pt]
+\rule{0pt}{10pt}\textbf{Config} & \textbf{\isohead{BF16\\E2E}} & \textbf{\isohead{FP4 E2E\\(St)}} & \textbf{\isohead{FP4 E2E\\(Un)}} & \textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & \textbf{S1} & \textbf{E2E} & \textbf{\isohead{S1\\St / Un}} & \textbf{\isohead{vs.\ FP4 E2E\\St / Un}} & \textbf{\isohead{Surv\%\\$z{=}1.0 / 1.5$}} \\[2pt]
 \arrayrulecolor{rulelight}\midrule[0.5pt]
 Gov 128K, $B{=}1$ & 99.4 & 98.0 & 46.5 & 87.9 & 36.4 & \textbf{25.5} & \textbf{35.6} & 3.45 / \textbf{\textcolor{accentwarmdark}{1.43}} & 2.75 / \textbf{\textcolor{accentwarmdark}{1.30}} & 5.6 / 10.7 \\
 Gov 128K, $B{=}8$ & 169.3 & 161.6 & 106.2 & 138.0 & 82.2 & \textbf{38.9} & \textbf{63.8} & 3.55 / \textbf{\textcolor{accentwarmdark}{2.11}} & 2.53 / \textbf{\textcolor{accentwarmdark}{1.67}} & 5.1 / 9.7 \\
