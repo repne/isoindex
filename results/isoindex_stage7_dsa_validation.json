@@ -126,17 +126,17 @@
     "clock_lock_mhz": 2200,
     "physical_gpu_index": 1,
     "telemetry_post_soak": [
-      "1, 1725 MHz, 13365 MHz, 46.38, 367.84 W, 400.00 W"
+      "1, 1740 MHz, 13365 MHz, 46.56, 398.12 W, 400.00 W"
     ],
     "in_run_telemetry": {
       "gpu_1": {
         "n_samples": 6,
-        "clock_min_mhz": 1725.0,
-        "clock_med_mhz": 2190.0,
-        "clock_max_mhz": 2197.0,
-        "power_med_w": 171.8,
-        "power_max_w": 367.8,
-        "temp_max_c": 46.4
+        "clock_min_mhz": 1740.0,
+        "clock_med_mhz": 2182.0,
+        "clock_max_mhz": 2190.0,
+        "power_med_w": 168.6,
+        "power_max_w": 398.1,
+        "temp_max_c": 46.6
       }
     },
     "grid": {
@@ -150,13 +150,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 24.562,
-        "iso_dsa_2p2_scorer_only_us": 41.241,
-        "iso_dsa_2p2_full_s1_us": 65.522,
-        "speedup_scorer_vs_fp8_scorer": 0.596,
-        "speedup_full_s1_vs_fp8_scorer": 0.375,
-        "fp8_realized_bw_tbs": 0.352,
-        "iso_fp8_equiv_bw_tbs": 0.132
+        "fp8_dsa_scorer_only_us": 24.482,
+        "iso_dsa_2p2_scorer_only_us": 32.652,
+        "iso_dsa_2p2_full_s1_us": 45.81,
+        "speedup_scorer_vs_fp8_scorer": 0.75,
+        "speedup_full_s1_vs_fp8_scorer": 0.534,
+        "fp8_realized_bw_tbs": 0.353,
+        "iso_fp8_equiv_bw_tbs": 0.189
       },
       "DSA64_L64K_B8": {
         "L": 65536,
@@ -168,13 +168,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 79.849,
-        "iso_dsa_2p2_scorer_only_us": 121.806,
-        "iso_dsa_2p2_full_s1_us": 144.824,
-        "speedup_scorer_vs_fp8_scorer": 0.656,
-        "speedup_full_s1_vs_fp8_scorer": 0.551,
-        "fp8_realized_bw_tbs": 0.867,
-        "iso_fp8_equiv_bw_tbs": 0.478
+        "fp8_dsa_scorer_only_us": 79.872,
+        "iso_dsa_2p2_scorer_only_us": 90.097,
+        "iso_dsa_2p2_full_s1_us": 104.32,
+        "speedup_scorer_vs_fp8_scorer": 0.887,
+        "speedup_full_s1_vs_fp8_scorer": 0.766,
+        "fp8_realized_bw_tbs": 0.866,
+        "iso_fp8_equiv_bw_tbs": 0.663
       },
       "DSA64_L64K_B16": {
         "L": 65536,
@@ -186,13 +186,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 128.108,
-        "iso_dsa_2p2_scorer_only_us": 195.257,
-        "iso_dsa_2p2_full_s1_us": 229.04,
-        "speedup_scorer_vs_fp8_scorer": 0.656,
-        "speedup_full_s1_vs_fp8_scorer": 0.559,
-        "fp8_realized_bw_tbs": 1.08,
-        "iso_fp8_equiv_bw_tbs": 0.604
+        "fp8_dsa_scorer_only_us": 127.871,
+        "iso_dsa_2p2_scorer_only_us": 146.219,
+        "iso_dsa_2p2_full_s1_us": 162.688,
+        "speedup_scorer_vs_fp8_scorer": 0.875,
+        "speedup_full_s1_vs_fp8_scorer": 0.786,
+        "fp8_realized_bw_tbs": 1.082,
+        "iso_fp8_equiv_bw_tbs": 0.851
       },
       "DSA64_L128K_B1": {
         "L": 131072,
@@ -204,13 +204,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 31.04,
-        "iso_dsa_2p2_scorer_only_us": 53.048,
-        "iso_dsa_2p2_full_s1_us": 86.578,
-        "speedup_scorer_vs_fp8_scorer": 0.585,
-        "speedup_full_s1_vs_fp8_scorer": 0.359,
-        "fp8_realized_bw_tbs": 0.557,
-        "iso_fp8_equiv_bw_tbs": 0.2
+        "fp8_dsa_scorer_only_us": 30.897,
+        "iso_dsa_2p2_scorer_only_us": 40.014,
+        "iso_dsa_2p2_full_s1_us": 56.704,
+        "speedup_scorer_vs_fp8_scorer": 0.772,
+        "speedup_full_s1_vs_fp8_scorer": 0.545,
+        "fp8_realized_bw_tbs": 0.56,
+        "iso_fp8_equiv_bw_tbs": 0.305
       },
       "DSA64_L128K_B8": {
         "L": 131072,
@@ -222,13 +222,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 127.352,
-        "iso_dsa_2p2_scorer_only_us": 187.892,
-        "iso_dsa_2p2_full_s1_us": 228.199,
-        "speedup_scorer_vs_fp8_scorer": 0.678,
-        "speedup_full_s1_vs_fp8_scorer": 0.558,
-        "fp8_realized_bw_tbs": 1.087,
-        "iso_fp8_equiv_bw_tbs": 0.607
+        "fp8_dsa_scorer_only_us": 127.68,
+        "iso_dsa_2p2_scorer_only_us": 141.658,
+        "iso_dsa_2p2_full_s1_us": 161.407,
+        "speedup_scorer_vs_fp8_scorer": 0.901,
+        "speedup_full_s1_vs_fp8_scorer": 0.791,
+        "fp8_realized_bw_tbs": 1.084,
+        "iso_fp8_equiv_bw_tbs": 0.858
       },
       "DSA64_L128K_B16": {
         "L": 131072,
@@ -240,13 +240,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 221.496,
-        "iso_dsa_2p2_scorer_only_us": 327.858,
-        "iso_dsa_2p2_full_s1_us": 381.312,
-        "speedup_scorer_vs_fp8_scorer": 0.676,
-        "speedup_full_s1_vs_fp8_scorer": 0.581,
-        "fp8_realized_bw_tbs": 1.25,
-        "iso_fp8_equiv_bw_tbs": 0.726
+        "fp8_dsa_scorer_only_us": 221.296,
+        "iso_dsa_2p2_scorer_only_us": 243.45,
+        "iso_dsa_2p2_full_s1_us": 265.137,
+        "speedup_scorer_vs_fp8_scorer": 0.909,
+        "speedup_full_s1_vs_fp8_scorer": 0.835,
+        "fp8_realized_bw_tbs": 1.251,
+        "iso_fp8_equiv_bw_tbs": 1.044
       },
       "DSA64_L256K_B1": {
         "L": 262144,
@@ -258,13 +258,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 46.84,
-        "iso_dsa_2p2_scorer_only_us": 67.146,
-        "iso_dsa_2p2_full_s1_us": 93.619,
-        "speedup_scorer_vs_fp8_scorer": 0.698,
-        "speedup_full_s1_vs_fp8_scorer": 0.5,
+        "fp8_dsa_scorer_only_us": 46.839,
+        "iso_dsa_2p2_scorer_only_us": 49.022,
+        "iso_dsa_2p2_full_s1_us": 63.744,
+        "speedup_scorer_vs_fp8_scorer": 0.955,
+        "speedup_full_s1_vs_fp8_scorer": 0.735,
         "fp8_realized_bw_tbs": 0.739,
-        "iso_fp8_equiv_bw_tbs": 0.37
+        "iso_fp8_equiv_bw_tbs": 0.543
       },
       "DSA64_L256K_B8": {
         "L": 262144,
@@ -276,13 +276,13 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 222.08,
-        "iso_dsa_2p2_scorer_only_us": 312.283,
-        "iso_dsa_2p2_full_s1_us": 353.28,
-        "speedup_scorer_vs_fp8_scorer": 0.711,
-        "speedup_full_s1_vs_fp8_scorer": 0.629,
-        "fp8_realized_bw_tbs": 1.247,
-        "iso_fp8_equiv_bw_tbs": 0.784
+        "fp8_dsa_scorer_only_us": 222.264,
+        "iso_dsa_2p2_scorer_only_us": 238.668,
+        "iso_dsa_2p2_full_s1_us": 257.201,
+        "speedup_scorer_vs_fp8_scorer": 0.931,
+        "speedup_full_s1_vs_fp8_scorer": 0.864,
+        "fp8_realized_bw_tbs": 1.245,
+        "iso_fp8_equiv_bw_tbs": 1.076
       },
       "DSA64_L256K_B16": {
         "L": 262144,
@@ -294,15 +294,15 @@
         "fp8_dsa_bytes_per_tok": 132.0,
         "iso_2p2_pass1_bytes_per_tok": 34.0,
         "iso_2p2_vram_bytes_per_tok": 66.0,
-        "fp8_dsa_scorer_only_us": 413.68,
-        "iso_dsa_2p2_scorer_only_us": 578.25,
-        "iso_dsa_2p2_full_s1_us": 637.816,
-        "speedup_scorer_vs_fp8_scorer": 0.715,
-        "speedup_full_s1_vs_fp8_scorer": 0.649,
-        "fp8_realized_bw_tbs": 1.338,
-        "iso_fp8_equiv_bw_tbs": 0.868
+        "fp8_dsa_scorer_only_us": 412.928,
+        "iso_dsa_2p2_scorer_only_us": 429.13,
+        "iso_dsa_2p2_full_s1_us": 451.904,
+        "speedup_scorer_vs_fp8_scorer": 0.962,
+        "speedup_full_s1_vs_fp8_scorer": 0.914,
+        "fp8_realized_bw_tbs": 1.341,
+        "iso_fp8_equiv_bw_tbs": 1.225
       }
     }
   },
-  "elapsed_s": 40.05
+  "elapsed_s": 40.33
 }
