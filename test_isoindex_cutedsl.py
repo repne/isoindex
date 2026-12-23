@@ -47,7 +47,7 @@ def _ref_rmsnorm_rope(x: torch.Tensor, w: torch.Tensor, cos: torch.Tensor, sin: 
 
 @torch.no_grad()
 def test_prep_and_pack_parity():
-    print("[1/4] Testing IsoIndexPrepKernel (raw BF16 + Gemma RMSNorm + RoPE) & IsoIndexPackKernel (2+4b & 2+2b)...", flush=True)
+    print("[1/6] Testing IsoIndexPrepKernel (raw BF16 + Gemma RMSNorm + RoPE) & IsoIndexPackKernel (2+4b & 2+2b)...", flush=True)
     torch.manual_seed(123)
     B = 4
     n_groups = 137  # non-multiple of 32!
@@ -237,7 +237,7 @@ def test_prep_and_pack_parity():
 
 @torch.no_grad()
 def test_short_unaligned_and_ragged():
-    print("[2/4] Testing short sequences (G<=512), unaligned G=1005, and ragged B=8...", flush=True)
+    print("[2/6] Testing short sequences (G<=512), unaligned G=1005, and ragged B=8...", flush=True)
     torch.manual_seed(7)
     gauge = ii.fit_centered_bures_gauge(torch.randn((256, 128), device=DEV), torch.randn((256, 128), device=DEV))
 
@@ -346,7 +346,7 @@ def test_short_unaligned_and_ragged():
 
 @torch.no_grad()
 def test_real_qwen4_e2e_b12x_stage2_handoff():
-    print("[3/4] Testing REAL E2E IsoIndex Stage-1 -> b12x Stage-2 (BF16 & NVFP4) on Qwen4 Doc 1 256K...", flush=True)
+    print("[3/6] Testing REAL E2E IsoIndex Stage-1 -> b12x Stage-2 (BF16 & NVFP4) on Qwen4 Doc 1 256K...", flush=True)
     data_dir = "/tmp/qwen4_native_qsa_kv"
     if not os.path.exists(os.path.join(data_dir, "doc1_L19.pt")):
         print("  (Skipping real Qwen4 E2E check — /tmp/qwen4_native_qsa_kv not present)")
@@ -455,7 +455,7 @@ def test_real_qwen4_e2e_b12x_stage2_handoff():
 
 @torch.no_grad()
 def test_e2e_cudagraph_replay():
-    print("[4/4] Testing real E2E CUDAGraph capture & replay (IsoIndex Stage-1 + b12x NVFP4 Stage-2)...", flush=True)
+    print("[4/6] Testing real E2E CUDAGraph capture & replay (IsoIndex Stage-1 + b12x NVFP4 Stage-2)...", flush=True)
     B, L = 8, 65536
     n_p = L // 128
     tot_p = B * n_p
@@ -516,7 +516,7 @@ def test_e2e_cudagraph_replay():
 
 @torch.no_grad()
 def test_prefill_select_parity():
-    print("[5/5] Testing select_positions_prefill_cutedsl (Pass1Quad + vec4 Filter + cache_nc Refine + adaptive flat ws)...", flush=True)
+    print("[5/6] Testing select_positions_prefill_cutedsl (Pass1Quad + vec4 Filter + cache_nc Refine + adaptive flat ws)...", flush=True)
     torch.manual_seed(2026)
     gauge = ii.fit_centered_bures_gauge(torch.randn((256, 128), device=DEV), torch.randn((256, 128), device=DEV))
     n_pages = 160
@@ -577,10 +577,196 @@ def test_prefill_select_parity():
     print("  Prefill Pass1Quad + vec4 Filter + cache_nc Refine + flat ws parity PASS (2+4b & 2+2b)!")
 
 
+@torch.no_grad()
+def test_dsa_prep_and_signed_gram_regressions():
+    """Regression tests for isoindex_dsa_cutedsl.py:
+    1) DSAPrepKernel SMEM WAR-race elimination (dedicated sh_amax) determinism + FP32 parity.
+    2) DSAPrepFinalizeKernel H<=16 unsigned Gram matrix (no double-sign cancellation with sh_phi_f32).
+    """
+    print("[6/6] Testing IsoIndex DSA regressions (DSAPrepKernel SMEM determinism + H<=16 signed Gram Stein variance)...", flush=True)
+    import isoindex_dsa_cutedsl as dsa
+    from cutlass import BFloat16, Float32, Int32, Uint8
+
+    inv_sqrt2pi = 1.0 / math.sqrt(2.0 * math.pi)
+
+    # 6a. DSAPrepKernel determinism & FP32 parity across H in (4, 16, 32, 64)
+    for H_I in (4, 16, 32, 64):
+        B_t = 4096 // H_I
+        g = torch.Generator(device=DEV).manual_seed(1000 + H_I)
+        Q = torch.randn((B_t, H_I, 128), generator=g, device=DEV, dtype=torch.bfloat16)
+        W = torch.randn((B_t, H_I), generator=g, device=DEV, dtype=torch.float32)
+        U, _ = torch.linalg.qr(torch.randn((64, 64), generator=g, device=DEV))
+        ev = torch.linspace(0.5, 2.0, 64, device=DEV)
+        G_sym = (0.5 * (U @ torch.diag(ev) @ U.T + (U @ torch.diag(ev) @ U.T).T)).contiguous()
+        G_inv = (0.5 * (U @ torch.diag(1.0 / ev) @ U.T + (U @ torch.diag(1.0 / ev) @ U.T).T)).contiguous()
+        gauge = ii.IsoIndexGauge(
+            mu_k_nope=torch.randn((64,), generator=g, device=DEV),
+            gq_rope=torch.rand((64,), generator=g, device=DEV) + 0.5,
+            gk_rope=torch.ones((64,), device=DEV),
+            GQ_nope=G_sym, GK_nope=G_inv,
+            rad128=ii.make_rademacher_128(DEV, seed=42),
+        )
+        ws = dsa.IsoIndexDSAWorkspace(B_t, 512, H_I, 1, 512, 2, DEV)
+        k_prep, *_ = dsa._get_dsa_kernels(DEV.index or 0, H_I, 1, 512, 2, True)
+        ptrs = (
+            ii._ptr(Q, BFloat16), ii._ptr(W, Float32),
+            ii._ptr(gauge.mu_k_nope, Float32), ii._ptr(gauge.gq_rope, Float32),
+            ii._ptr(gauge.GQ_nope, Float32), ii._ptr(gauge.rad128, Float32),
+            ii._ptr(ws.q_folded, Float32), ii._ptr(ws.q_fp8, Uint8), ii._ptr(ws.q_meta, Float32),
+            ii._ptr(ws.hist_L, Int32), ii._ptr(ws.hist_U, Int32), ii._ptr(ws.counters, Int32),
+        )
+        st = dsa.current_cuda_stream()
+        k_prep(ptrs, Int32(B_t), st)
+        torch.cuda.synchronize(DEV)
+        meta0 = ws.q_meta[:, :4 * H_I].clone()
+        qf0 = ws.q_folded.clone()
+        fp8_0 = ws.q_fp8.clone()
+        for _ in range(5):
+            ws.q_meta.fill_(float("nan"))
+            ws.q_folded.fill_(float("nan"))
+            ws.q_fp8.fill_(0xAA)
+            k_prep(ptrs, Int32(B_t), st)
+            torch.cuda.synchronize(DEV)
+            assert torch.equal(ws.q_meta[:, :4 * H_I].contiguous().view(torch.uint32), meta0.contiguous().view(torch.uint32))
+            assert torch.equal(ws.q_folded.view(torch.uint32), qf0.view(torch.uint32))
+            assert torch.equal(ws.q_fp8, fp8_0)
+
+        assert torch.isfinite(meta0).all() and torch.isfinite(qf0).all()
+        qf_ref = W[:, :, None].abs() * _ref_apply_gauge_h128(Q, gauge, is_query=True)
+        bias_ref = W.abs() * (Q.float()[..., 64:] @ gauge.mu_k_nope)
+        qsc_ref = (qf_ref.abs().amax(dim=-1) / 64.0).clamp(min=1e-8)
+        qnorm_ref = qf_ref.norm(dim=-1)
+        sgn_ref = torch.sign(W)
+        assert (qf0 - qf_ref).abs().max().item() < 1e-4
+        assert (meta0[:, :H_I] - bias_ref).abs().max().item() < 1e-3
+        assert (meta0[:, H_I:2 * H_I] - qsc_ref).abs().max().item() < 1e-5
+        assert (meta0[:, 2 * H_I:3 * H_I] - qnorm_ref).abs().max().item() < 1e-3
+        assert torch.equal(meta0[:, 3 * H_I:4 * H_I], sgn_ref)
+
+    # 6b. Signed Gram H<=16 (plus H>=32 consistency): additive (q1=-q0) vs cancelling (q1=+q0) vs all-pos control
+    for H_I in (4, 16, 32, 64):
+        L, K_bud = 1024, 512
+        n_pages = L // ii.PAGE_SIZE_GROUPS
+        g = torch.Generator(device=DEV).manual_seed(2026 + H_I)
+        gauge = ii.IsoIndexGauge(
+            mu_k_nope=torch.zeros((64,), device=DEV),
+            gq_rope=torch.ones((64,), device=DEV), gk_rope=torch.ones((64,), device=DEV),
+            GQ_nope=torch.eye(64, device=DEV).contiguous(), GK_nope=torch.eye(64, device=DEV).contiguous(),
+            rad128=ii.make_rademacher_128(DEV, seed=2026),
+        )
+        q0 = torch.randn((128,), generator=g, device=DEV)
+        q0 = q0 / q0.norm() * 8.0
+        K_raw = torch.randn((L, 128), generator=g, device=DEV)
+        K_raw = K_raw - (K_raw @ q0)[:, None] * q0[None, :] / (q0 @ q0)
+        K_bf16 = K_raw.to(torch.bfloat16).contiguous()
+
+        pool = ii.IsoIndexPagedPool(n_pages, 2, DEV)
+        ws_p = ii.IsoIndexWorkspace(1, L, 2, DEV)
+        ii.pack_groups_cutedsl(
+            pool=pool, ws=ws_p, gauge=gauge, k_in=K_bf16,
+            slot_mapping=torch.arange(L, device=DEV, dtype=torch.int32), from_raw=False,
+        )
+
+        Q_3 = torch.zeros((3, H_I, 128), device=DEV, dtype=torch.bfloat16)
+        W_3 = torch.zeros((3, H_I), device=DEV, dtype=torch.float32)
+        Q_3[0, 0] = q0.to(torch.bfloat16); Q_3[0, 1] = (-q0).to(torch.bfloat16); W_3[0, 0] = 1.0; W_3[0, 1] = -1.0
+        Q_3[1, 0] = q0.to(torch.bfloat16); Q_3[1, 1] = (+q0).to(torch.bfloat16); W_3[1, 0] = 1.0; W_3[1, 1] = -1.0
+        Q_3[2, 0] = q0.to(torch.bfloat16); Q_3[2, 1] = (+q0).to(torch.bfloat16); W_3[2, 0] = 1.0; W_3[2, 1] = +1.0
+
+        ws = dsa.IsoIndexDSAWorkspace(3, L, H_I, 1, K_bud, 2, DEV)
+        bt = torch.arange(n_pages, device=DEV, dtype=torch.int32).unsqueeze(0).expand(3, -1).contiguous()
+        dsa.select_positions_dsa_cutedsl(
+            pool=pool, ws=ws, gauge=gauge, index_query=Q_3, head_weights=W_3,
+            comp_block_table=bt,
+            query_positions=torch.full((3,), L - 1, device=DEV, dtype=torch.int64),
+            sequence_lengths=torch.full((3,), L, device=DEV, dtype=torch.int32),
+            z_param=1.0, signed_weights=True,
+        )
+        torch.cuda.synchronize(DEV)
+        lu = ws.lu_scratch[:3, :L].view(torch.float16).reshape(3, L, 2).float()
+        msig = (0.5 * (lu[:, :, 1] - lu[:, :, 0])).mean(dim=-1).tolist()
+        if H_I <= 16:
+            g_off = 4 * H_I + 4
+            g01 = ws.q_meta[:3, g_off:g_off + H_I * H_I].reshape(3, H_I, H_I)[:, 0, 1].tolist()
+            assert g01[0] < -60.0 and g01[1] > 60.0 and g01[2] > 60.0, f"H={H_I} Gram sign error: {g01}"
+        assert abs(msig[0] - msig[2]) / msig[2] < 0.05, f"H={H_I}: additive {msig[0]} != allpos {msig[2]}"
+        assert msig[0] > 1.7 * msig[1], f"H={H_I}: additive {msig[0]} not >> cancelling {msig[1]}"
+
+        # Exact Stein variance parity on random signed weights
+        Q_r = torch.randn((2, H_I, 128), generator=g, device=DEV, dtype=torch.bfloat16)
+        W_r = torch.randn((2, H_I), generator=g, device=DEV, dtype=torch.float32)
+        ws_r = dsa.IsoIndexDSAWorkspace(2, L, H_I, 1, K_bud, 2, DEV)
+        dsa.select_positions_dsa_cutedsl(
+            pool=pool, ws=ws_r, gauge=gauge, index_query=Q_r, head_weights=W_r,
+            comp_block_table=bt[:2],
+            query_positions=torch.full((2,), L - 1, device=DEV, dtype=torch.int64),
+            sequence_lengths=torch.full((2,), L, device=DEV, dtype=torch.int32),
+            z_param=1.0, signed_weights=True,
+        )
+        torch.cuda.synchronize(DEV)
+        lu_r = ws_r.lu_scratch[:2, :L].view(torch.float16).reshape(2, L, 2).float()
+        sig_r = 0.5 * (lu_r[:, :, 1] - lu_r[:, :, 0])
+        kt = (K_bf16.float() * gauge.rad128[None, :]) @ H128
+        s2 = kt.pow(2).mean(dim=-1).sqrt().clamp(min=1e-6)
+        kn = kt / s2[:, None]
+        cb = (kn >= -ii.COARSE_EDGE).long() + (kn >= 0.0).long() + (kn >= ii.COARSE_EDGE).long()
+        c2 = torch.tensor([-2.5 / ii.ALPHA_2B, -0.75 / ii.ALPHA_2B, 0.75 / ii.ALPHA_2B, 2.5 / ii.ALPHA_2B], device=DEV)
+        k2b = c2[cb] * s2[:, None]
+        e2 = ii.DERIVED_E2_RATIO * s2
+        qf, bh = ws_r.q_folded[:2], ws_r.q_meta[:2, :H_I]
+        qn, sg = ws_r.q_meta[:2, 2 * H_I:3 * H_I], ws_r.q_meta[:2, 3 * H_I:4 * H_I]
+        mu_hat = torch.einsum("bhd,gd->bhg", qf, k2b) + bh[:, :, None]
+        sig_h = qn[:, :, None] * e2[None, None, :]
+        t_h = (mu_hat / sig_h.clamp(min=1e-12)).clamp(-8.0, 8.0)
+        Phi_h = torch.special.ndtr(t_h)
+        phi_h = torch.exp(-0.5 * t_h * t_h) * inv_sqrt2pi
+        m_h = mu_hat * Phi_h + sig_h * phi_h
+        v_h = ((mu_hat**2 + sig_h**2) * Phi_h + mu_hat * sig_h * phi_h - m_h**2).clamp(min=0.0)
+        beta_sq = (v_h - (sig_h * Phi_h)**2).clamp(min=0.0)
+        V_st = torch.einsum("bhg,bhd->bgd", sg[:, :, None] * Phi_h, qf)
+        gram_ref = (V_st[:, :, :32].pow(2).sum(dim=-1) * 4.0 if H_I >= 32 else V_st.pow(2).sum(dim=-1)) * (e2[None, :] ** 2)
+        sig_ref = (gram_ref + beta_sq.sum(dim=1)).clamp(min=0.0).sqrt()
+        rel_l2 = (sig_r - sig_ref).norm().item() / sig_ref.norm().item()
+        assert rel_l2 < (0.04 if H_I >= 32 else 0.025), f"H={H_I} signed Stein rel_l2={rel_l2}"
+
+        # Also verify signed_weights=False path for H<=16 against exact FP32 Stein variance
+        if H_I <= 16:
+            W_pos = W_r.abs() + 0.1
+            dsa.select_positions_dsa_cutedsl(
+                pool=pool, ws=ws_r, gauge=gauge, index_query=Q_r, head_weights=W_pos,
+                comp_block_table=bt[:2],
+                query_positions=torch.full((2,), L - 1, device=DEV, dtype=torch.int64),
+                sequence_lengths=torch.full((2,), L, device=DEV, dtype=torch.int32),
+                z_param=1.0, signed_weights=False,
+            )
+            torch.cuda.synchronize(DEV)
+            lu_p = ws_r.lu_scratch[:2, :L].view(torch.float16).reshape(2, L, 2).float()
+            qf_p, bh_p = ws_r.q_folded[:2], ws_r.q_meta[:2, :H_I]
+            qn_p = ws_r.q_meta[:2, 2 * H_I:3 * H_I]
+            mu_p = torch.einsum("bhd,gd->bhg", qf_p, k2b) + bh_p[:, :, None]
+            sh_p = qn_p[:, :, None] * e2[None, None, :]
+            t_p = (mu_p / sh_p.clamp(min=1e-12)).clamp(-8.0, 8.0)
+            P_p = torch.special.ndtr(t_p)
+            p_p = torch.exp(-0.5 * t_p * t_p) * inv_sqrt2pi
+            m_p = mu_p * P_p + sh_p * p_p
+            I_p_ref = m_p.sum(dim=1)
+            v_p = ((mu_p**2 + sh_p**2) * P_p + mu_p * sh_p * p_p - m_p**2).clamp(min=0.0)
+            b_p = (v_p - (sh_p * P_p)**2).clamp(min=0.0)
+            V_p = torch.einsum("bhg,bhd->bgd", P_p, qf_p)
+            sig_p_ref = (V_p.pow(2).sum(dim=-1) * (e2[None, :] ** 2) + b_p.sum(dim=1)).clamp(min=0.0).sqrt()
+            L_p_ref = (I_p_ref - sig_p_ref).clamp(min=0.0)
+            U_p_ref = (I_p_ref + sig_p_ref).clamp(min=0.0)
+            rel_L = (lu_p[:, :, 0] - L_p_ref).norm().item() / L_p_ref.norm().clamp(min=1e-6).item()
+            rel_U = (lu_p[:, :, 1] - U_p_ref).norm().item() / U_p_ref.norm().clamp(min=1e-6).item()
+            assert rel_L < 0.025 and rel_U < 0.025, f"H={H_I} unsigned L/U rel_l2=({rel_L}, {rel_U})"
+    print("  IsoIndex DSA DSAPrepKernel determinism & H<=16 signed Gram Stein parity PASS!")
+
+
 if __name__ == "__main__":
     test_prep_and_pack_parity()
     test_short_unaligned_and_ragged()
     test_real_qwen4_e2e_b12x_stage2_handoff()
     test_e2e_cudagraph_replay()
     test_prefill_select_parity()
+    test_dsa_prep_and_signed_gram_regressions()
     print("\nALL ISOINDEX CUTEDSL TESTS PASSED!")
