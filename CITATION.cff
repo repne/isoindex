@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software or reference the findings, please cite the accompanying paper."
+title: "IsoIndex"
+type: software
+authors:
+  - family-names: Fiumano
+    given-names: Antonio
+    email: antof@outlook.com
+repository-code: "https://github.com/repne/isoindex"
+url: "https://github.com/repne/isoindex"
+license: Apache-2.0
+version: 0.1.0
+date-released: "2026-12-23"
+keywords:
+  - isoindex
+  - deep-learning
+abstract: >-
+  Manuscript and companion materials for "IsoIndex."
+preferred-citation:
+  type: article
+  title: "IsoIndex"
+  authors:
+    - family-names: Fiumano
+      given-names: Antonio
+      email: antof@outlook.com
+  year: 2026
+  month: 12
+  url: "https://github.com/repne/isoindex"
+  notes: "Preprint"
