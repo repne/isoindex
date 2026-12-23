@@ -2,22 +2,22 @@
 {%
 \sffamily
 \scriptsize
-\setlength{\tabcolsep}{2.0pt}
+\setlength{\tabcolsep}{2.2pt}
 \setlength{\aboverulesep}{0pt}
 \setlength{\belowrulesep}{0pt}
 \setlength{\extrarowheight}{2pt}
 \renewcommand{\arraystretch}{1.16}
-\begin{tabularx}{\textwidth}{lYYYYYYYY}
+\begin{tabularx}{\textwidth}{lYYYYYYY}
 \arrayrulecolor{ink}\toprule[0.9pt]
 \rowcolor{cardbg}
-\rule{0pt}{10pt}\textbf{Config} & \textbf{\isohead{\texttt{b12x} St.\\S1 (GB/s)}} & \textbf{\isohead{\texttt{b12x} Uns.\\S1 (GB/s)}} & \textbf{\isohead{\texttt{b12x} TriBF16$^*$\\(GB/s)}} & \textbf{\isohead{\texttt{b12x} CuFP8$^*$\\(GB/s)}} & \textbf{\isohead{IsoF Act.\\BW (GB/s)}} & \textbf{\isohead{IsoB Act.\\BW (GB/s)}} & \textbf{\isohead{IsoF BF16-Eq.\\(GB/s)}} & \textbf{\isohead{IsoB BF16-Eq.\\(GB/s)}} \\[2pt]
+\rule{0pt}{10pt}\textbf{Config} & \textbf{\isohead{\texttt{b12x} St.\\S1 (GB/s)}} & \textbf{\isohead{\texttt{b12x} Un.\\S1 (GB/s)}} & \textbf{\isohead{\texttt{b12x} TriBF16$^*$\\(GB/s)}} & \textbf{\isohead{IsoF Act.\\BW (GB/s)}} & \textbf{\isohead{IsoB Act.\\BW (GB/s)}} & \textbf{\isohead{IsoF BF16-Eq.\\(GB/s)}} & \textbf{\isohead{IsoB BF16-Eq.\\(GB/s)}} \\[2pt]
 \arrayrulecolor{rulelight}\midrule[0.5pt]
-128K, $B{=}8$ & 487.2 & 815.9 & 1,170.5 & 901.9 & 249.4 & 260.8 & \textbf{1,704.6} & \textbf{1,706.0} \\
-128K, $B{=}16$ & 739.4 & 1,062.9 & 1,327.5 & 1,052.3 & 378.4 & 392.4 & \textbf{2,575.0} & \textbf{2,550.7} \\
-256K, $B{=}8$ & 551.3 & 988.2 & 1,321.8 & 1,052.7 & 391.2 & 399.8 & \textbf{2,791.5} & \textbf{2,783.0} \\
-\rowcolor{rowwash}256K, $B{=}16$ & 798.4 & 1,179.6 & 1,385.3 & 1,122.0 & 551.6 & 563.4 & \textbf{3,936.8} & \textbf{3,922.4} \\
+128K, $B{=}8$ & 487.2 & 815.9 & 1,170.5 & 249.4 & 260.8 & \textbf{1,704.6} & \textbf{1,706.0} \\
+128K, $B{=}16$ & 739.4 & 1,062.9 & 1,327.5 & 378.4 & 392.4 & \textbf{2,575.0} & \textbf{2,550.7} \\
+256K, $B{=}8$ & 551.3 & 988.2 & 1,321.8 & 391.2 & 399.8 & \textbf{2,791.5} & \textbf{2,783.0} \\
+\rowcolor{rowwash}256K, $B{=}16$ & 798.4 & 1,179.6 & 1,385.3 & 551.6 & 563.4 & \textbf{3,936.8} & \textbf{3,922.4} \\
 \arrayrulecolor{rulefaint}\midrule[0.35pt]
-Gov 256K, $B{=}16$ & 800.0 & 1,179.4 & 1,386.0 & 1,103.1 & 548.9 & 556.9 & \textbf{3,905.9} & \textbf{3,859.8} \\
+Gov 256K, $B{=}16$ & 800.0 & 1,179.4 & 1,386.0 & 548.9 & 556.9 & \textbf{3,905.9} & \textbf{3,859.8} \\
 \arrayrulecolor{ink}\bottomrule[0.9pt]
 \arrayrulecolor{black}
 \end{tabularx}%

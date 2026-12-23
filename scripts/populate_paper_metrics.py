@@ -72,9 +72,9 @@ STAGE4_METHODS = [
     ("qsa_bf16", "QSA BF16", False),
     ("qsa_fp8", "QSA FP8", False),
     ("qsa_nvfp4", "QSA NVFP4", False),
-    ("iso_fast_nvfp4", "IsoIndex Fast (2+2b, z=1.0)", True),
-    ("iso_bal_nvfp4", "IsoIndex Bal (2+4b, z=1.0)", True),
-    ("iso_acc_nvfp4", "IsoIndex Acc (2+4b, z=1.5)", False),
+    ("iso_fast_nvfp4", "IsoFast + NVFP4 (2+2b, z=1.0)", True),
+    ("iso_bal_nvfp4", "IsoBal + NVFP4 (2+4b, z=1.0)", True),
+    ("iso_acc_nvfp4", "IsoAcc + NVFP4 (2+4b, z=1.5)", False),
 ]
 
 
@@ -397,8 +397,8 @@ def _tex_decode_table_full(items: list[tuple[str, dict[str, Any], bool]], sep_ev
     )
     super_cmidrule = r"\cmidrule(lr){2-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-14}"
     header = (
-        r"\textbf{Config} & \textbf{BF16} & \textbf{FP4} & \textbf{\isohead{Uns.\\FP4}} & "
-        r"\textbf{\isohead{FP4\\S1}} & \textbf{\isohead{Uns.\\S1}} & "
+        r"\textbf{Config} & \textbf{BF16} & \textbf{\isohead{FP4\\St.}} & \textbf{\isohead{FP4\\Un.}} & "
+        r"\textbf{\isohead{St.\\S1}} & \textbf{\isohead{Un.\\S1}} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
         r"\textbf{Fast} & \textbf{Bal} & \textbf{Acc} & "
         r"\textbf{\isohead{S1\\St/Un}} & \textbf{\isohead{E2E\\St/Un}} & \textbf{\isohead{Surv\%\\B/A}}"
@@ -488,9 +488,8 @@ def tex_table_effective_bw(s3: dict[str, Any]) -> str:
     ]
     header = (
         r"\textbf{Config} & \textbf{\isohead{\texttt{b12x} St.\\S1 (GB/s)}} & "
-        r"\textbf{\isohead{\texttt{b12x} Uns.\\S1 (GB/s)}} & "
+        r"\textbf{\isohead{\texttt{b12x} Un.\\S1 (GB/s)}} & "
         r"\textbf{\isohead{\texttt{b12x} TriBF16$^*$\\(GB/s)}} & "
-        r"\textbf{\isohead{\texttt{b12x} CuFP8$^*$\\(GB/s)}} & "
         r"\textbf{\isohead{IsoF Act.\\BW (GB/s)}} & \textbf{\isohead{IsoB Act.\\BW (GB/s)}} & "
         r"\textbf{\isohead{IsoF BF16-Eq.\\(GB/s)}} & \textbf{\isohead{IsoB BF16-Eq.\\(GB/s)}}"
     )
@@ -502,7 +501,6 @@ def tex_table_effective_bw(s3: dict[str, Any]) -> str:
         bw_s1 = _bw_gbps(tot_tok, 64.0, r["b12x_nvfp4_s1"])
         bw_uns = _bw_gbps(tot_tok, 64.0, r["b12x_unsorted_s1"])
         bw_tri = _bw_gbps(tot_tok, 64.0, r["b12x_score_triton_tiled_bf16_kernel_only"])
-        bw_fp8 = _bw_gbps(tot_tok, 32.0, r["b12x_score_fp8_kernel_only"])
         b_f = 8.5 + (r["iso_fast_surv"] / 100.0) * 16.5
         b_b = 8.5 + (r["iso_bal_surv"] / 100.0) * 24.5
         bw_f_act = _bw_gbps(tot_tok, b_f, r["iso_fast_s1"])
@@ -511,10 +509,10 @@ def tex_table_effective_bw(s3: dict[str, Any]) -> str:
         bw_b_eq = _bw_gbps(tot_tok, 64.0, r["iso_bal_s1"])
         prefix = r"\rowcolor{rowwash}" if hl else ""
         rows.append(
-            f"{prefix}{_cfg_tex_label(key)} & {bw_s1:,.1f} & {bw_uns:,.1f} & {bw_tri:,.1f} & {bw_fp8:,.1f} & "
+            f"{prefix}{_cfg_tex_label(key)} & {bw_s1:,.1f} & {bw_uns:,.1f} & {bw_tri:,.1f} & "
             f"{bw_f_act:,.1f} & {bw_b_act:,.1f} & \\textbf{{{bw_f_eq:,.1f}}} & \\textbf{{{bw_b_eq:,.1f}}} \\\\"
         )
-    return _tex_wrap("lYYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.0pt")
+    return _tex_wrap("lYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
 
 
 def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
@@ -533,8 +531,8 @@ def tex_table_vram_footprint(s3: dict[str, Any]) -> str:
     super_cmidrule = r"\cmidrule(lr){3-7}\cmidrule(lr){9-10}"
     header = (
         r"\textbf{Config} & \textbf{Tokens} & \textbf{BF16} & \textbf{FP8} & \textbf{FP4} & "
-        r"\textbf{IsoF} & \textbf{IsoB/A} & \textbf{\isohead{Total Red.\\vs.\ BF16}} & "
-        r"\textbf{\isohead{\texttt{b12x} / 2+2b /\\2+4b (MiB)}} & \textbf{\isohead{Idx Red.\\(2+2b/2+4b)}}"
+        r"\textbf{IsoF} & \textbf{IsoB/A} & \textbf{\isohead{Total vs.\ BF16\\(2+2b / 2+4b)}} & "
+        r"\textbf{\isohead{\texttt{b12x} / 2+2b /\\2+4b (MiB)}} & \textbf{\isohead{Idx Red.\\(2+2b / 2+4b)}}"
     )
     rows = []
     for key, r, hl in rows_spec:
@@ -732,7 +730,7 @@ def tex_table_selection_fidelity(s5: dict[str, Any]) -> str:
     p12 = s5["part1_2_selection_fidelity"]
     header = (
         r"\textbf{Split / Context} & \textbf{Tier} & \textbf{\isohead{Recall@512\\(\%)}} & "
-        r"\textbf{\isohead{Jaccard@512\\(\%)}} & \textbf{\isohead{ScoreMass\\@512 (\%)}} & "
+        r"\textbf{\isohead{ScoreCapture\\(\%)}} & "
         r"\textbf{\isohead{Cred.-In\\Budget (\%)}} & \textbf{\isohead{Cred.-In\\Prec. (\%)}} & "
         r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Max\\Cand $N$}} & \textbf{\isohead{$N{>}4096$\\(\%)}}"
     )
@@ -760,12 +758,12 @@ def tex_table_selection_fidelity(s5: dict[str, Any]) -> str:
             tl = rf"\textbf{{{tlbl}}}" if bold else tlbl
             prefix = r"\rowcolor{rowwash}" if bold else ""
             rows.append(
-                f"{prefix}{ctx} & {tl} & {d['recall_at_512_pct']:.2f} & {d['jaccard_at_512_pct']:.2f} & "
+                f"{prefix}{ctx} & {tl} & {d['recall_at_512_pct']:.2f} & "
                 f"{d['score_mass_at_512_pct']:.3f} & {d['credible_in_pct_of_budget']:.1f} & "
                 f"{d['credible_in_precision_pct']:.2f} & {d['surv_pct']:.2f} & {int(d['max_cand_N']):,} & "
                 f"{d['pct_queries_N_gt_4096']:.1f} \\\\"
             )
-    return _tex_wrap("llYYYYYYYY", header, rows, fontsize=r"\fontsize{6.6}{8.0}\selectfont", tabcolsep="1.6pt")
+    return _tex_wrap("llYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.0pt")
 
 
 # ============================================================================
@@ -776,9 +774,9 @@ def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
     ab_a = s6["ablation_a_gauge_waterfall"]
     header = (
         r"\textbf{Context} & \textbf{Codec} & \textbf{Gauge Stage} & \textbf{\isohead{Pass-1\\RMSE}} & "
-        r"\textbf{\isohead{$e_2$\\Ratio}} & \textbf{\isohead{Tr.\\NoPE}} & \textbf{\isohead{Tr.\\Full}} & "
-        r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Recall\\@512 (\%)}} & \textbf{\isohead{Eff.\\B/tok}} & "
-        r"\textbf{\isohead{BF16\\RL2}} & \textbf{\isohead{NVFP4\\RL2}}"
+        r"\textbf{\isohead{$e_2$\\Ratio}} & \textbf{\isohead{$\mathcal{P}_{\text{NoPE}}$}} & \textbf{\isohead{$\mathcal{P}_{\text{Full}}$}} & "
+        r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Recall\\@512 (\%)}} & \textbf{\isohead{Unique\\B/tok}} & "
+        r"\textbf{\isohead{BF16\\RL2}}"
     )
     stages = [
         ("A0_identity", "A0 Identity", False),
@@ -802,10 +800,10 @@ def tex_table_ablation_gauge(s6: dict[str, Any]) -> str:
                 prefix = r"\rowcolor{rowwash}" if bold else ""
                 rows.append(
                     f"{prefix}{c_txt} & {cd_txt} & {s_txt} & {d['rmse_p1']:.3f} & {d['e2_ratio']:.3f} & "
-                    f"{d['tr_nope']:.2f} & {d['tr_full']:.2f} & {d['surv_pct']:.2f} & "
-                    f"{d['recall_512']:.2f} & {d['eff_b_tok']:.2f} & {d['rl2_bf16']:.4f} & {d['rl2_nvfp4']:.4f} \\\\"
+                    f"{d['tr_nope']:,.1f} & {d['tr_full']:,.1f} & {d['surv_pct']:.2f} & "
+                    f"{d['recall_512']:.2f} & {d['eff_b_tok']:.2f} & {d['rl2_bf16']:.4f} \\\\"
                 )
-    return _tex_wrap("lclYYYYYYYYY", header, rows, fontsize=r"\fontsize{6.4}{7.8}\selectfont", tabcolsep="1.4pt")
+    return _tex_wrap("lclYYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="1.8pt")
 
 
 def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
@@ -813,7 +811,7 @@ def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
     header = (
         r"\textbf{Context} & \textbf{Variant ($z{=}1.0$)} & \textbf{\isohead{Pass-1\\RMSE}} & "
         r"\textbf{\isohead{Mean\\Bias}} & \textbf{\isohead{$z$-Std\\All}} & \textbf{\isohead{$z$-Std\\Kink}} & "
-        r"\textbf{\isohead{Kink\\(\%)}} & \textbf{\isohead{Surv\\(\%)}} & "
+        r"\textbf{\isohead{Surv\\(\%)}} & "
         r"\textbf{\isohead{Recall\\@512 (\%)}} & \textbf{\isohead{Sharp-10\\Rec. (\%)}} & \textbf{\isohead{Cred.-In\\Prec. (\%)}}"
     )
     variants = [
@@ -834,11 +832,11 @@ def tex_table_ablation_bachelier_stein(s6: dict[str, Any]) -> str:
             prefix = r"\rowcolor{rowwash}" if bold else ""
             rows.append(
                 f"{prefix}{c_txt} & {v_txt} & {d['rmse_p1']:.3f} & {d['mean_bias']:+.4f} & "
-                f"{d['z_std_all']:.3f} & {d['z_std_kink']:.3f} & {d['kink_frac']*100:.1f} & "
+                f"{d['z_std_all']:.3f} & {d['z_std_kink']:.3f} & "
                 f"{z1['surv_pct']:.2f} & {z1['recall_512']:.2f} & {z1['sharp10_recall_512']:.2f} & "
                 f"{z1['cert_precision_pct']:.2f} \\\\"
             )
-    return _tex_wrap("llYYYYYYYYY", header, rows, fontsize=r"\fontsize{6.5}{7.9}\selectfont", tabcolsep="1.6pt")
+    return _tex_wrap("llYYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.0pt")
 
 
 def tex_table_ablation_z_pareto(s6: dict[str, Any]) -> str:
@@ -903,10 +901,9 @@ def tex_table_ablation_calibration(s6: dict[str, Any]) -> str:
 def tex_table_dsa_head_scaling(s7: dict[str, Any]) -> str:
     acc = s7["accuracy_and_scaling"]
     hs = acc["head_scaling_study"]
-    g = acc["gauge_vs_hadamard_64h"]
     header = (
         r"\textbf{Synthetic DSA Config} & \textbf{Weights} & \textbf{\isohead{Recall\\@2048 (\%)}} & "
-        r"\textbf{\isohead{Surv\\(\%)}} & \textbf{\isohead{Eff. Read\\(B/tok)}} & "
+        r"\textbf{\isohead{Surv\\(\%)}} & "
         r"\textbf{\isohead{Naive 2b\\Bias}} & \textbf{\isohead{Bachelier\\Bias}} & "
         r"\textbf{\isohead{Indep.\\$z$-Std}} & \textbf{\isohead{Stein+Kink\\$z$-Std}}"
     )
@@ -917,22 +914,31 @@ def tex_table_dsa_head_scaling(s7: dict[str, Any]) -> str:
         hl = k == "H64_signed"
         prefix = r"\rowcolor{rowwash}" if hl else ""
         rows.append(
-            f"{prefix}{k.replace('_', ' ')} & {w_lbl} & {d['recall_at_2048_pct']:.2f} & {d['surv_pct']:.2f} & --- & "
+            f"{prefix}{k.replace('_', ' ')} & {w_lbl} & {d['recall_at_2048_pct']:.2f} & {d['surv_pct']:.2f} & "
             f"{d['naive_2b_bias']:+.4f} & {d['bachelier_bias']:+.4f} & "
             f"{d['z_std_indep_var']:.3f} & \\textbf{{{d['z_std_factored_stein_kink']:.3f}}} \\\\"
         )
-    rows.append(r"\arrayrulecolor{rulelight}\midrule[0.5pt]")
+    return _tex_wrap("lcYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.2pt")
+
+
+def tex_table_dsa_gauge_64h(s7: dict[str, Any]) -> str:
+    g = s7["accuracy_and_scaling"]["gauge_vs_hadamard_64h"]
+    header = (
+        r"\textbf{64-Head Signed DSA Rotation ($r{=}1, K{=}2048$)} & "
+        r"\textbf{\isohead{Recall@2048\\(\%)}} & \textbf{\isohead{Survivors\\(\%)}} & "
+        r"\textbf{\isohead{Unique Read\\(B/tok/L)}}"
+    )
+    rows = []
     for gk, glbl, hl in [
-        ("plain_hadamard_deepseek_v32", "H64 Plain Hadamard (DS-V3.2)", False),
-        ("centered_bures_isoindex", r"\textbf{H64 Centered Bures (IsoIndex)}", True),
+        ("plain_hadamard_deepseek_v32", "Plain Hadamard (DeepSeek-V3.2)", False),
+        ("centered_bures_isoindex", r"\textbf{Centered Block Bures (IsoIndex)}", True),
     ]:
         d = g[gk]
         prefix = r"\rowcolor{rowwash}" if hl else ""
         rows.append(
-            f"{prefix}{glbl} & Signed & \\textbf{{{d['recall_at_2048_pct']:.2f}}} & {d['surv_pct']:.2f} & "
-            f"{d['eff_b_tok_l']:.2f} & --- & --- & --- & --- \\\\"
+            f"{prefix}{glbl} & \\textbf{{{d['recall_at_2048_pct']:.2f}}} & {d['surv_pct']:.2f} & {d['eff_b_tok_l']:.2f} \\\\"
         )
-    return _tex_wrap("lcYYYYYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="1.8pt")
+    return _tex_wrap("lYYY", header, rows, fontsize=r"\scriptsize", tabcolsep="2.8pt")
 
 
 def tex_table_dsa_latency(s7: dict[str, Any]) -> str:
@@ -945,8 +951,8 @@ def tex_table_dsa_latency(s7: dict[str, Any]) -> str:
     header = (
         r"\textbf{Config ($H_I{=}64, r{=}1, K{=}2048$)} & \textbf{\isohead{Surv\\(\%)}} & "
         r"\textbf{\isohead{FP8 DSA\\Scorer ($\mu$s)}} & \textbf{\isohead{FP8 BW\\(TB/s)}} & "
-        r"\textbf{\isohead{Iso-DSA 2+2b\\Scorer ($\mu$s)}} & \textbf{\isohead{Scorer\\Ratio}} & "
-        r"\textbf{\isohead{Iso-DSA 2+2b\\Full S1 ($\mu$s)}} & \textbf{\isohead{Full S1\\Ratio}}"
+        r"\textbf{\isohead{Iso-DSA 2+2b\\Scorer ($\mu$s)}} & \textbf{\isohead{Scorer Ratio\\(FP8/Iso, $\uparrow$)}} & "
+        r"\textbf{\isohead{Iso-DSA 2+2b\\Full S1 ($\mu$s)}} & \textbf{\isohead{Full S1 Ratio\\(FP8/Iso, $\uparrow$)}}"
     )
     rows = []
     for idx, k in enumerate(keys):
@@ -990,6 +996,7 @@ def build_all_tex_tables(data: dict[str, Any]) -> dict[str, str]:
         tabs["ablation_calibration"] = tex_table_ablation_calibration(data["s6"])
     if data["s7"] is not None:
         tabs["dsa_head_scaling"] = tex_table_dsa_head_scaling(data["s7"])
+        tabs["dsa_gauge_64h"] = tex_table_dsa_gauge_64h(data["s7"])
         tabs["dsa_latency"] = tex_table_dsa_latency(data["s7"])
     return tabs
 
