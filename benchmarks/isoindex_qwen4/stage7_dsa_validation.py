@@ -541,8 +541,8 @@ def run_dsa_sm120_latency_benchmark(clock_mhz: int = 2200) -> dict:
                 # 2) FP8 DSA scorer + torch.topk(2048) (full Stage-1 selection baseline)
                 # 3) IsoIndex-DSA full Stage-1 (Prep + Pass1 + HistThresh + Filter + Refine + Top2048)
                 k_prep, k_prep_fin, k_p1, k_th, k_flt, k_ref, k_tk = dsa._get_dsa_kernels(dev_idx, 64, 1, 2048, 2, True)
-                ctas_p1 = min((L + 63) // 64, max(1, (6 * sm_cnt) // B))
-                ctas_flt = min((L + 1023) // 1024, max(1, (6 * sm_cnt) // B))
+                ctas_p1 = min((L + 127) // 128, max(1, (3 * sm_cnt) // B))
+                ctas_flt = min((L + 1023) // 1024, max(1, (2 * sm_cnt) // B))
                 ctas_ref = max(1, (8 * sm_cnt) // B)
                 req_ids = ws._identity_req_ids
 
