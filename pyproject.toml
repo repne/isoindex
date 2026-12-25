@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isoindex"
+version = "1.0.0"
+description = "IsoIndex: Two-Pass 2-Bit Indexing for Sparse Attention (Pure-CuTeDSL SM120 QSA/DSA Kernels & Calibration)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.6",
+    "safetensors>=0.4",
+    "huggingface-hub>=0.24",
+    "pyarrow>=15.0",
+]
+
+[project.optional-dependencies]
+repro = [
+    "transformers>=5.0",
+    "accelerate>=1.0",
+    "nvidia-cutlass-dsl>=4.0",
+    "flashinfer-python>=0.7",
+]
+paper = [
+    "matplotlib>=3.8",
+    "numpy>=1.26",
+]
+all = [
+    "isoindex[repro,paper]",
+]
+
+[tool.setuptools]
+py-modules = ["isoindex_cutedsl", "isoindex_dsa_cutedsl", "isoindex_calibration"]

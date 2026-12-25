@@ -762,6 +762,97 @@ def test_dsa_prep_and_signed_gram_regressions():
     print("  IsoIndex DSA DSAPrepKernel determinism & H<=16 signed Gram Stein parity PASS!")
 
 
+@torch.no_grad()
+def test_moments_nope_blending_and_safetensors():
+    """Verify streaming moments exactness, offline NoPE-only blending (RoPE frozen), DSA q_weights,
+    .safetensors round-trip, and bundled permissive calibration corpus."""
+    import tempfile
+    import isoindex_calibration as ic
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "benchmarks", "isoindex_qwen4"))
+    from qwen4_isoindex_common import (
+        DEFAULT_CAL_MIX_PATH,
+        DEFAULT_DOMAIN_WEIGHTS,
+        load_calibration_mix,
+        load_gauges,
+        load_moments,
+        save_gauges,
+        save_moments,
+    )
+
+    print("[7/7] Testing streaming IsoIndexMoments, offline NoPE blending, DSA q_weights, & .safetensors...", flush=True)
+    torch.manual_seed(777)
+    Q1 = torch.randn((120, 4, 128), device=DEV) * 1.1 + 0.2
+    K1 = torch.randn((300, 128), device=DEV) * 0.9 + 0.6
+    Q2 = torch.randn((80, 4, 128), device=DEV) * 1.4 - 0.3
+    K2 = torch.randn((200, 128), device=DEV) * 1.2 - 0.9
+
+    # 1. Exact streaming parallel-axis equivalence vs raw concatenation
+    g_cat = ii.fit_centered_bures_gauge(torch.cat([Q1, Q2], dim=0), torch.cat([K1, K2], dim=0))
+    m1 = ic.compute_gauge_moments(Q1, K1)
+    m2 = ic.compute_gauge_moments(Q2, K2)
+    m_merged = ic.merge_gauge_moments([m1, m2], weights=None)
+    g_stream = ic.fit_centered_bures_gauge_from_moments(m_merged, device=DEV, gauge_cls=ii.IsoIndexGauge)
+    for fld in ("mu_k_nope", "gq_rope", "gk_rope", "GQ_nope", "GK_nope", "rad128"):
+        diff = (getattr(g_cat, fld) - getattr(g_stream, fld)).abs().max().item()
+        assert diff < 1e-5, f"Streaming merge mismatch on {fld}: {diff}"
+
+    # 2. Offline NoPE-only blending freezes RoPE exactly while mixing NoPE parallel-axis covariance
+    g_base = ic.fit_centered_bures_gauge_from_moments(m1, device=DEV, gauge_cls=ii.IsoIndexGauge)
+    m_blend = ic.blend_nope_moments(m1, m2, w_nope=0.35, w_rope=0.0)
+    g_blend = ic.fit_centered_bures_gauge_from_moments(m_blend, device=DEV, gauge_cls=ii.IsoIndexGauge)
+    assert torch.equal(g_blend.gq_rope, g_base.gq_rope), "NoPE-only blend mutated gq_rope!"
+    assert torch.equal(g_blend.gk_rope, g_base.gk_rope), "NoPE-only blend mutated gk_rope!"
+    exp_mu = (0.65 * m1.mu_k_nope + 0.35 * m2.mu_k_nope).float()
+    assert (g_blend.mu_k_nope - exp_mu).abs().max().item() < 1e-5
+    assert (g_blend.GQ_nope @ g_blend.GK_nope - torch.eye(64, device=DEV)).abs().max().item() < 1e-4
+
+    # 3. Multi-domain blending: pooled RoPE matches global pool; NoPE follows explicit weights
+    m_dom = ic.blend_domain_moments({"prose": m1, "code": m2}, nope_weights={"prose": 0.7, "code": 0.3}, rope_weights=None)
+    assert (m_dom.k_pair - m_merged.k_pair).abs().max().item() < 1e-12
+    assert (m_dom.q_pair - m_merged.q_pair).abs().max().item() < 1e-12
+    exp_mu_dom = 0.7 * m1.mu_k_nope + 0.3 * m2.mu_k_nope
+    assert (m_dom.mu_k_nope - exp_mu_dom).abs().max().item() < 1e-12
+
+    # 4. Weighted DSA query-head moments match manual |w_h|-weighted second moments
+    W = torch.randn((120, 4), device=DEV)
+    m_w = ic.compute_gauge_moments(Q1, K1, q_weights=W)
+    qw = Q1.reshape(-1, 128).double() * W.reshape(-1, 1).double().abs()
+    denom = (W.reshape(-1).double() ** 2).sum()
+    exp_sq = (qw[:, 64:].T @ qw[:, 64:]) / denom
+    assert (m_w.cov_q_nope - exp_sq).abs().max().item() < 1e-12
+
+    # 5. .safetensors + .pt round-trip bit-exact parity for gauges and moments
+    with tempfile.TemporaryDirectory() as td:
+        for ext in (".safetensors", ".pt"):
+            gp = os.path.join(td, f"gauges{ext}")
+            mp = os.path.join(td, f"moments{ext}")
+            save_gauges({3: g_blend, 19: g_cat}, gp, metadata={"test": "ok"})
+            g_loaded = load_gauges(gp, DEV)
+            assert set(g_loaded.keys()) == {3, 19}
+            for li, ref_g in ((3, g_blend), (19, g_cat)):
+                for fld in ("mu_k_nope", "gq_rope", "gk_rope", "GQ_nope", "GK_nope", "rad128"):
+                    assert torch.equal(getattr(g_loaded[li], fld), getattr(ref_g, fld)), f"{ext} mismatch on L{li}.{fld}"
+            save_moments({3: m_blend, 19: m_merged}, mp, metadata={"test": "ok"})
+            m_loaded = load_moments(mp, device=DEV)
+            assert set(m_loaded.keys()) == {3, 19}
+            for li, ref_m in ((3, m_blend), (19, m_merged)):
+                assert abs(m_loaded[li].n_k - ref_m.n_k) < 1e-6 and abs(m_loaded[li].n_q - ref_m.n_q) < 1e-6
+                for fld in ("mu_k_nope", "cov_k_nope", "k_pair", "cov_q_nope", "q_pair"):
+                    assert torch.equal(getattr(m_loaded[li], fld), getattr(ref_m, fld)), f"{ext} moments mismatch on L{li}.{fld}"
+
+    # 6. Bundled permissive multi-domain calibration corpus check (if present)
+    cal_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), DEFAULT_CAL_MIX_PATH)
+    if os.path.exists(cal_path):
+        docs = load_calibration_mix(cal_path)
+        assert len(docs) >= 32
+        doms = {d["domain"] for d in docs}
+        assert doms == set(DEFAULT_DOMAIN_WEIGHTS.keys()), f"Missing domains: {doms}"
+        lics = {d["license"] for d in docs}
+        assert lics <= {"Apache-2.0", "MIT"}, f"Non-permissive license in bundled mix: {lics}"
+
+    print("  IsoIndexMoments, offline NoPE blending, DSA q_weights, .safetensors & bundled mix PASS!")
+
+
 if __name__ == "__main__":
     test_prep_and_pack_parity()
     test_short_unaligned_and_ragged()
@@ -769,4 +860,5 @@ if __name__ == "__main__":
     test_e2e_cudagraph_replay()
     test_prefill_select_parity()
     test_dsa_prep_and_signed_gram_regressions()
+    test_moments_nope_blending_and_safetensors()
     print("\nALL ISOINDEX CUTEDSL TESTS PASSED!")

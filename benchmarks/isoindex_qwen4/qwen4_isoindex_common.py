@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import gc
 import glob
+import gzip
 import json
 import math
 import os
@@ -16,7 +17,7 @@ import types
 from typing import Callable
 
 import torch
-from huggingface_hub import snapshot_download
+from huggingface_hub import hf_hub_download, snapshot_download
 from transformers import AutoTokenizer
 from transformers.cache_utils import CacheLayerMixin, DynamicCache
 from transformers.models.qwen4_moe.modeling_qwen4_moe import (
@@ -24,6 +25,7 @@ from transformers.models.qwen4_moe.modeling_qwen4_moe import (
     apply_rotary_pos_emb,
 )
 
+import isoindex_calibration as ic
 import isoindex_cutedsl as ii
 
 DEFAULT_MODEL = "Qwen/Qwen4-35B-A3B"
@@ -36,32 +38,86 @@ BUDGET_GROUPS = 512
 PAGE_SIZE = 128
 COMP_PAGE_SIZE = PAGE_SIZE // GROUP_SIZE  # 32
 
-GPU_UUIDS = [
-    "GPU-91d50b0f-f1d7-65bc-4964-ef85b5aa6f52",
-    "GPU-7f9f3204-fa87-813d-1eb0-30206f436afc",
-]
+_GPU_UUIDS_CACHE: list[str] | None = None
+
+
+def _query_gpu_uuids() -> list[str]:
+    """Dynamically query physical GPU UUIDs from nvidia-smi (portable across hosts)."""
+    global _GPU_UUIDS_CACHE
+    if _GPU_UUIDS_CACHE is not None:
+        return _GPU_UUIDS_CACHE
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader"],
+            text=True,
+            timeout=5,
+        )
+        rows = []
+        for line in out.strip().splitlines():
+            parts = [p.strip() for p in line.split(",")]
+            if len(parts) == 2:
+                rows.append((int(parts[0]), parts[1]))
+        rows.sort(key=lambda x: x[0])
+        _GPU_UUIDS_CACHE = [u for _, u in rows]
+    except Exception:
+        _GPU_UUIDS_CACHE = []
+    return _GPU_UUIDS_CACHE
+
+
+def _hf_offline() -> bool:
+    return os.environ.get("ISOINDEX_OFFLINE", "0").strip().lower() in ("1", "true", "yes")
 
 
 def _hf_hub_dir() -> str:
-    hf_home = os.environ.get("HF_HOME", "/cache/huggingface")
-    return os.path.join(hf_home, "hub")
+    env_home = os.environ.get("HF_HOME")
+    if env_home:
+        return os.path.join(env_home, "hub")
+    if os.path.isdir("/cache/huggingface/hub"):
+        return "/cache/huggingface/hub"
+    return os.path.join(os.path.expanduser("~"), ".cache", "huggingface", "hub")
 
 
 def find_corpus_paths() -> tuple[str, str]:
+    """Resolve MultiHopRAG & GovReport eval corpora (auto-downloading via HF Hub unless ISOINDEX_OFFLINE=1)."""
     hub = _hf_hub_dir()
     mhr = sorted(glob.glob(os.path.join(hub, "datasets--yixuantt--MultiHopRAG", "snapshots", "*", "corpus.json")))
     gov = sorted(glob.glob(os.path.join(hub, "datasets--ccdv--govreport-summarization", "snapshots", "*", "document", "test-*.parquet")))
-    assert mhr, f"MultiHopRAG corpus.json not found under {hub}"
-    assert gov, f"GovReport parquet not found under {hub}"
-    return mhr[-1], gov[-1]
+    offline = _hf_offline()
+    if not mhr:
+        if offline:
+            raise FileNotFoundError(
+                f"MultiHopRAG corpus.json not found under {hub}. "
+                "Run `python scripts/build_calibration_corpus.py --download-paper-eval`."
+            )
+        mhr_path = hf_hub_download("yixuantt/MultiHopRAG", "corpus.json", repo_type="dataset")
+    else:
+        mhr_path = mhr[-1]
+    if not gov:
+        if offline:
+            raise FileNotFoundError(
+                f"GovReport test parquet not found under {hub}. "
+                "Run `python scripts/build_calibration_corpus.py --download-paper-eval`."
+            )
+        gov_path = hf_hub_download("ccdv/govreport-summarization", "document/test-00000-of-00001.parquet", repo_type="dataset")
+    else:
+        gov_path = gov[-1]
+    return mhr_path, gov_path
 
 
 def load_qwen4_tokenizer(model_name: str = DEFAULT_MODEL):
-    snap_dir = snapshot_download(model_name, local_files_only=True)
+    offline = _hf_offline()
+    try:
+        snap_dir = snapshot_download(model_name, local_files_only=True)
+        local_ok = True
+    except Exception:
+        if offline:
+            raise
+        snap_dir = snapshot_download(model_name, local_files_only=False)
+        local_ok = False
     compat_dir = os.path.join(snap_dir, "tokenizer-compat")
     if os.path.isdir(compat_dir):
-        return AutoTokenizer.from_pretrained(compat_dir, local_files_only=True)
-    return AutoTokenizer.from_pretrained(snap_dir, local_files_only=True)
+        return AutoTokenizer.from_pretrained(compat_dir, local_files_only=local_ok or offline)
+    return AutoTokenizer.from_pretrained(snap_dir, local_files_only=local_ok or offline)
 
 
 def load_disjoint_tokens(tok, needed_total: int, start_offset: int = 0) -> torch.Tensor:
@@ -117,8 +173,9 @@ def load_reverse_govreport_tokens(tok, needed_total: int, start_doc_from_end: in
 
 def load_qwen4_model(model_name: str = DEFAULT_MODEL, max_gpu_gib: str = "55GiB"):
     tok = load_qwen4_tokenizer(model_name)
+    local_only = _hf_offline()
     if torch.cuda.device_count() == 1:
-        # Single 96 GiB GPU (e.g. CUDA_VISIBLE_DEVICES=1): keep ALL 40 compute layers (65.2 GiB)
+        # Single 96 GiB GPU (e.g. CUDA_VISIBLE_DEVICES=0): keep ALL 40 compute layers (65.2 GiB)
         # on GPU and place ONLY the 38.2 GiB layer-1 n-gram PLE lookup table on CPU RAM!
         dev_map = {
             "model.embed_tokens": 0,
@@ -144,7 +201,7 @@ def load_qwen4_model(model_name: str = DEFAULT_MODEL, max_gpu_gib: str = "55GiB"
             model_name,
             dtype=torch.bfloat16,
             device_map=dev_map,
-            local_files_only=True,
+            local_files_only=local_only,
         ).eval()
         # Keep the 38.2 GiB n-gram embedding table permanently on CPU RAM (never onloaded to GPU!);
         # Qwen4MoeTextNGramEmbedding.forward natively handles `ngram_ids.to(cpu) -> .to(cuda:0)`!
@@ -157,12 +214,15 @@ def load_qwen4_model(model_name: str = DEFAULT_MODEL, max_gpu_gib: str = "55GiB"
         if hasattr(ple_emb, "layer_multipliers"):
             ple_emb.layer_multipliers.data = ple_emb.layer_multipliers.data.to("cuda:0")
     else:
+        n_devs = torch.cuda.device_count()
+        max_mem = {d: max_gpu_gib for d in range(n_devs)}
+        max_mem["cpu"] = "120GiB"
         model = Qwen4MoeForCausalLM.from_pretrained(
             model_name,
             dtype=torch.bfloat16,
             device_map="balanced",
-            max_memory={0: max_gpu_gib, 1: max_gpu_gib, "cpu": "120GiB"},
-            local_files_only=True,
+            max_memory=max_mem,
+            local_files_only=local_only,
         ).eval()
     full_layers = [i for i, lt in enumerate(model.config.layer_types) if lt in ("full_attention", "indexed_attention")]
     return tok, model, full_layers
@@ -359,34 +419,158 @@ def native_qsa_exact_chunk_attn(
     return out_chunk
 
 
-def save_gauges(gauges: dict[int, ii.IsoIndexGauge], path: str):
+DEFAULT_CAL_MIX_PATH = "data/isoindex_calibration_mix.jsonl.gz"
+DEFAULT_DOMAIN_WEIGHTS = {
+    "prose": 0.35,
+    "code": 0.30,
+    "chat_tools": 0.15,
+    "math": 0.10,
+    "multilingual": 0.10,
+}
+
+_GAUGE_FIELDS = ("mu_k_nope", "gq_rope", "gk_rope", "GQ_nope", "GK_nope", "rad128")
+_MOMENT_TENSOR_FIELDS = ("mu_k_nope", "cov_k_nope", "k_pair", "cov_q_nope", "q_pair")
+
+
+def load_calibration_mix(path: str = DEFAULT_CAL_MIX_PATH) -> list[dict]:
+    """Load bundled or custom IsoIndex calibration corpus (.jsonl.gz or .jsonl)."""
+    if not os.path.exists(path):
+        raise FileNotFoundError(
+            f"Calibration corpus not found at {path}. Run `python scripts/build_calibration_corpus.py` "
+            f"or pass `--cal-mix <path>`."
+        )
+    opener = (lambda p: gzip.open(p, "rt", encoding="utf-8")) if path.endswith(".gz") else (lambda p: open(p, "r", encoding="utf-8"))
+    docs = []
+    with opener(path) as f:
+        for line in f:
+            line = line.strip()
+            if line:
+                docs.append(json.loads(line))
+    if not docs:
+        raise ValueError(f"Calibration corpus {path} is empty")
+    return docs
+
+
+def save_gauges(gauges: dict[int, ii.IsoIndexGauge], path: str, metadata: dict[str, str] | None = None):
+    """Save per-layer IsoIndexGauge dict to `.safetensors` (zero-pickle) or `.pt`."""
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    if path.endswith(".safetensors"):
+        from safetensors.torch import save_file
+
+        flat: dict[str, torch.Tensor] = {}
+        for li in sorted(gauges.keys()):
+            g = gauges[li]
+            for fld in _GAUGE_FIELDS:
+                flat[f"layer_{int(li)}.{fld}"] = getattr(g, fld).detach().cpu().contiguous()
+        meta = {"format": "isoindex_gauge_v1", "layers": ",".join(str(int(li)) for li in sorted(gauges.keys()))}
+        if metadata:
+            meta.update({str(k): str(v) for k, v in metadata.items()})
+        save_file(flat, path, metadata=meta)
+        return
+
     payload = {
-        li: {
-            "mu_k_nope": g.mu_k_nope.detach().cpu(),
-            "gq_rope": g.gq_rope.detach().cpu(),
-            "gk_rope": g.gk_rope.detach().cpu(),
-            "GQ_nope": g.GQ_nope.detach().cpu(),
-            "GK_nope": g.GK_nope.detach().cpu(),
-            "rad128": g.rad128.detach().cpu(),
-        }
+        int(li): {fld: getattr(g, fld).detach().cpu() for fld in _GAUGE_FIELDS}
         for li, g in gauges.items()
     }
     torch.save(payload, path)
 
 
 def load_gauges(path: str, device_map: dict[int, torch.device] | torch.device) -> dict[int, ii.IsoIndexGauge]:
-    raw = torch.load(path, map_location="cpu", weights_only=True)
+    """Load per-layer IsoIndexGauge dict from `.safetensors` or `.pt`."""
+    if path.endswith(".safetensors"):
+        from safetensors.torch import load_file
+
+        flat = load_file(path, device="cpu")
+        grouped: dict[int, dict[str, torch.Tensor]] = {}
+        for k, t in flat.items():
+            prefix, fld = k.split(".", 1)
+            li = int(prefix.replace("layer_", ""))
+            grouped.setdefault(li, {})[fld] = t
+        raw = grouped
+    else:
+        raw = torch.load(path, map_location="cpu", weights_only=True)
+
     out = {}
     for li, d in raw.items():
-        dev = device_map[li] if isinstance(device_map, dict) else device_map
-        out[int(li)] = ii.IsoIndexGauge(
+        li_int = int(li)
+        dev = device_map[li_int] if isinstance(device_map, dict) else device_map
+        out[li_int] = ii.IsoIndexGauge(
             mu_k_nope=d["mu_k_nope"].to(dev).contiguous(),
             gq_rope=d["gq_rope"].to(dev).contiguous(),
             gk_rope=d["gk_rope"].to(dev).contiguous(),
             GQ_nope=d["GQ_nope"].to(dev).contiguous(),
             GK_nope=d["GK_nope"].to(dev).contiguous(),
             rad128=d["rad128"].to(dev).contiguous(),
+        )
+    return out
+
+
+def save_moments(moments: dict[int, ic.IsoIndexMoments], path: str, metadata: dict[str, str] | None = None):
+    """Save per-layer float64 IsoIndexMoments (for offline NoPE-only blending) to `.safetensors` or `.pt`."""
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    if path.endswith(".safetensors"):
+        from safetensors.torch import save_file
+
+        flat: dict[str, torch.Tensor] = {}
+        for li in sorted(moments.keys()):
+            m = moments[li]
+            for fld in _MOMENT_TENSOR_FIELDS:
+                flat[f"layer_{int(li)}.{fld}"] = getattr(m, fld).detach().to(device="cpu", dtype=torch.float64).contiguous()
+            flat[f"layer_{int(li)}.counts"] = torch.tensor([float(m.n_k), float(m.n_q)], dtype=torch.float64)
+        meta = {"format": "isoindex_moments_v1", "layers": ",".join(str(int(li)) for li in sorted(moments.keys()))}
+        if metadata:
+            meta.update({str(k): str(v) for k, v in metadata.items()})
+        save_file(flat, path, metadata=meta)
+        return
+
+    payload = {
+        int(li): {
+            "n_k": float(m.n_k),
+            "n_q": float(m.n_q),
+            **{fld: getattr(m, fld).detach().to(device="cpu", dtype=torch.float64).contiguous() for fld in _MOMENT_TENSOR_FIELDS},
+        }
+        for li, m in moments.items()
+    }
+    torch.save(payload, path)
+
+
+def load_moments(path: str, device: torch.device | str = "cpu") -> dict[int, ic.IsoIndexMoments]:
+    """Load per-layer float64 IsoIndexMoments from `.safetensors` or `.pt`."""
+    dev = torch.device(device)
+    if path.endswith(".safetensors"):
+        from safetensors.torch import load_file
+
+        flat = load_file(path, device="cpu")
+        grouped: dict[int, dict[str, torch.Tensor]] = {}
+        for k, t in flat.items():
+            prefix, fld = k.split(".", 1)
+            li = int(prefix.replace("layer_", ""))
+            grouped.setdefault(li, {})[fld] = t
+        out = {}
+        for li, d in grouped.items():
+            counts = d["counts"].tolist()
+            out[int(li)] = ic.IsoIndexMoments(
+                n_k=float(counts[0]),
+                mu_k_nope=d["mu_k_nope"].to(device=dev, dtype=torch.float64).contiguous(),
+                cov_k_nope=d["cov_k_nope"].to(device=dev, dtype=torch.float64).contiguous(),
+                k_pair=d["k_pair"].to(device=dev, dtype=torch.float64).contiguous(),
+                n_q=float(counts[1]),
+                cov_q_nope=d["cov_q_nope"].to(device=dev, dtype=torch.float64).contiguous(),
+                q_pair=d["q_pair"].to(device=dev, dtype=torch.float64).contiguous(),
+            )
+        return out
+
+    raw = torch.load(path, map_location="cpu", weights_only=True)
+    out = {}
+    for li, d in raw.items():
+        out[int(li)] = ic.IsoIndexMoments(
+            n_k=float(d["n_k"]),
+            mu_k_nope=d["mu_k_nope"].to(device=dev, dtype=torch.float64).contiguous(),
+            cov_k_nope=d["cov_k_nope"].to(device=dev, dtype=torch.float64).contiguous(),
+            k_pair=d["k_pair"].to(device=dev, dtype=torch.float64).contiguous(),
+            n_q=float(d["n_q"]),
+            cov_q_nope=d["cov_q_nope"].to(device=dev, dtype=torch.float64).contiguous(),
+            q_pair=d["q_pair"].to(device=dev, dtype=torch.float64).contiguous(),
         )
     return out
 
@@ -408,6 +592,7 @@ def query_gpu_telemetry(dev_idx: int | None = None) -> list[str]:
 
 def physical_gpu_indices() -> list[int]:
     """Return physical nvidia-smi GPU indices corresponding to CUDA_VISIBLE_DEVICES."""
+    uuids = _query_gpu_uuids()
     cvd = os.environ.get("CUDA_VISIBLE_DEVICES", "").strip()
     if cvd:
         out = []
@@ -415,32 +600,67 @@ def physical_gpu_indices() -> list[int]:
             tok = tok.strip()
             if tok.isdigit():
                 out.append(int(tok))
-            elif tok in GPU_UUIDS:
-                out.append(GPU_UUIDS.index(tok))
+            elif tok in uuids:
+                out.append(uuids.index(tok))
         if out:
             return out
     return list(range(torch.cuda.device_count()))
 
 
+def _clock_lock_disabled(mhz: int | None = None) -> bool:
+    if mhz is not None and int(mhz) <= 0:
+        return True
+    return os.environ.get("ISOINDEX_LOCK_CLOCKS", "1").strip().lower() in ("0", "false", "no")
+
+
 def lock_gpu_clocks(mhz: int = 2200, phys_indices: list[int] | None = None):
+    if _clock_lock_disabled(mhz):
+        print("Clock locking disabled (ISOINDEX_LOCK_CLOCKS=0 or mhz<=0); running unlocked.", flush=True)
+        return
     idxs = phys_indices if phys_indices is not None else physical_gpu_indices()
+    uuids = _query_gpu_uuids()
     for idx in idxs:
-        uuid = GPU_UUIDS[idx]
-        subprocess.run(
-            ["sudo", "/usr/bin/nvidia-smi", "--id", uuid, f"--lock-gpu-clocks={mhz},{mhz}"],
-            check=True,
-        )
+        gpu_id = uuids[idx] if idx < len(uuids) else str(idx)
+        try:
+            subprocess.run(
+                ["sudo", "-n", "/usr/bin/nvidia-smi", "--id", gpu_id, f"--lock-gpu-clocks={mhz},{mhz}"],
+                check=True,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+        except Exception:
+            try:
+                subprocess.run(
+                    ["nvidia-smi", "--id", gpu_id, f"--lock-gpu-clocks={mhz},{mhz}"],
+                    check=True,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+            except Exception as e:
+                print(
+                    f"WARNING: Could not lock GPU {idx} clocks to {mhz} MHz ({e}); continuing unlocked.",
+                    flush=True,
+                )
+                return
     print(f"Locked GPU(s) {idxs} clocks to {mhz} MHz: {[query_gpu_telemetry(i) for i in idxs]}", flush=True)
 
 
 def reset_gpu_clocks(phys_indices: list[int] | None = None):
+    if _clock_lock_disabled(None):
+        return
     idxs = phys_indices if phys_indices is not None else physical_gpu_indices()
+    uuids = _query_gpu_uuids()
     for idx in idxs:
-        uuid = GPU_UUIDS[idx]
-        subprocess.run(
-            ["sudo", "/usr/bin/nvidia-smi", "--id", uuid, "--reset-gpu-clocks"],
-            check=True,
-        )
+        gpu_id = uuids[idx] if idx < len(uuids) else str(idx)
+        for cmd in (
+            ["sudo", "-n", "/usr/bin/nvidia-smi", "--id", gpu_id, "--reset-gpu-clocks"],
+            ["nvidia-smi", "--id", gpu_id, "--reset-gpu-clocks"],
+        ):
+            try:
+                subprocess.run(cmd, check=True, stderr=subprocess.PIPE, text=True)
+                break
+            except Exception:
+                continue
     print(f"Reset GPU(s) {idxs} clocks: {[query_gpu_telemetry(i) for i in idxs]}", flush=True)
 
 
